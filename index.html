@@ -164,34 +164,31 @@
 
     <!-- VIEW 4: INTERACTIVE RESULT REPORT -->
     <section id="view-result" class="hidden space-y-6">
-      <!-- GANTI TOP HERO CARD DI DALAM #view-result DENGAN INI -->
-<div class="rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-200/80 text-center"
-     style="background: linear-gradient(180deg, #E6F4F9 0%, #F4FAFC 55%, #FFFFFF 100%);">
-  <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-5">
-    <div id="hero-avatar-ring"
-         class="w-full h-full rounded-full border-4 bg-amber-50 flex items-center justify-center text-6xl sm:text-7xl shadow-md overflow-hidden">
-      🦙
-    </div>
-    <!-- Mini Donut Badge di pojok kanan bawah -->
-    <div id="hero-mini-donut"
-         class="w-11 h-11 rounded-full bg-white p-1 shadow-md border border-slate-200/80 absolute -bottom-1 -right-1 flex items-center justify-center">
-    </div>
-  </div>
-
-  <h2 id="res-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
-    SC: The Stabilizer
-  </h2>
-  <p id="res-person-subtitle" class="text-xs sm:text-sm font-semibold text-slate-500 mb-4">
-    Amelia Fajar • Taken Dec 15, 2026
-  </p>
-
-  <div id="res-traits" class="flex flex-wrap justify-center gap-2 mb-4 max-w-xl mx-auto"></div>
-  <p id="res-description" class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"></p>
-</div>
+      <!-- Top Hero Card -->
+      <div class="rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-200/80 text-center"
+           style="background: linear-gradient(180deg, #E6F4F9 0%, #F4FAFC 55%, #FFFFFF 100%);">
+        <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-5">
+          <div id="hero-avatar-ring"
+               class="w-full h-full rounded-full border-4 bg-amber-50 flex items-center justify-center text-6xl sm:text-7xl shadow-md overflow-hidden">
+            🦙
+          </div>
+          <div id="hero-mini-donut"
+               class="w-11 h-11 rounded-full bg-white p-1 shadow-md border border-slate-200/80 absolute -bottom-1 -right-1 flex items-center justify-center">
           </div>
         </div>
+
+        <h2 id="res-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
+          SC: The Stabilizer
+        </h2>
+        <p id="res-person-subtitle" class="text-xs sm:text-sm font-semibold text-slate-500 mb-4">
+          Amelia Fajar • Taken Dec 15, 2026
+        </p>
+
+        <div id="res-traits" class="flex flex-wrap justify-center gap-2 mb-4 max-w-xl mx-auto"></div>
+        <p id="res-description" class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"></p>
       </div>
 
+      <!-- Middle Grid: Percentage Bars + Closest & Across -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
           <h3 class="text-base font-extrabold text-slate-900 mb-1">Komposisi Gaya Kerja</h3>
@@ -226,6 +223,7 @@
         </div>
       </div>
 
+      <!-- Bottom 3 Cards + Interactive 16-Slice Wheel -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-rose-50/70 rounded-3xl p-6 border border-rose-200/80">
           <div class="flex items-center gap-2.5 mb-3">
@@ -250,6 +248,12 @@
           </div>
           <p id="res-value" class="text-sm text-slate-700 leading-relaxed"></p>
         </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col items-center">
+        <h3 class="text-base font-extrabold text-slate-900 mb-1">Peta 16 Karakter</h3>
+        <p class="text-xs text-slate-500 mb-4">Klik irisan warna di roda untuk mengintip karakter lainnya</p>
+        <div id="wheel-container" class="w-64 h-64 sm:w-72 sm:h-72 relative flex items-center justify-center"></div>
       </div>
     </section>
 
@@ -353,7 +357,7 @@
 
   <script>
     // =========================================================
-    // 1. ISI CREDENTIALS SUPABASE KAMU DI SINI
+    // 1. CREDENTIALS SUPABASE
     // =========================================================
     const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
@@ -362,7 +366,7 @@
       : null;
 
     // =========================================================
-    // 2. DATA 25 PERTANYAAN (OPSI DISESUAIKAN KONTEKS TIAP SOAL)
+    // 2. DATA 25 PERTANYAAN
     // =========================================================
     const QUESTIONS = [
       { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
@@ -734,54 +738,49 @@
     function renderResultReport(user, allRows) {
       const profile = TYPES_16[user.full_type] || TYPES_16[user.primary_letter] || TYPES_16.SC;
       document.getElementById('header-badge').textContent = `${user.full_name} • ${profile.code}`;
-const avatarEl = document.getElementById('hero-avatar-ring');
-avatarEl.textContent = profile.emoji;
-avatarEl.style.borderColor = profile.color;
 
-const formattedDate = user.created_at
-  ? new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  : 'Today';
-document.getElementById('res-person-subtitle').textContent = `${user.full_name} • Taken ${formattedDate}`;
+      const avatarEl = document.getElementById('hero-avatar-ring');
+      avatarEl.textContent = profile.emoji;
+      avatarEl.style.borderColor = profile.color;
 
-// Mini donut SVG 4 dimensi (D, I, S, C) di pojok kanan bawah avatar
-const dVal = Math.max(5, user.pct_d || 25);
-const iVal = Math.max(5, user.pct_i || 25);
-const sVal = Math.max(5, user.pct_s || 25);
-const cVal = Math.max(5, user.pct_c || 25);
-const sumVal = dVal + iVal + sVal + cVal;
-const segs = [
-  { v: dVal, color: '#EF4444' },
-  { v: iVal, color: '#F59E0B' },
-  { v: sVal, color: '#10B981' },
-  { v: cVal, color: '#3B82F6' }
-];
-const r = 13, circ = 2 * Math.PI * r;
-let offset = 0;
-const donutCircles = segs.map(s => {
-  const dash = (s.v / sumVal) * circ;
-  const el = `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${s.color}" stroke-width="5" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 18 18)" />`;
-  offset += dash;
-  return el;
-}).join('');
+      const formattedDate = user.created_at
+        ? new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : 'Today';
+      document.getElementById('res-person-subtitle').textContent = `${user.full_name} • Taken ${formattedDate}`;
 
-document.getElementById('hero-mini-donut').innerHTML = `
-  <svg viewBox="0 0 36 36" class="w-full h-full">
-    ${donutCircles}
-    <circle cx="18" cy="18" r="7.5" fill="#FFFFFF" />
-  </svg>
-`;
+      const dVal = Math.max(5, Number(user.pct_d) || 25);
+      const iVal = Math.max(5, Number(user.pct_i) || 25);
+      const sVal = Math.max(5, Number(user.pct_s) || 25);
+      const cVal = Math.max(5, Number(user.pct_c) || 25);
+      const sumVal = dVal + iVal + sVal + cVal;
+      const segs = [
+        { v: dVal, color: '#EF4444' },
+        { v: iVal, color: '#F59E0B' },
+        { v: sVal, color: '#10B981' },
+        { v: cVal, color: '#3B82F6' }
+      ];
+      const r = 13;
+      const circ = 2 * Math.PI * r;
+      let donutOffset = 0;
+      const donutCircles = segs.map(s => {
+        const dash = (s.v / sumVal) * circ;
+        const el = `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${s.color}" stroke-width="5" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-donutOffset}" transform="rotate(-90 18 18)" />`;
+        donutOffset += dash;
+        return el;
+      }).join('');
+
+      document.getElementById('hero-mini-donut').innerHTML = `
+        <svg viewBox="0 0 36 36" class="w-full h-full">
+          ${donutCircles}
+          <circle cx="18" cy="18" r="7.5" fill="#FFFFFF" />
+        </svg>
+      `;
+
       renderWheelSVG(profile.code);
-
-      const pill = document.getElementById('res-quadrant-pill');
-      pill.textContent = `${profile.emoji} ${profile.animal} • Kuadran ${profile.q}`;
-      pill.style.backgroundColor = profile.bg;
-      pill.style.color = profile.color;
 
       const titleEl = document.getElementById('res-title');
       titleEl.textContent = `${profile.code}: ${profile.title}`;
-      titleEl.style.color = profile.color;
-
-      document.getElementById('res-person-subtitle').textContent = `${user.full_name} • Maskot ${profile.animal}`;
+      titleEl.style.color = '#0F172A';
 
       const traitsEl = document.getElementById('res-traits');
       traitsEl.innerHTML = profile.traits.map(tr =>
@@ -791,10 +790,10 @@ document.getElementById('hero-mini-donut').innerHTML = `
       document.getElementById('res-description').textContent = profile.desc;
 
       const barsData = [
-        { label: 'D (Dominance)', pct: user.pct_d, color: '#EF4444' },
-        { label: 'I (Influence)', pct: user.pct_i, color: '#F59E0B' },
-        { label: 'S (Steadiness)', pct: user.pct_s, color: '#10B981' },
-        { label: 'C (Conscientiousness)', pct: user.pct_c, color: '#3B82F6' }
+        { label: 'D (Dominance)', pct: Number(user.pct_d) || 0, color: '#EF4444' },
+        { label: 'I (Influence)', pct: Number(user.pct_i) || 0, color: '#F59E0B' },
+        { label: 'S (Steadiness)', pct: Number(user.pct_s) || 0, color: '#10B981' },
+        { label: 'C (Conscientiousness)', pct: Number(user.pct_c) || 0, color: '#3B82F6' }
       ];
       document.getElementById('res-bars').innerHTML = barsData.map(b => `
         <div>
@@ -910,14 +909,13 @@ document.getElementById('hero-mini-donut').innerHTML = `
       const tp = TYPES_16[code];
       if (!tp) return;
       renderWheelSVG(code);
-      const pill = document.getElementById('res-quadrant-pill');
-      pill.textContent = `${tp.emoji} ${tp.animal} • Kuadran ${tp.q}`;
-      pill.style.backgroundColor = tp.bg;
-      pill.style.color = tp.color;
+
+      const avatarEl = document.getElementById('hero-avatar-ring');
+      avatarEl.textContent = tp.emoji;
+      avatarEl.style.borderColor = tp.color;
 
       const titleEl = document.getElementById('res-title');
       titleEl.textContent = `${tp.code}: ${tp.title}`;
-      titleEl.style.color = tp.color;
 
       document.getElementById('res-traits').innerHTML = tp.traits.map(tr =>
         `<span class="px-3 py-1 rounded-full text-xs font-bold" style="background:${tp.bg}; color:${tp.color}">${tr}</span>`
