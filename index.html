@@ -352,7 +352,7 @@
         <div>
           <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">PANEL PANITIA</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rekap Peserta Get To Know Myself Better</h2>
-          <p class="text-xs text-slate-500">Pantau pembagian kelompok, salin link laporan peserta, atau export langsung ke Excel (.XLSX).</p>
+          <p class="text-xs text-slate-500">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50">
@@ -369,27 +369,56 @@
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <button type="button" onclick="filterAdmin('ALL')" id="card-stat-all"
+          class="text-left bg-white hover:bg-slate-50 p-4 rounded-2xl border-2 border-slate-900 transition cursor-pointer">
           <p class="text-xs font-bold text-slate-400">Total Peserta</p>
           <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200">
-          <p class="text-xs font-bold text-rose-600">Kelompok D</p>
+          <p class="text-[11px] font-semibold text-slate-400 mt-1">Tampilkan semua</p>
+        </button>
+
+        <button type="button" onclick="toggleGroupCard('D')" id="card-stat-d"
+          class="text-left bg-rose-50 hover:bg-rose-100/70 p-4 rounded-2xl border-2 border-rose-200 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-rose-600">Kelompok D</p>
+            <span id="arrow-d" class="text-xs font-extrabold text-rose-500">▾</span>
+          </div>
           <p id="stat-d" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
-        </div>
-        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
-          <p class="text-xs font-bold text-amber-600">Kelompok I</p>
+          <p id="preview-d" class="text-[11px] font-semibold text-rose-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+
+        <button type="button" onclick="toggleGroupCard('I')" id="card-stat-i"
+          class="text-left bg-amber-50 hover:bg-amber-100/70 p-4 rounded-2xl border-2 border-amber-200 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-amber-600">Kelompok I</p>
+            <span id="arrow-i" class="text-xs font-extrabold text-amber-500">▾</span>
+          </div>
           <p id="stat-i" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
-        </div>
-        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
-          <p class="text-xs font-bold text-emerald-600">Kelompok S</p>
+          <p id="preview-i" class="text-[11px] font-semibold text-amber-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+
+        <button type="button" onclick="toggleGroupCard('S')" id="card-stat-s"
+          class="text-left bg-emerald-50 hover:bg-emerald-100/70 p-4 rounded-2xl border-2 border-emerald-200 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-emerald-600">Kelompok S</p>
+            <span id="arrow-s" class="text-xs font-extrabold text-emerald-500">▾</span>
+          </div>
           <p id="stat-s" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
-        </div>
-        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
-          <p class="text-xs font-bold text-sky-600">Kelompok C</p>
+          <p id="preview-s" class="text-[11px] font-semibold text-emerald-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+
+        <button type="button" onclick="toggleGroupCard('C')" id="card-stat-c"
+          class="text-left bg-sky-50 hover:bg-sky-100/70 p-4 rounded-2xl border-2 border-sky-200 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-sky-600">Kelompok C</p>
+            <span id="arrow-c" class="text-xs font-extrabold text-sky-500">▾</span>
+          </div>
           <p id="stat-c" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
-        </div>
+          <p id="preview-c" class="text-[11px] font-semibold text-sky-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
       </div>
+
+      <!-- PANEL DAFTAR NAMA YANG MUNCUL SAAT CARD D / I / S / C DIKLIK -->
+      <div id="admin-group-roster" class="hidden p-5 rounded-3xl border-2 bg-white shadow-sm"></div>
 
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -403,9 +432,6 @@
           <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama atau email..."
             class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900" />
         </div>
-
-        <!-- PANEL DAFTAR NAMA SAAT KLIK KELOMPOK D / I / S / C -->
-        <div id="admin-group-roster" class="hidden mb-5 p-4 rounded-2xl border border-slate-200 bg-slate-50/80"></div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -1495,13 +1521,37 @@
     }
 
     // =========================================================
-    // 10. ADMIN DASHBOARD, DAFTAR NAMA KELOMPOK D/I/S/C & EXPORT EXCEL (.XLSX)
+    // 10. ADMIN DASHBOARD, KLIK CARD D/I/S/C & EXPORT EXCEL (.XLSX)
     // =========================================================
     const GROUP_META = {
-      D: { label: 'Kelompok D (Dominance)', badge: 'bg-rose-100 text-rose-800 border-rose-200', chip: 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200' },
-      I: { label: 'Kelompok I (Influence)', badge: 'bg-amber-100 text-amber-800 border-amber-200', chip: 'bg-white hover:bg-amber-50 text-slate-800 border-amber-200' },
-      S: { label: 'Kelompok S (Steadiness)', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', chip: 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200' },
-      C: { label: 'Kelompok C (Conscientiousness)', badge: 'bg-sky-100 text-sky-800 border-sky-200', chip: 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200' }
+      D: {
+        label: 'Kelompok D (Dominance)',
+        panel: 'border-rose-300 bg-rose-50/40',
+        badge: 'bg-rose-100 text-rose-800 border-rose-200',
+        chip: 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200',
+        ring: 'ring-4 ring-rose-200 border-rose-500'
+      },
+      I: {
+        label: 'Kelompok I (Influence)',
+        panel: 'border-amber-300 bg-amber-50/40',
+        badge: 'bg-amber-100 text-amber-800 border-amber-200',
+        chip: 'bg-white hover:bg-amber-50 text-slate-800 border-amber-200',
+        ring: 'ring-4 ring-amber-200 border-amber-500'
+      },
+      S: {
+        label: 'Kelompok S (Steadiness)',
+        panel: 'border-emerald-300 bg-emerald-50/40',
+        badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        chip: 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200',
+        ring: 'ring-4 ring-emerald-200 border-emerald-500'
+      },
+      C: {
+        label: 'Kelompok C (Conscientiousness)',
+        panel: 'border-sky-300 bg-sky-50/40',
+        badge: 'bg-sky-100 text-sky-800 border-sky-200',
+        chip: 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200',
+        ring: 'ring-4 ring-sky-200 border-sky-500'
+      }
     };
 
     async function loadAdminData() {
@@ -1528,13 +1578,53 @@
         warnEl.classList.add('hidden');
       }
 
-      document.getElementById('stat-total').textContent = adminRecords.length;
-      document.getElementById('stat-d').textContent = adminRecords.filter(r => r.primary_letter === 'D').length;
-      document.getElementById('stat-i').textContent = adminRecords.filter(r => r.primary_letter === 'I').length;
-      document.getElementById('stat-s').textContent = adminRecords.filter(r => r.primary_letter === 'S').length;
-      document.getElementById('stat-c').textContent = adminRecords.filter(r => r.primary_letter === 'C').length;
-
+      updateAdminCards();
       renderAdminTable();
+    }
+
+    function updateAdminCards() {
+      document.getElementById('stat-total').textContent = adminRecords.length;
+
+      ['D', 'I', 'S', 'C'].forEach(letter => {
+        const members = adminRecords.filter(r => r.primary_letter === letter);
+        document.getElementById(`stat-${letter.toLowerCase()}`).textContent = members.length;
+
+        const previewEl = document.getElementById(`preview-${letter.toLowerCase()}`);
+        if (members.length) {
+          previewEl.textContent = members.map(m => m.full_name.split(' ')[0]).join(', ');
+        } else {
+          previewEl.textContent = 'Belum ada anggota';
+        }
+
+        const cardEl = document.getElementById(`card-stat-${letter.toLowerCase()}`);
+        const arrowEl = document.getElementById(`arrow-${letter.toLowerCase()}`);
+        const isActive = currentFilter === letter;
+
+        cardEl.classList.remove('ring-4', 'ring-rose-200', 'ring-amber-200', 'ring-emerald-200', 'ring-sky-200', 'border-rose-500', 'border-amber-500', 'border-emerald-500', 'border-sky-500');
+        if (isActive) {
+          cardEl.classList.add(...GROUP_META[letter].ring.split(' '));
+          arrowEl.textContent = '▴';
+        } else {
+          arrowEl.textContent = '▾';
+        }
+      });
+
+      const allCard = document.getElementById('card-stat-all');
+      if (currentFilter === 'ALL') {
+        allCard.classList.add('border-slate-900');
+        allCard.classList.remove('border-slate-200');
+      } else {
+        allCard.classList.remove('border-slate-900');
+        allCard.classList.add('border-slate-200');
+      }
+    }
+
+    function toggleGroupCard(letter) {
+      if (currentFilter === letter) {
+        filterAdmin('ALL');
+      } else {
+        filterAdmin(letter);
+      }
     }
 
     function filterAdmin(letter) {
@@ -1546,13 +1636,14 @@
           btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
         }
       });
+      updateAdminCards();
       renderAdminTable();
     }
 
     function renderGroupRoster(filtered) {
       const rosterEl = document.getElementById('admin-group-roster');
       if (currentFilter === 'ALL' || !GROUP_META[currentFilter]) {
-        rosterEl.classList.add('hidden');
+        rosterEl.className = 'hidden p-5 rounded-3xl border-2 bg-white shadow-sm';
         rosterEl.innerHTML = '';
         return;
       }
@@ -1565,31 +1656,37 @@
             const tp = TYPES_16[r.full_type] || TYPES_16[r.primary_letter] || { emoji: '✨', code: r.primary_letter };
             return `
               <a href="#result?id=${r.id}" target="_blank"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}">
-                <span>${tp.emoji}</span>
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}">
+                <span class="text-base">${tp.emoji}</span>
                 <span>${r.full_name}</span>
-                <span class="text-[10px] font-extrabold text-slate-400">${r.full_type || r.primary_letter}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-extrabold text-slate-600">${r.full_type || r.primary_letter}</span>
               </a>
             `;
           }).join('')
         : '<span class="text-xs text-slate-400 italic">Belum ada peserta di kelompok ini.</span>';
 
+      rosterEl.className = `p-5 rounded-3xl border-2 shadow-sm ${meta.panel}`;
       rosterEl.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full border text-xs font-extrabold ${meta.badge}">${meta.label}</span>
-            <span class="text-xs font-bold text-slate-500">${filtered.length} orang</span>
+            <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${meta.badge}">${meta.label}</span>
+            <span class="text-xs font-bold text-slate-600">${filtered.length} anggota</span>
           </div>
-          ${namesList.length ? `
-            <button type="button" onclick="copyGroupNames(this)" data-names="${encodeURIComponent(namesList.join(', '))}"
-              class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">
-              Salin Daftar Nama
+          <div class="flex items-center gap-2">
+            ${namesList.length ? `
+              <button type="button" onclick="copyGroupNames(this)" data-names="${encodeURIComponent(namesList.join(', '))}"
+                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Salin Daftar Nama
+              </button>
+            ` : ''}
+            <button type="button" onclick="filterAdmin('ALL')"
+              class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold">
+              Tutup ✕
             </button>
-          ` : ''}
+          </div>
         </div>
         <div class="flex flex-wrap gap-2">${chipsHtml}</div>
       `;
-      rosterEl.classList.remove('hidden');
     }
 
     function copyGroupNames(btn) {
