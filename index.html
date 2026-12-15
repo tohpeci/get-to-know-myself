@@ -344,9 +344,9 @@
     // =========================================================
     // 1. ISI CREDENTIALS SUPABASE KAMU DI SINI
     // =========================================================
-    const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co/rest/v1/';
+    const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
-    const sb = (!SUPABASE_URL.includes('abkehzvxmmjzhfvsuide') && !SUPABASE_ANON_KEY.includes('sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1'))
+    const sb = (SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 10)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
