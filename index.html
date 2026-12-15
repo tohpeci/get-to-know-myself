@@ -19,7 +19,7 @@
       font-variant-numeric: tabular-nums;
     }
     .option-card {
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
     .option-most {
       border-color: #16A34A !important;
@@ -32,11 +32,11 @@
       box-shadow: 0 4px 14px rgba(220, 38, 38, 0.16);
     }
     @keyframes popIn {
-      0% { transform: scale(0.9); opacity: 0; }
+      0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop {
-      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -51,7 +51,7 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">Get To Know Myself Better</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Work Style & Self-Reflection Check-in</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Quick Check-in</p>
         </div>
       </div>
       <div id="header-badge" class="text-xs font-semibold text-slate-500"></div>
@@ -67,10 +67,10 @@
           <span>✨ 25 Pertanyaan Singkat • ± 3 Menit</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-2">
-          Kenali Gaya Kerja & Karakter Unikmu!
+          Get To Know Myself Better
         </h2>
         <p class="text-sm text-slate-600 leading-relaxed mb-6">
-          Nggak ada jawaban benar atau salah. Di setiap nomor, cukup pilih satu hal yang <strong class="text-emerald-700">paling kamu</strong> dan satu hal yang <strong class="text-rose-700">paling nggak kamu</strong>.
+          Di setiap nomor, cukup pilih satu hal yang <strong class="text-emerald-700">paling kamu</strong> dan satu hal yang <strong class="text-rose-700">paling nggak kamu</strong>. Setelah memilih dua opsi, soal otomatis berpindah.
         </p>
 
         <form id="intro-form" class="space-y-4">
@@ -87,9 +87,9 @@
 
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 text-xs text-slate-600 space-y-1.5">
             <p class="font-bold text-slate-800">Cara Mengisi:</p>
-            <p>1️⃣ <span class="font-bold text-emerald-700">Klik pertama (Hijau)</span> = sikap yang <strong>paling kamu</strong>.</p>
-            <p>2️⃣ <span class="font-bold text-rose-700">Klik kedua (Merah)</span> = sikap yang <strong>paling nggak kamu</strong>.</p>
-            <p>💡 Klik ulang opsi yang sudah dipilih kalau ingin mengganti pilihanmu.</p>
+            <p>1️⃣ <span class="font-bold text-emerald-700">Klik pertama (Hijau)</span> = yang <strong>paling kamu</strong>.</p>
+            <p>2️⃣ <span class="font-bold text-rose-700">Klik kedua (Merah)</span> = yang <strong>paling nggak kamu</strong>.</p>
+            <p>⚡ Otomatis lanjut ke soal berikutnya setelah 2 pilihan terisi.</p>
           </div>
 
           <button type="submit"
@@ -100,7 +100,7 @@
       </div>
     </section>
 
-    <!-- VIEW 2: 25 QUESTIONS QUIZ -->
+    <!-- VIEW 2: 25 QUESTIONS QUIZ (AUTO-ADVANCE) -->
     <section id="view-quiz" class="hidden max-w-xl mx-auto">
       <div class="mb-5">
         <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-2 tabnums">
@@ -116,7 +116,7 @@
         <div class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold mb-3 tabnums" id="q-badge">
           Nomor 1
         </div>
-        <h3 id="q-scenario" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed mb-6"></h3>
+        <h3 id="q-scenario" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed mb-5"></h3>
 
         <div class="flex flex-wrap gap-2 mb-4 text-xs font-bold">
           <span id="status-most" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
@@ -127,26 +127,42 @@
           </span>
         </div>
 
-        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
 
-        <p id="q-helper" class="text-xs text-amber-600 font-semibold mb-4 text-center">
-          Pilih 1 opsi hijau (paling kamu) dan 1 opsi merah (paling nggak kamu) untuk lanjut.
+        <p id="q-helper" class="text-xs text-slate-500 font-medium mb-4 text-center">
+          Pilih 1 opsi hijau (paling kamu) lalu 1 opsi merah (paling nggak kamu).
         </p>
 
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center justify-between">
           <button type="button" id="btn-prev"
-            class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none">
-            ← Sebelumnya
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none">
+            ← Soal Sebelumnya
           </button>
-          <button type="button" id="btn-next" disabled
-            class="flex-1 py-3 px-6 rounded-xl bg-slate-900 text-white font-bold text-sm shadow-sm hover:bg-slate-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed transition">
-            Lanjut →
-          </button>
+          <span id="submit-status" class="text-xs font-bold text-slate-500"></span>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: INTERACTIVE RESULT REPORT -->
+    <!-- VIEW 3: STAY SCREEN AFTER FINISH (NO RESET TO INTRO) -->
+    <section id="view-done" class="hidden max-w-lg mx-auto">
+      <div class="bg-white rounded-3xl p-7 sm:p-9 shadow-sm border border-slate-200/80 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-4">
+          <span>✓ Jawaban Sudah Tersimpan</span>
+        </div>
+        <h2 id="done-greeting" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+          Hi, Kamu C!
+        </h2>
+        <div id="done-letter-badge" class="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center text-5xl font-extrabold text-white shadow-md my-4">
+          C
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed mb-2">
+          Simpan huruf ini ya—kamu bakal membutuhkannya untuk <strong>game setelah ini</strong>!
+        </p>
+        <p id="done-db-note" class="text-xs text-slate-400 mt-4"></p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: INTERACTIVE RESULT REPORT -->
     <section id="view-result" class="hidden space-y-6">
       <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
         <div class="flex flex-col lg:flex-row items-center gap-8">
@@ -182,7 +198,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Satu frekuensi & cara kerja paling mirip:</p>
+                <p class="text-xs text-slate-500 mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -226,13 +242,13 @@
       </div>
     </section>
 
-    <!-- VIEW 4: ADMIN / PANITIA DASHBOARD (/#admin) -->
+    <!-- VIEW 5: ADMIN / PANITIA DASHBOARD (/#admin) -->
     <section id="view-admin" class="hidden space-y-6">
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">PANEL PANITIA</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rekap Peserta Get To Know Myself Better</h2>
-          <p class="text-xs text-slate-500">Pantau pembagian kelompok D / I / S / C, salin link laporan peserta, atau export ke Excel/Sheets.</p>
+          <p class="text-xs text-slate-500">Pantau pembagian kelompok, salin link laporan peserta, atau export ke Excel/Sheets.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50">
@@ -242,6 +258,10 @@
             ⬇ Export Spreadsheet (.CSV)
           </button>
         </div>
+      </div>
+
+      <div id="admin-db-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold p-4 rounded-2xl">
+        ⚠️ Supabase belum terhubung atau tabel belum terbaca. Data yang tampil saat ini hanya tersimpan lokal di browser ini.
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
@@ -286,8 +306,8 @@
               <tr class="border-b border-slate-200 text-slate-400 uppercase">
                 <th class="py-3 px-2">Nama</th>
                 <th class="py-3 px-2">Email</th>
-                <th class="py-3 px-2">Huruf Utama</th>
-                <th class="py-3 px-2">Tipe & Maskot</th>
+                <th class="py-3 px-2">Huruf</th>
+                <th class="py-3 px-2">Tipe &amp; Maskot</th>
                 <th class="py-3 px-2">Skor (%)</th>
                 <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
               </tr>
@@ -300,22 +320,22 @@
 
   </main>
 
-  <!-- POP-UP MODAL AFTER SUBMIT -->
+  <!-- POP-UP MODAL AFTER SUBMIT (STAY ON DONE SCREEN WHEN CLOSED) -->
   <div id="popup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-slate-100 animate-pop">
-      <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-2">Yeay, Selesai!</div>
-      <p class="text-sm text-slate-600 mb-4">Terima kasih <strong id="popup-name" class="text-slate-900"></strong>! Karakter utamamu adalah:</p>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-2">Selesai!</div>
+      <h3 id="popup-greeting" class="text-xl font-extrabold text-slate-900 mb-4">Hi, Kamu C!</h3>
 
       <div id="popup-letter-box" class="w-28 h-28 mx-auto rounded-3xl flex items-center justify-center text-6xl font-extrabold text-white shadow-lg mb-4">
-        D
+        C
       </div>
 
-      <p class="text-xs text-slate-500 leading-relaxed mb-6">
-        Catat huruf ini untuk sesi berikutnya ya! Laporan lengkap beserta karakter hewan dan kecocokan dengan rekan tim akan dibagikan oleh panitia.
+      <p class="text-xs text-slate-600 leading-relaxed mb-6">
+        Simpan huruf ini ya—kamu akan memakainya untuk <strong>game setelah ini</strong>!
       </p>
 
       <button onclick="closePopup()" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
-        Oke, Mengerti!
+        Oke, Aku Simpan!
       </button>
     </div>
   </div>
@@ -326,20 +346,22 @@
     // =========================================================
     const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co/rest/v1/';
     const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
-    const sb = (SUPABASE_URL.includes('YOUR_PROJECT_ID')) ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = (!SUPABASE_URL.includes('abkehzvxmmjzhfvsuide') && !SUPABASE_ANON_KEY.includes('sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     // =========================================================
-    // 2. DATA 25 PERTANYAAN (4 OPSI: D, I, S, C)
+    // 2. DATA 25 PERTANYAAN (OPSI DISESUAIKAN KONTEKS TIAP SOAL)
     // =========================================================
     const QUESTIONS = [
       { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
-      { scenario: 'Saat masuk ke proyek baru, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Ramah', d: 'I' }, { t: 'Langsung gerak', d: 'D' }, { t: 'Rapi', d: 'C' }, { t: 'Sabar', d: 'S' } ] },
+      { scenario: 'Saat masuk ke proyek baru, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Akrab', d: 'I' }, { t: 'Langsung gerak', d: 'D' }, { t: 'Rapi', d: 'C' }, { t: 'Sabar', d: 'S' } ] },
       { scenario: 'Ketika suasana kerja mulai dinamis, cara kamu bersikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Konsisten', d: 'S' }, { t: 'Analitis', d: 'C' }, { t: 'Berani', d: 'D' }, { t: 'Ekspresif', d: 'I' } ] },
-      { scenario: 'Saat menyusun rencana kerja, pendekatan mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Fokus target', d: 'D' }, { t: 'Kalem', d: 'S' }, { t: 'Supel', d: 'I' } ] },
-      { scenario: 'Di tengah dinamika tim sehari-hari, peran mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Mengarahkan tim', d: 'D' }, { t: 'Mendukung', d: 'S' }, { t: 'Akrab', d: 'I' }, { t: 'Terstruktur', d: 'C' } ] },
+      { scenario: 'Saat menyusun rencana kerja, pendekatan mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Fokus target', d: 'D' }, { t: 'Kalem', d: 'S' }, { t: 'Penuh ide', d: 'I' } ] },
+      { scenario: 'Di tengah dinamika tim sehari-hari, peran mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Mengarahkan tim', d: 'D' }, { t: 'Mendukung', d: 'S' }, { t: 'Hangat', d: 'I' }, { t: 'Terstruktur', d: 'C' } ] },
       { scenario: 'Saat dihadapkan banyak pilihan kerja, reaksi mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Penuh semangat', d: 'I' }, { t: 'Detail', d: 'C' }, { t: 'Cepat mengambil keputusan', d: 'D' }, { t: 'Penuh pengertian', d: 'S' } ] },
-      { scenario: 'Ketika menghadapi ritme kerja yang padat, karakter mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Stabil', d: 'S' }, { t: 'Tangguh', d: 'D' }, { t: 'Presisi', d: 'C' }, { t: 'Mudah bergaul', d: 'I' } ] },
-      { scenario: 'Saat ada tantangan baru di sekitar tim, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Berhati-hati', d: 'C' }, { t: 'Menarik perhatian', d: 'I' }, { t: 'Menantang', d: 'D' }, { t: 'Setia', d: 'S' } ] },
+      { scenario: 'Ketika menghadapi ritme kerja yang padat, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Stabil', d: 'S' }, { t: 'Tangguh', d: 'D' }, { t: 'Presisi', d: 'C' }, { t: 'Menyemangati', d: 'I' } ] },
+      { scenario: 'Saat ada tantangan baru di sekitar tim, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Berhati-hati', d: 'C' }, { t: 'Antusias', d: 'I' }, { t: 'Menantang', d: 'D' }, { t: 'Setia', d: 'S' } ] },
       { scenario: 'Dalam komunikasi kerja sehari-hari, cara mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'To-the-point', d: 'D' }, { t: 'Logis', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Membantu', d: 'S' } ] },
       { scenario: 'Ketika tim butuh gerak bersama, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Komunikatif', d: 'I' }, { t: 'Menenangkan suasana', d: 'S' }, { t: 'Berinisiatif', d: 'D' }, { t: 'Kritis', d: 'C' } ] },
       { scenario: 'Saat menjalani tanggung jawab rutin maupun baru, kualitas mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Bisa diandalkan', d: 'S' }, { t: 'Tertib', d: 'C' }, { t: 'Siap memimpin', d: 'D' }, { t: 'Optimis', d: 'I' } ] },
@@ -360,7 +382,7 @@
     ];
 
     // =========================================================
-    // 3. 16 TIPE KOMBINASI DISC + MASKOT HEWAN + PROFIL LENGKAP
+    // 3. 16 TIPE KOMBINASI + MASKOT HEWAN + PROFIL LENGKAP
     // =========================================================
     const WHEEL_ORDER = ['D', 'DI', 'ID', 'I', 'IS', 'SI', 'S', 'SC', 'CS', 'C', 'CD', 'DC', 'DS', 'SD', 'IC', 'CI'];
 
@@ -392,11 +414,14 @@
     let participant = { name: '', email: '' };
     let currentQ = 0;
     let answers = Array.from({ length: QUESTIONS.length }, () => ({ most: null, least: null }));
+    let autoAdvanceTimer = null;
+    let isSubmitting = false;
     let adminRecords = [];
     let currentFilter = 'ALL';
+    let lastDbError = '';
 
     // =========================================================
-    // 5. ROUTING (#admin, #result?id=..., atau default Quiz)
+    // 5. ROUTING
     // =========================================================
     function handleRoute() {
       const hash = window.location.hash;
@@ -404,7 +429,7 @@
 
       if (hash.startsWith('#admin')) {
         document.getElementById('view-admin').classList.remove('hidden');
-        document.getElementById('header-badge').textContent = 'Mode Panitia';
+        document.getElementById('header-badge').textContent = 'Panel Panitia';
         loadAdminData();
       } else if (hash.startsWith('#result')) {
         document.getElementById('view-result').classList.remove('hidden');
@@ -420,13 +445,17 @@
     window.addEventListener('DOMContentLoaded', handleRoute);
 
     // =========================================================
-    // 6. MULAI TES & NAVIGASI SOAL
+    // 6. MULAI TES & AUTO-ADVANCE
     // =========================================================
     document.getElementById('intro-form').addEventListener('submit', (e) => {
       e.preventDefault();
       participant.name = document.getElementById('input-name').value.trim();
       participant.email = document.getElementById('input-email').value.trim();
       if (!participant.name || !participant.email) return;
+
+      currentQ = 0;
+      answers = Array.from({ length: QUESTIONS.length }, () => ({ most: null, least: null }));
+      isSubmitting = false;
 
       document.getElementById('view-intro').classList.add('hidden');
       document.getElementById('view-quiz').classList.remove('hidden');
@@ -489,23 +518,25 @@
         container.appendChild(btn);
       });
 
-      const isComplete = Boolean(ans.most && ans.least);
-      const btnNext = document.getElementById('btn-next');
       const helper = document.getElementById('q-helper');
+      if (!ans.most) {
+        helper.textContent = 'Klik 1 opsi yang paling kamu (hijau).';
+      } else if (!ans.least) {
+        helper.textContent = 'Sekarang klik 1 opsi yang paling nggak kamu (merah) — otomatis lanjut!';
+      } else {
+        helper.textContent = 'Otomatis berpindah...';
+      }
 
-      btnNext.disabled = !isComplete;
-      btnNext.textContent = currentQ === QUESTIONS.length - 1 ? 'Selesai & Kirim ✓' : 'Lanjut →';
-      helper.textContent = isComplete
-        ? 'Pilihan lengkap! Klik lanjut untuk ke nomor berikutnya.'
-        : 'Pilih 1 opsi hijau (paling kamu) dan 1 opsi merah (paling nggak kamu) untuk lanjut.';
-      helper.className = isComplete
-        ? 'text-xs text-emerald-600 font-semibold mb-4 text-center'
-        : 'text-xs text-amber-600 font-semibold mb-4 text-center';
-
-      document.getElementById('btn-prev').disabled = currentQ === 0;
+      document.getElementById('btn-prev').disabled = currentQ === 0 || isSubmitting;
     }
 
     function selectOption(dim) {
+      if (isSubmitting) return;
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+
       const ans = answers[currentQ];
       if (ans.most === dim) {
         ans.most = null;
@@ -518,28 +549,31 @@
       } else {
         ans.least = dim;
       }
+
       renderQuestion();
+
+      if (ans.most && ans.least) {
+        autoAdvanceTimer = setTimeout(async () => {
+          if (currentQ < QUESTIONS.length - 1) {
+            currentQ++;
+            renderQuestion();
+          } else {
+            await submitAssessment();
+          }
+        }, 260);
+      }
     }
 
     document.getElementById('btn-prev').onclick = () => {
-      if (currentQ > 0) {
+      if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+      if (currentQ > 0 && !isSubmitting) {
         currentQ--;
         renderQuestion();
       }
     };
 
-    document.getElementById('btn-next').onclick = async () => {
-      if (!answers[currentQ].most || !answers[currentQ].least) return;
-      if (currentQ < QUESTIONS.length - 1) {
-        currentQ++;
-        renderQuestion();
-      } else {
-        await submitAssessment();
-      }
-    };
-
     // =========================================================
-    // 7. PERHITUNGAN SKOR DISC
+    // 7. PERHITUNGAN SKOR
     // =========================================================
     function calculateDISC() {
       const mostCount = { D: 0, I: 0, S: 0, C: 0 };
@@ -588,12 +622,11 @@
     }
 
     // =========================================================
-    // 8. SUBMIT KE SUPABASE & POP-UP
+    // 8. SUBMIT KE SUPABASE & POP-UP ("Hi, [Nama]! Kamu [Huruf]!")
     // =========================================================
     async function submitAssessment() {
-      const btn = document.getElementById('btn-next');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      isSubmitting = true;
+      document.getElementById('submit-status').textContent = 'Menyimpan jawaban...';
 
       const res = calculateDISC();
       const payload = {
@@ -614,10 +647,20 @@
         raw_answers: answers
       };
 
-      let savedId = 'demo-' + Date.now();
+      let savedId = 'local-' + Date.now();
+      let dbSaved = false;
+      lastDbError = '';
+
       if (sb) {
         const { data, error } = await sb.from('disc_results').insert([payload]).select().single();
-        if (!error && data) savedId = data.id;
+        if (!error && data) {
+          savedId = data.id;
+          dbSaved = true;
+        } else if (error) {
+          lastDbError = error.message || 'Gagal simpan ke Supabase';
+        }
+      } else {
+        lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di kode.';
       }
 
       const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
@@ -625,21 +668,31 @@
       localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
 
       const colorMap = { D: '#EF4444', I: '#F59E0B', S: '#10B981', C: '#3B82F6' };
-      document.getElementById('popup-name').textContent = participant.name;
-      const box = document.getElementById('popup-letter-box');
-      box.textContent = res.primary;
-      box.style.backgroundColor = colorMap[res.primary];
+      const greetingText = `Hi, ${participant.name}! Kamu ${res.primary}!`;
+
+      document.getElementById('popup-greeting').textContent = greetingText;
+      const popBox = document.getElementById('popup-letter-box');
+      popBox.textContent = res.primary;
+      popBox.style.backgroundColor = colorMap[res.primary];
+
+      document.getElementById('done-greeting').textContent = greetingText;
+      const doneBox = document.getElementById('done-letter-badge');
+      doneBox.textContent = res.primary;
+      doneBox.style.backgroundColor = colorMap[res.primary];
+      document.getElementById('done-db-note').textContent = dbSaved
+        ? 'Tersimpan ke database.'
+        : `Catatan: ${lastDbError}`;
+
       document.getElementById('popup-modal').classList.remove('hidden');
+      isSubmitting = false;
+      document.getElementById('submit-status').textContent = '';
     }
 
     function closePopup() {
       document.getElementById('popup-modal').classList.add('hidden');
-      currentQ = 0;
-      answers = Array.from({ length: QUESTIONS.length }, () => ({ most: null, least: null }));
-      document.getElementById('intro-form').reset();
       document.getElementById('view-quiz').classList.add('hidden');
-      document.getElementById('view-intro').classList.remove('hidden');
-      document.getElementById('header-badge').textContent = '25 Pertanyaan';
+      document.getElementById('view-done').classList.remove('hidden');
+      document.getElementById('header-badge').textContent = `${participant.name} • ${document.getElementById('done-letter-badge').textContent.trim()}`;
     }
 
     // =========================================================
@@ -833,11 +886,27 @@
     // 10. ADMIN DASHBOARD & EXPORT SPREADSHEET (.CSV)
     // =========================================================
     async function loadAdminData() {
+      const warnEl = document.getElementById('admin-db-warning');
+      let loadedFromDb = false;
+
       if (sb) {
-        const { data } = await sb.from('disc_results').select('*').order('created_at', { ascending: false });
-        adminRecords = data || [];
+        const { data, error } = await sb.from('disc_results').select('*').order('created_at', { ascending: false });
+        if (!error && data) {
+          adminRecords = data;
+          loadedFromDb = true;
+        } else if (error) {
+          lastDbError = error.message;
+        }
       } else {
+        lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di index.html.';
+      }
+
+      if (!loadedFromDb) {
         adminRecords = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+        warnEl.textContent = `⚠️ Menampilkan data lokal browser saja (${lastDbError || 'Supabase belum terhubung'}).`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
       }
 
       document.getElementById('stat-total').textContent = adminRecords.length;
@@ -916,7 +985,7 @@
 
     function exportCSV() {
       if (!adminRecords.length) return alert('Belum ada data untuk di-export.');
-      const headers = ['Nama', 'Email', 'Huruf Utama', 'Tipe Kombinasi', 'Julukan', 'Maskot Hewan', 'D (%)', 'I (%)', 'S (%)', 'C (%)', 'Link Hasil'];
+      const headers = ['Nama', 'Email', 'Huruf', 'Tipe Kombinasi', 'Julukan', 'Maskot Hewan', 'D (%)', 'I (%)', 'S (%)', 'C (%)', 'Link Hasil'];
       const rows = adminRecords.map(r => {
         const link = `${window.location.origin}${window.location.pathname}#result?id=${r.id}`;
         return [
@@ -937,7 +1006,7 @@
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `Rekap_DISC_GOS_${new Date().toISOString().slice(0,10)}.csv`);
+      link.setAttribute('download', `Rekap_GOS_${new Date().toISOString().slice(0,10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
