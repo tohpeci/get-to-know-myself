@@ -61,18 +61,45 @@
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10">
 
-    <!-- VIEW 1: LANDING / REGISTRATION -->
-    <section id="view-intro" class="max-w-lg mx-auto">
+    <!-- VIEW 1: LANDING / REGISTRATION + PANDUAN MENGISI -->
+    <section id="view-intro" class="max-w-xl mx-auto">
       <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold mb-4">
-          <span>✨ 25 Pertanyaan Singkat • ± 3 Menit</span>
+          <span>✨ 25 Pertanyaan Singkat • ± 3 Menit • Hasil Langsung Keluar</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-2">
           Get To Know Myself Better
         </h2>
         <p class="text-sm text-slate-600 leading-relaxed mb-6">
-          Di setiap nomor, cukup pilih satu hal yang <strong class="text-emerald-700">paling kamu</strong> dan satu hal yang <strong class="text-rose-700">paling nggak kamu</strong>. Setelah memilih dua opsi, soal otomatis berpindah.
+          Kenali gaya kerja, kekuatan utama, dan ritme keseharianmu bareng tim. Nggak ada jawaban benar atau salah—pilih aja yang paling sesuai sama dirimu.
         </p>
+
+        <!-- PANDUAN MENGISI DI HALAMAN PERTAMA -->
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 mb-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Panduan Mengisi</p>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              2 Klik per Soal
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3">
+              <div class="font-extrabold text-emerald-800 mb-0.5">Klik ke-1 (Hijau) — Gue banget</div>
+              <p class="text-emerald-900/75 leading-relaxed">Kata atau sikap yang paling menggambarkan dirimu saat bekerja.</p>
+            </div>
+            <div class="bg-rose-50/90 border border-rose-200 rounded-xl p-3">
+              <div class="font-extrabold text-rose-800 mb-0.5">Klik ke-2 (Merah) — Bukan gue banget</div>
+              <p class="text-rose-900/75 leading-relaxed">Kata atau sikap yang paling nggak sesuai dengan caramu.</p>
+            </div>
+          </div>
+
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+            <li>• <strong class="text-slate-800">Otomatis lanjut:</strong> Begitu 2 pilihan terisi di satu nomor, soal langsung pindah ke nomor berikutnya.</li>
+            <li>• <strong class="text-slate-800">Bisa diubah:</strong> Klik ulang opsi yang terpilih untuk membatalkannya sebelum pindah soal, atau klik <em>Soal Sebelumnya</em>.</li>
+            <li>• <strong class="text-slate-800">Hasil langsung muncul:</strong> Setelah soal ke-25 selesai, rapor lengkapmu langsung terbuka dan tetap tersimpan.</li>
+          </ul>
+        </div>
 
         <form id="intro-form" class="space-y-4">
           <div>
@@ -84,13 +111,6 @@
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Aktif</label>
             <input type="email" id="input-email" required placeholder="nama@email.com"
               class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          </div>
-
-          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 text-xs text-slate-600 space-y-1.5">
-            <p class="font-bold text-slate-800">Cara Mengisi:</p>
-            <p>1️⃣ <span class="font-bold text-emerald-700">Klik pertama (Hijau)</span> = yang <strong>paling kamu</strong>.</p>
-            <p>2️⃣ <span class="font-bold text-rose-700">Klik kedua (Merah)</span> = yang <strong>paling nggak kamu</strong>.</p>
-            <p>⚡ Otomatis lanjut ke soal berikutnya setelah 2 pilihan terisi.</p>
           </div>
 
           <button type="submit"
@@ -121,17 +141,17 @@
 
         <div class="flex flex-wrap gap-2 mb-4 text-xs font-bold">
           <span id="status-most" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
-            1. Paling kamu: Belum dipilih
+            1. Gue banget: Belum dipilih
           </span>
           <span id="status-least" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
-            2. Paling nggak kamu: Belum dipilih
+            2. Bukan gue banget: Belum dipilih
           </span>
         </div>
 
         <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
 
         <p id="q-helper" class="text-xs text-slate-500 font-medium mb-4 text-center">
-          Pilih 1 opsi hijau (paling kamu) lalu 1 opsi merah (paling nggak kamu).
+          Pilih 1 opsi hijau (gue banget) lalu 1 opsi merah (bukan gue banget).
         </p>
 
         <div class="flex items-center justify-between">
@@ -141,25 +161,6 @@
           </button>
           <span id="submit-status" class="text-xs font-bold text-slate-500"></span>
         </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: STAY SCREEN AFTER FINISH (NO RESET TO INTRO) -->
-    <section id="view-done" class="hidden max-w-lg mx-auto">
-      <div class="bg-white rounded-3xl p-7 sm:p-9 shadow-sm border border-slate-200/80 text-center">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-4">
-          <span>✓ Jawaban Sudah Tersimpan</span>
-        </div>
-        <h2 id="done-greeting" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
-          Hi, Kamu C!
-        </h2>
-        <div id="done-letter-badge" class="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center text-5xl font-extrabold text-white shadow-md my-4">
-          C
-        </div>
-        <p class="text-sm text-slate-600 leading-relaxed mb-2">
-          Simpan huruf ini ya—kamu bakal membutuhkannya untuk <strong>game setelah ini</strong>!
-        </p>
-        <p id="done-db-note" class="text-xs text-slate-400 mt-4"></p>
       </div>
     </section>
 
@@ -453,22 +454,28 @@
 
   </main>
 
-  <!-- POP-UP MODAL AFTER SUBMIT (STAY ON DONE SCREEN WHEN CLOSED) -->
-  <div id="popup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-slate-100 animate-pop">
-      <div class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-2">Selesai!</div>
-      <h3 id="popup-greeting" class="text-xl font-extrabold text-slate-900 mb-4">Hi, Kamu C!</h3>
+  <!-- POP-UP REVEAL HASIL LANGSUNG SETELAH SUBMIT (CLOSE = STAY DI HALAMAN HASIL) -->
+  <div id="popup-modal" onclick="handlePopupBackdrop(event)" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-slate-100 animate-pop relative">
+      <button type="button" onclick="openRevealedResult()" aria-label="Tutup"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-extrabold flex items-center justify-center">
+        ✕
+      </button>
 
-      <div id="popup-letter-box" class="w-28 h-28 mx-auto rounded-3xl flex items-center justify-center text-6xl font-extrabold text-white shadow-lg mb-4">
+      <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-600 mb-2">Hasilmu Sudah Keluar!</div>
+      <h3 id="popup-greeting" class="text-xl font-extrabold text-slate-900 mb-1">Hi, Kamu C!</h3>
+      <p id="popup-type-subtitle" class="text-xs font-bold text-slate-500 mb-4">SC • The Stabilizer (Alpaka)</p>
+
+      <div id="popup-letter-box" class="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center text-5xl font-extrabold text-white shadow-lg mb-4">
         C
       </div>
 
-      <p class="text-xs text-slate-600 leading-relaxed mb-6">
-        Simpan huruf ini ya—kamu akan memakainya untuk <strong>game setelah ini</strong>!
+      <p id="popup-db-note" class="text-xs text-slate-500 leading-relaxed mb-6">
+        Jawabanmu tersimpan. Klik tombol di bawah untuk langsung stay di rapor lengkapmu!
       </p>
 
-      <button onclick="closePopup()" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
-        Oke, Aku Simpan!
+      <button onclick="openRevealedResult()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+        Lihat Hasil Lengkapku →
       </button>
     </div>
   </div>
@@ -493,34 +500,34 @@
     }
 
     // =========================================================
-    // 2. DATA 25 PERTANYAAN
+    // 2. DATA 25 PERTANYAAN ("GUE BANGET" & "BUKAN GUE BANGET")
     // =========================================================
     const QUESTIONS = [
-      { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
-      { scenario: 'Saat masuk ke proyek baru, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Akrab', d: 'I' }, { t: 'Langsung gerak', d: 'D' }, { t: 'Rapi', d: 'C' }, { t: 'Sabar', d: 'S' } ] },
-      { scenario: 'Ketika suasana kerja mulai dinamis, cara kamu bersikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Konsisten', d: 'S' }, { t: 'Analitis', d: 'C' }, { t: 'Berani', d: 'D' }, { t: 'Ekspresif', d: 'I' } ] },
-      { scenario: 'Saat menyusun rencana kerja, pendekatan mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Fokus target', d: 'D' }, { t: 'Kalem', d: 'S' }, { t: 'Penuh ide', d: 'I' } ] },
-      { scenario: 'Di tengah dinamika tim sehari-hari, peran mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Mengarahkan tim', d: 'D' }, { t: 'Mendukung', d: 'S' }, { t: 'Hangat', d: 'I' }, { t: 'Terstruktur', d: 'C' } ] },
-      { scenario: 'Saat dihadapkan banyak pilihan kerja, reaksi mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Penuh semangat', d: 'I' }, { t: 'Detail', d: 'C' }, { t: 'Cepat mengambil keputusan', d: 'D' }, { t: 'Penuh pengertian', d: 'S' } ] },
-      { scenario: 'Ketika menghadapi ritme kerja yang padat, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Stabil', d: 'S' }, { t: 'Tangguh', d: 'D' }, { t: 'Presisi', d: 'C' }, { t: 'Menyemangati', d: 'I' } ] },
-      { scenario: 'Saat ada tantangan baru di sekitar tim, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Berhati-hati', d: 'C' }, { t: 'Antusias', d: 'I' }, { t: 'Menantang', d: 'D' }, { t: 'Setia', d: 'S' } ] },
-      { scenario: 'Dalam komunikasi kerja sehari-hari, cara mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'To-the-point', d: 'D' }, { t: 'Logis', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Membantu', d: 'S' } ] },
-      { scenario: 'Ketika tim butuh gerak bersama, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Komunikatif', d: 'I' }, { t: 'Menenangkan suasana', d: 'S' }, { t: 'Berinisiatif', d: 'D' }, { t: 'Kritis', d: 'C' } ] },
-      { scenario: 'Saat menjalani tanggung jawab rutin maupun baru, kualitas mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Bisa diandalkan', d: 'S' }, { t: 'Tertib', d: 'C' }, { t: 'Siap memimpin', d: 'D' }, { t: 'Optimis', d: 'I' } ] },
-      { scenario: 'Di tengah proses mencapai target tim, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Terukur', d: 'C' }, { t: 'Mendorong hasil', d: 'D' }, { t: 'Seru', d: 'I' }, { t: 'Ramah', d: 'S' } ] },
-      { scenario: 'Saat berinteraksi dengan berbagai karakter di tim, ciri mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Percaya diri', d: 'D' }, { t: 'Rendah hati', d: 'S' }, { t: 'Spontan', d: 'I' }, { t: 'Sistematis', d: 'C' } ] },
-      { scenario: 'Ketika alur kerja berjalan di lapangan, respons mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Luwes', d: 'I' }, { t: 'Jeli', d: 'C' }, { t: 'Gesit', d: 'D' }, { t: 'Sabar menunggu', d: 'S' } ] },
-      { scenario: 'Saat sebuah inisiatif mulai berjalan, tindakan mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Menjaga ritme', d: 'S' }, { t: 'Mengambil kendali', d: 'D' }, { t: 'Mengecek fakta', d: 'C' }, { t: 'Mengajak ngobrol', d: 'I' } ] },
-      { scenario: 'Di situasi kerja yang menuntut sikap jelas, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Akurat', d: 'C' }, { t: 'Ceria', d: 'I' }, { t: 'Tegas mengambil sikap', d: 'D' }, { t: 'Loyal', d: 'S' } ] },
-      { scenario: 'Ketika target mulai terasa menantang, sikap mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Pantang mundur', d: 'D' }, { t: 'Tepat', d: 'C' }, { t: 'Suka berbagi', d: 'I' }, { t: 'Kalem', d: 'S' } ] },
-      { scenario: 'Saat tim harus beradaptasi dengan hal baru, karakter mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Mudah akrab', d: 'I' }, { t: 'Harmonis', d: 'S' }, { t: 'Berani mengambil risiko', d: 'D' }, { t: 'Tertata', d: 'C' } ] },
-      { scenario: 'Di tengah diskusi atau problem-solving tim, sisi mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Penuh empati', d: 'S' }, { t: 'Observatif', d: 'C' }, { t: 'Fokus solusi', d: 'D' }, { t: 'Menghidupkan suasana', d: 'I' } ] },
-      { scenario: 'Saat energi tim sedang bergerak, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Telaten', d: 'C' }, { t: 'Gerak cepat', d: 'D' }, { t: 'Meramaikan suasana', d: 'I' }, { t: 'Konsisten', d: 'S' } ] },
-      { scenario: 'Dalam menyikapi komitmen dan standar kerja, sifat mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Penuh tekad', d: 'D' }, { t: 'Tenang', d: 'S' }, { t: 'Ekspresif', d: 'I' }, { t: 'Disiplin', d: 'C' } ] },
-      { scenario: 'Ketika menggerakkan atau mendampingi rekan kerja, cara mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Menularkan semangat', d: 'I' }, { t: 'Terencana', d: 'C' }, { t: 'Mengarahkan', d: 'D' }, { t: 'Sabar', d: 'S' } ] },
-      { scenario: 'Di keseharian bareng tim, kualitas mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Pendengar yang baik', d: 'S' }, { t: 'Tegas', d: 'D' }, { t: 'Rinci', d: 'C' }, { t: 'Ramah', d: 'I' } ] },
-      { scenario: 'Saat mengeksekusi rencana yang sudah disepakati, gaya mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Ceria', d: 'I' }, { t: 'Langsung mengeksekusi', d: 'D' }, { t: 'Stabil', d: 'S' } ] },
-      { scenario: 'Secara keseluruhan dalam bekerja bareng tim, sifat mana yang <strong>paling kamu</strong> dan mana yang <strong>paling nggak kamu</strong>?', opts: [ { t: 'Berani', d: 'D' }, { t: 'Teliti', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Setia', d: 'S' } ] }
+      { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
+      { scenario: 'Saat masuk ke proyek baru, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Akrab', d: 'I' }, { t: 'Langsung gerak', d: 'D' }, { t: 'Rapi', d: 'C' }, { t: 'Sabar', d: 'S' } ] },
+      { scenario: 'Ketika suasana kerja mulai dinamis, cara bersikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Konsisten', d: 'S' }, { t: 'Analitis', d: 'C' }, { t: 'Berani', d: 'D' }, { t: 'Ekspresif', d: 'I' } ] },
+      { scenario: 'Saat menyusun rencana kerja, pendekatan mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Fokus target', d: 'D' }, { t: 'Kalem', d: 'S' }, { t: 'Penuh ide', d: 'I' } ] },
+      { scenario: 'Di tengah dinamika tim sehari-hari, peran mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Mengarahkan tim', d: 'D' }, { t: 'Mendukung', d: 'S' }, { t: 'Hangat', d: 'I' }, { t: 'Terstruktur', d: 'C' } ] },
+      { scenario: 'Saat dihadapkan banyak pilihan kerja, reaksi mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Penuh semangat', d: 'I' }, { t: 'Detail', d: 'C' }, { t: 'Cepat mengambil keputusan', d: 'D' }, { t: 'Penuh pengertian', d: 'S' } ] },
+      { scenario: 'Ketika menghadapi ritme kerja yang padat, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Stabil', d: 'S' }, { t: 'Tangguh', d: 'D' }, { t: 'Presisi', d: 'C' }, { t: 'Menyemangati', d: 'I' } ] },
+      { scenario: 'Saat ada tantangan baru di sekitar tim, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Berhati-hati', d: 'C' }, { t: 'Antusias', d: 'I' }, { t: 'Menantang', d: 'D' }, { t: 'Setia', d: 'S' } ] },
+      { scenario: 'Dalam komunikasi kerja sehari-hari, cara mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'To-the-point', d: 'D' }, { t: 'Logis', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Membantu', d: 'S' } ] },
+      { scenario: 'Ketika tim butuh gerak bersama, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Komunikatif', d: 'I' }, { t: 'Menenangkan suasana', d: 'S' }, { t: 'Berinisiatif', d: 'D' }, { t: 'Kritis', d: 'C' } ] },
+      { scenario: 'Saat menjalani tanggung jawab rutin maupun baru, kualitas mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Bisa diandalkan', d: 'S' }, { t: 'Tertib', d: 'C' }, { t: 'Siap memimpin', d: 'D' }, { t: 'Optimis', d: 'I' } ] },
+      { scenario: 'Di tengah proses mencapai target tim, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Terukur', d: 'C' }, { t: 'Mendorong hasil', d: 'D' }, { t: 'Seru', d: 'I' }, { t: 'Ramah', d: 'S' } ] },
+      { scenario: 'Saat berinteraksi dengan berbagai karakter di tim, ciri mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Percaya diri', d: 'D' }, { t: 'Rendah hati', d: 'S' }, { t: 'Spontan', d: 'I' }, { t: 'Sistematis', d: 'C' } ] },
+      { scenario: 'Ketika alur kerja berjalan di lapangan, respons mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Luwes', d: 'I' }, { t: 'Jeli', d: 'C' }, { t: 'Gesit', d: 'D' }, { t: 'Sabar menunggu', d: 'S' } ] },
+      { scenario: 'Saat sebuah inisiatif mulai berjalan, tindakan mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Menjaga ritme', d: 'S' }, { t: 'Mengambil kendali', d: 'D' }, { t: 'Mengecek fakta', d: 'C' }, { t: 'Mengajak ngobrol', d: 'I' } ] },
+      { scenario: 'Di situasi kerja yang menuntut sikap jelas, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Akurat', d: 'C' }, { t: 'Ceria', d: 'I' }, { t: 'Tegas mengambil sikap', d: 'D' }, { t: 'Loyal', d: 'S' } ] },
+      { scenario: 'Ketika target mulai terasa menantang, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Pantang mundur', d: 'D' }, { t: 'Tepat', d: 'C' }, { t: 'Suka berbagi', d: 'I' }, { t: 'Kalem', d: 'S' } ] },
+      { scenario: 'Saat tim harus beradaptasi dengan hal baru, karakter mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Mudah akrab', d: 'I' }, { t: 'Harmonis', d: 'S' }, { t: 'Berani mengambil risiko', d: 'D' }, { t: 'Tertata', d: 'C' } ] },
+      { scenario: 'Di tengah diskusi atau problem-solving tim, sisi mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Penuh empati', d: 'S' }, { t: 'Observatif', d: 'C' }, { t: 'Fokus solusi', d: 'D' }, { t: 'Menghidupkan suasana', d: 'I' } ] },
+      { scenario: 'Saat energi tim sedang bergerak, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Telaten', d: 'C' }, { t: 'Gerak cepat', d: 'D' }, { t: 'Meramaikan suasana', d: 'I' }, { t: 'Konsisten', d: 'S' } ] },
+      { scenario: 'Dalam menyikapi komitmen dan standar kerja, sifat mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Penuh tekad', d: 'D' }, { t: 'Tenang', d: 'S' }, { t: 'Ekspresif', d: 'I' }, { t: 'Disiplin', d: 'C' } ] },
+      { scenario: 'Ketika menggerakkan atau mendampingi rekan kerja, cara mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Menularkan semangat', d: 'I' }, { t: 'Terencana', d: 'C' }, { t: 'Mengarahkan', d: 'D' }, { t: 'Sabar', d: 'S' } ] },
+      { scenario: 'Di keseharian bareng tim, kualitas mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Pendengar yang baik', d: 'S' }, { t: 'Tegas', d: 'D' }, { t: 'Rinci', d: 'C' }, { t: 'Ramah', d: 'I' } ] },
+      { scenario: 'Saat mengeksekusi rencana yang sudah disepakati, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Ceria', d: 'I' }, { t: 'Langsung mengeksekusi', d: 'D' }, { t: 'Stabil', d: 'S' } ] },
+      { scenario: 'Secara keseluruhan dalam bekerja bareng tim, sifat mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Berani', d: 'D' }, { t: 'Teliti', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Setia', d: 'S' } ] }
     ];
 
     // =========================================================
@@ -728,6 +735,7 @@
     let adminRecords = [];
     let currentFilter = 'ALL';
     let lastDbError = '';
+    let latestSavedId = null;
 
     let activeResultUser = null;
     let activeResultRows = [];
@@ -797,18 +805,18 @@
       const elLeast = document.getElementById('status-least');
 
       if (mostOpt) {
-        elMost.textContent = `1. Paling kamu: ${mostOpt.t}`;
+        elMost.textContent = `1. Gue banget: ${mostOpt.t}`;
         elMost.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
       } else {
-        elMost.textContent = '1. Paling kamu: Belum dipilih';
+        elMost.textContent = '1. Gue banget: Belum dipilih';
         elMost.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200';
       }
 
       if (leastOpt) {
-        elLeast.textContent = `2. Paling nggak kamu: ${leastOpt.t}`;
+        elLeast.textContent = `2. Bukan gue banget: ${leastOpt.t}`;
         elLeast.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
       } else {
-        elLeast.textContent = '2. Paling nggak kamu: Belum dipilih';
+        elLeast.textContent = '2. Bukan gue banget: Belum dipilih';
         elLeast.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200';
       }
 
@@ -824,9 +832,9 @@
 
         let badgeHtml = '<span class="w-5 h-5 rounded-full border border-slate-300 inline-block shrink-0"></span>';
         if (isMost) {
-          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">PALING KAMU</span>';
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">GUE BANGET</span>';
         } else if (isLeast) {
-          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shrink-0">NGGAK KAMU</span>';
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shrink-0">BUKAN GUE BANGET</span>';
         }
 
         btn.innerHTML = `<span class="font-bold text-sm text-slate-800">${opt.t}</span>${badgeHtml}`;
@@ -836,9 +844,9 @@
 
       const helper = document.getElementById('q-helper');
       if (!ans.most) {
-        helper.textContent = 'Klik 1 opsi yang paling kamu (hijau).';
+        helper.textContent = 'Klik 1 opsi yang gue banget (hijau).';
       } else if (!ans.least) {
-        helper.textContent = 'Sekarang klik 1 opsi yang paling nggak kamu (merah) — otomatis lanjut!';
+        helper.textContent = 'Sekarang klik 1 opsi yang bukan gue banget (merah) — otomatis lanjut!';
       } else {
         helper.textContent = 'Otomatis berpindah...';
       }
@@ -938,11 +946,11 @@
     }
 
     // =========================================================
-    // 8. SUBMIT KE SUPABASE & POP-UP ("Hi, [Nama]! Kamu [Huruf]!")
+    // 8. SUBMIT KE SUPABASE & REVEAL HASIL (STAY DI HALAMAN HASIL)
     // =========================================================
     async function submitAssessment() {
       isSubmitting = true;
-      document.getElementById('submit-status').textContent = 'Menyimpan jawaban...';
+      document.getElementById('submit-status').textContent = 'Menyiapkan hasilmu...';
 
       const res = calculateDISC();
       const payload = {
@@ -979,40 +987,50 @@
         lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di kode.';
       }
 
+      latestSavedId = savedId;
+      const savedRecord = { id: savedId, created_at: new Date().toISOString(), ...payload };
+
       const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
-      localList.push({ id: savedId, created_at: new Date().toISOString(), ...payload });
+      localList.push(savedRecord);
       localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
 
       const colorMap = { D: '#EF4444', I: '#F59E0B', S: '#10B981', C: '#3B82F6' };
-      const greetingText = `Hi, ${participant.name}! Kamu ${res.primary}!`;
+      const tp = TYPES_16[res.fullType] || TYPES_16[res.primary];
 
-      document.getElementById('popup-greeting').textContent = greetingText;
+      document.getElementById('popup-greeting').textContent = `Hi, ${participant.name}!`;
+      document.getElementById('popup-type-subtitle').textContent = `${tp.emoji} ${res.fullType} • ${res.typeTitle} (${res.animalName})`;
+
       const popBox = document.getElementById('popup-letter-box');
       popBox.textContent = res.primary;
       popBox.style.backgroundColor = colorMap[res.primary];
 
-      document.getElementById('done-greeting').textContent = greetingText;
-      const doneBox = document.getElementById('done-letter-badge');
-      doneBox.textContent = res.primary;
-      doneBox.style.backgroundColor = colorMap[res.primary];
-      document.getElementById('done-db-note').textContent = dbSaved
-        ? 'Tersimpan ke database.'
-        : `Catatan: ${lastDbError}`;
+      document.getElementById('popup-db-note').textContent = dbSaved
+        ? 'Hasilmu sudah masuk ke rekap dan siap ditampilkan. Klik tombol di bawah untuk stay di rapor lengkapmu!'
+        : `Tersimpan lokal (${lastDbError}). Klik tombol di bawah untuk buka rapor lengkapmu.`;
 
       document.getElementById('popup-modal').classList.remove('hidden');
       isSubmitting = false;
       document.getElementById('submit-status').textContent = '';
     }
 
-    function closePopup() {
+    function handlePopupBackdrop(event) {
+      if (event.target.id === 'popup-modal') {
+        openRevealedResult();
+      }
+    }
+
+    function openRevealedResult() {
       document.getElementById('popup-modal').classList.add('hidden');
-      document.getElementById('view-quiz').classList.add('hidden');
-      document.getElementById('view-done').classList.remove('hidden');
-      document.getElementById('header-badge').textContent = `${participant.name} • ${document.getElementById('done-letter-badge').textContent.trim()}`;
+      const targetHash = `#result?id=${encodeURIComponent(latestSavedId || '')}`;
+      if (window.location.hash === targetHash) {
+        handleRoute();
+      } else {
+        window.location.hash = targetHash;
+      }
     }
 
     // =========================================================
-    // 9. HALAMAN HASIL INTERAKTIF
+    // 9. HALAMAN HASIL INTERAKTIF + RANKING CLOSEST & ACROSS
     // =========================================================
     async function loadResultPage(id) {
       let allRows = [];
@@ -1020,8 +1038,14 @@
         const { data } = await sb.from('disc_results').select('*').order('created_at', { ascending: false });
         if (data) allRows = data;
       }
+      const localRows = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
       if (!allRows.length) {
-        allRows = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+        allRows = localRows;
+      } else {
+        const existingIds = new Set(allRows.map(r => String(r.id)));
+        localRows.forEach(lr => {
+          if (!existingIds.has(String(lr.id))) allRows.unshift(lr);
+        });
       }
 
       const sampleUser = {
@@ -1037,6 +1061,15 @@
       activeResultRows = allRows;
       selectedTraitIdx = null;
       renderResultReport(target, allRows);
+    }
+
+    function dimensionDistance(a, b) {
+      return (
+        Math.abs((Number(a.pct_d) || 0) - (Number(b.pct_d) || 0)) +
+        Math.abs((Number(a.pct_i) || 0) - (Number(b.pct_i) || 0)) +
+        Math.abs((Number(a.pct_s) || 0) - (Number(b.pct_s) || 0)) +
+        Math.abs((Number(a.pct_c) || 0) - (Number(b.pct_c) || 0))
+      );
     }
 
     function computeUserSpectrum(user, baseProfile) {
@@ -1154,9 +1187,17 @@
         WHEEL_ORDER[(idx + 15) % 16]
       ];
 
-      const others = allRows.filter(r => r.id !== user.id);
-      const closestPeople = others.filter(r => closestCodes.includes(r.full_type));
-      const acrossPeople = others.filter(r => acrossCodes.includes(r.full_type));
+      const others = allRows.filter(r => String(r.id) !== String(user.id));
+
+      const closestPeople = others
+        .filter(r => closestCodes.includes(r.full_type))
+        .sort((a, b) => dimensionDistance(user, a) - dimensionDistance(user, b))
+        .slice(0, 6);
+
+      const acrossPeople = others
+        .filter(r => acrossCodes.includes(r.full_type))
+        .sort((a, b) => dimensionDistance(user, b) - dimensionDistance(user, a))
+        .slice(0, 6);
 
       const renderMatchList = (list, fallbackCode, mode) => {
         if (!list.length) {
