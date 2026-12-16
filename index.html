@@ -208,7 +208,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
+                <p class="text-xs text-slate-500 mb-3">Satu frekuensi & cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -439,7 +439,7 @@
                 <th class="py-3 px-2">Nama</th>
                 <th class="py-3 px-2">Email</th>
                 <th class="py-3 px-2">Huruf</th>
-                <th class="py-3 px-2">Tipe &amp; Maskot</th>
+                <th class="py-3 px-2">Tipe & Maskot</th>
                 <th class="py-3 px-2">Skor (%)</th>
                 <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
               </tr>
@@ -812,7 +812,8 @@
         pct_i: res.pct.I,
         pct_s: res.pct.S,
         pct_c: res.pct.C,
-        raw_answers: answers
+        raw_answers: answers,
+        is_test: false
       };
 
       let savedId = 'local-' + Date.now();
@@ -872,19 +873,41 @@
     // 9. HALAMAN HASIL INTERAKTIF + RANKING CLOSEST & ACROSS
     // =========================================================
     async function loadResultPage(id) {
-      let allRows = [];
+      let visibleRows = [];
+      let targetUser = null;
+
       if (sb) {
-        const { data } = await sb.from('disc_results').select('*').order('created_at', { ascending: false });
-        if (data) allRows = data;
+        const { data: activeData } = await sb
+          .from('disc_results')
+          .select('*')
+          .eq('is_test', false)
+          .order('created_at', { ascending: false });
+        if (activeData) visibleRows = activeData;
+
+        if (id) {
+          const { data: singleData } = await sb
+            .from('disc_results')
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
+          if (singleData) targetUser = singleData;
+        }
       }
+
       const localRows = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
-      if (!allRows.length) {
-        allRows = localRows;
+      const localVisible = localRows.filter(r => !r.is_test);
+
+      if (!visibleRows.length) {
+        visibleRows = localVisible;
       } else {
-        const existingIds = new Set(allRows.map(r => String(r.id)));
-        localRows.forEach(lr => {
-          if (!existingIds.has(String(lr.id))) allRows.unshift(lr);
+        const existingIds = new Set(visibleRows.map(r => String(r.id)));
+        localVisible.forEach(lr => {
+          if (!existingIds.has(String(lr.id))) visibleRows.unshift(lr);
         });
+      }
+
+      if (!targetUser && id) {
+        targetUser = localRows.find(r => String(r.id) === String(id)) || null;
       }
 
       const sampleUser = {
@@ -895,11 +918,11 @@
         pct_d: 0, pct_i: 15, pct_s: 41, pct_c: 44
       };
 
-      const target = (id ? allRows.find(r => String(r.id) === String(id)) : null) || allRows[0] || sampleUser;
+      const target = targetUser || visibleRows[0] || sampleUser;
       activeResultUser = target;
-      activeResultRows = allRows;
+      activeResultRows = visibleRows;
       selectedTraitIdx = null;
-      renderResultReport(target, allRows);
+      renderResultReport(target, visibleRows);
     }
 
     function dimensionDistance(a, b) {
@@ -1022,7 +1045,7 @@
         WHEEL_ORDER[(idx + 15) % 16]
       ];
 
-      const others = allRows.filter(r => String(r.id) !== String(user.id));
+      const others = allRows.filter(r => String(r.id) !== String(user.id) && !r.is_test);
 
       const closestPeople = others
         .filter(r => closestCodes.includes(r.full_type))
@@ -1079,11 +1102,11 @@
         <div class="hidden sm:grid grid-cols-12 items-center text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pb-1">
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
-            <span>&laquo; Strongly</span>
-            <span>&lt; Leaning</span>
+            <span>« Strongly</span>
+            <span>< Leaning</span>
             <span class="bg-slate-100 text-slate-600 rounded-t-lg py-1">Balanced</span>
-            <span>Leaning &gt;</span>
-            <span>Strongly &raquo;</span>
+            <span>Leaning ></span>
+            <span>Strongly »</span>
           </div>
           <div class="col-span-3"></div>
         </div>
@@ -1435,7 +1458,12 @@
       let loadedFromDb = false;
 
       if (sb) {
-        const { data, error } = await sb.from('disc_results').select('*').order('created_at', { ascending: false });
+        const { data, error } = await sb
+          .from('disc_results')
+          .select('*')
+          .eq('is_test', false)
+          .order('created_at', { ascending: false });
+
         if (!error && data) {
           adminRecords = data;
           loadedFromDb = true;
@@ -1447,7 +1475,8 @@
       }
 
       if (!loadedFromDb) {
-        adminRecords = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+        const localAll = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+        adminRecords = localAll.filter(r => !r.is_test);
         warnEl.textContent = `⚠️ Menampilkan data lokal browser saja (${lastDbError || 'Supabase belum terhubung'}).`;
         warnEl.classList.remove('hidden');
       } else {
