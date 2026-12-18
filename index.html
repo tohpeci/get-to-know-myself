@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DISCover You! — Interactive Personality Game</title>
+  <title>DISCover You! — GOS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -21,474 +22,1538 @@
     .option-card {
       transition: all 0.16s ease;
     }
-    .option-card:active {
-      transform: scale(0.985);
+    .option-most {
+      border-color: #16A34A !important;
+      background-color: #DCFCE7 !important;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.16);
     }
-    .choice-gue-banget {
-      background: linear-gradient(135deg, #ECFDF5 0%, #E0F2FE 100%);
-      border-color: #10B981 !important;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.14);
-    }
-    .choice-bukan-gue {
-      background: #FFF1F2;
-      border-color: #FDA4AF !important;
+    .option-least {
+      border-color: #DC2626 !important;
+      background-color: #FEE2E2 !important;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.16);
     }
     @keyframes popIn {
       0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
     .animate-pop {
       animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .animate-float {
-      animation: floatSlow 3s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- HEADER -->
   <header class="w-full bg-white/90 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="bg-slate-900 px-3 py-1.5 rounded-xl flex items-center justify-center shadow-sm shrink-0">
-          <span class="text-white font-extrabold tracking-tight text-xs sm:text-sm">DISCover You!</span>
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-slate-900 px-3 py-1.5 rounded-xl flex items-center justify-center shadow-sm">
+          <img src="./logo-gos.png" alt="GOS" class="h-5 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+          <span style="display:none;" class="text-white font-extrabold italic tracking-wider text-sm">GOS</span>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">DISCover You!</h1>
-            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Fun Edition</span>
-          </div>
-          <p class="text-[11px] text-slate-500 hidden sm:block">16 Tipe Karakter • Gue Banget vs Bukan Gue Banget</p>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">DISCover You!</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Quick Check-in</p>
         </div>
       </div>
-
-      <button type="button" id="btn-back-start" onclick="goToIntro()"
-        class="hidden px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition shrink-0">
-        ← Halaman Awal
-      </button>
+      <div id="header-badge" class="text-xs font-semibold text-slate-500"></div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10">
 
-    <!-- HALAMAN AWAL: DISCOVER YOU! -->
-    <section id="view-intro" class="animate-pop">
-      <div class="rounded-3xl p-6 sm:p-9 border border-slate-200/80 shadow-sm mb-6"
-           style="background: linear-gradient(160deg, #E0F2FE 0%, #F5F3FF 50%, #FEF3C7 100%);">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-indigo-200 text-indigo-800 text-xs font-extrabold shadow-2xs">
-            <span>✨ Interactive Personality Game</span>
-          </span>
-          <span class="px-3 py-1 rounded-full bg-slate-900/90 text-white text-[11px] font-bold">
-            16 Karakter • Santai &amp; Seru
-          </span>
+    <!-- VIEW 1: LANDING / REGISTRATION + PANDUAN MENGISI -->
+    <section id="view-intro" class="max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold mb-4">
+          <span>✨ 25 Pertanyaan Singkat • ± 3 Menit • Hasil Langsung Keluar</span>
         </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-2">
+          DISCover You!
+        </h2>
+        <p class="text-base font-semibold text-slate-800 mb-2">
+          Let's take the test and discover yourself further!
+        </p>
+        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+          Kenali gaya kerja, kekuatan utama, dan ritme keseharianmu bareng tim. Nggak ada jawaban benar atau salah—pilih aja yang paling sesuai sama dirimu.
+        </p>
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div class="max-w-xl">
-            <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.08] mb-3">
-              DISCover You!
-            </h2>
-            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-              Yuk cari tahu gaya gerak, cara ngobrol, dan *superpower* kamu di tim lewat permainan singkat yang anti-tegang. Tinggal pilih mana yang <strong>"Gue Banget"</strong> dan mana yang <strong>"Bukan Gue Banget"</strong>!
-            </p>
-          </div>
-          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/90 border-2 border-white shadow-md flex items-center justify-center text-4xl sm:text-5xl animate-float shrink-0 self-start sm:self-center">
-            🎯
-          </div>
-        </div>
-
-        <!-- INTERACTIVE VIBE PEEK (D / I / S / C) -->
-        <div class="mt-6 bg-white/85 backdrop-blur rounded-2xl p-4 border border-white">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-              Intip 4 Keluarga Karakter (Klik salah satu!)
+        <!-- PANDUAN MENGISI DI HALAMAN PERTAMA -->
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 mb-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Panduan Mengisi</p>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              2 Klik per Soal
             </span>
-            <span class="text-[11px] font-bold text-indigo-700">Tap untuk cek vibe</span>
           </div>
 
-          <div class="grid grid-cols-4 gap-2 mb-3">
-            <button type="button" id="peek-btn-D" onclick="selectPeekFamily('D')"
-              class="py-2 px-2 rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
-              🦁 D
-            </button>
-            <button type="button" id="peek-btn-I" onclick="selectPeekFamily('I')"
-              class="py-2 px-2 rounded-xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
-              🐬 I
-            </button>
-            <button type="button" id="peek-btn-S" onclick="selectPeekFamily('S')"
-              class="py-2 px-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
-              🦫 S
-            </button>
-            <button type="button" id="peek-btn-C" onclick="selectPeekFamily('C')"
-              class="py-2 px-2 rounded-xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
-              🦉 C
-            </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3">
+              <div class="font-extrabold text-emerald-800 mb-0.5">Klik ke-1 (Hijau) — Gue banget</div>
+              <p class="text-emerald-900/75 leading-relaxed">Kata atau sikap yang paling menggambarkan dirimu saat bekerja.</p>
+            </div>
+            <div class="bg-rose-50/90 border border-rose-200 rounded-xl p-3">
+              <div class="font-extrabold text-rose-800 mb-0.5">Klik ke-2 (Merah) — Bukan gue banget</div>
+              <p class="text-rose-900/75 leading-relaxed">Kata atau sikap yang paling nggak sesuai dengan caramu.</p>
+            </div>
           </div>
 
-          <div id="vibe-peek-box" class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 flex items-center justify-between gap-3">
-            <span>Klik <strong>D</strong>, <strong>I</strong>, <strong>S</strong>, atau <strong>C</strong> buat ngintip *vibe* utamanya sebelum mulai!</span>
-          </div>
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+            <li>• <strong class="text-slate-800">Otomatis lanjut:</strong> Begitu 2 pilihan terisi di satu nomor, soal langsung pindah ke nomor berikutnya.</li>
+            <li>• <strong class="text-slate-800">Bisa diubah:</strong> Klik ulang opsi yang terpilih untuk membatalkannya sebelum pindah soal, atau klik <em>Soal Sebelumnya</em>.</li>
+            <li>• <strong class="text-slate-800">Hasil langsung muncul:</strong> Setelah soal ke-25 selesai, hasil tipe dan hewan maskotmu langsung keluar.</li>
+          </ul>
         </div>
 
-        <!-- FORM NAMA & TOMBOL MULAI -->
-        <div class="mt-6 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-7">
-            <label for="player-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
-              Nama Panggilan Kamu
-            </label>
-            <input id="player-name-input" type="text" placeholder="Contoh: Amel / Kakak / Tim Kreatif"
-              class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 focus:outline-none focus:border-slate-900 text-sm font-semibold text-slate-900 shadow-2xs" />
-          </div>
-          <div class="sm:col-span-5">
-            <button type="button" onclick="startQuiz()"
-              class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
-              Mulai DISCover You! →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3 KARTU ATURAN MAIN SINGKAT -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-          <div class="font-extrabold text-emerald-700 mb-1">✅ Pilih "Gue Banget"</div>
-          <p class="text-slate-600">Pilih pernyataan yang paling mencerminkan dirimu sehari-hari saat beraktivitas.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-          <div class="font-extrabold text-rose-700 mb-1">❌ Pilih "Bukan Gue Banget"</div>
-          <p class="text-slate-600">Pilih pernyataan yang paling kurang menggambarkan atau jarang kamu lakukan.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-          <div class="font-extrabold text-indigo-700 mb-1">🐾 16 Tipe Karakter</div>
-          <p class="text-slate-600">Dapatkan hasil profil lengkap beserta maskot, *traits*, dan *vibe* kerjamu.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- HALAMAN KUIS -->
-    <section id="view-quiz" class="hidden space-y-5">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
-        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 mb-2 tabnums">
-          <span id="quiz-progress-label">Soal 1 dari 8</span>
-          <span id="quiz-progress-pct">13%</span>
-        </div>
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-300" style="width: 13%"></div>
-        </div>
-
-        <div class="mt-5">
-          <span id="question-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold mb-2">
-            Ronde 1
-          </span>
-          <h3 id="question-prompt" class="text-lg sm:text-xl font-extrabold text-slate-900">
-            Mana yang paling "Gue Banget" dan mana yang "Bukan Gue Banget"?
-          </h3>
-        </div>
-
-        <div id="options-container" class="mt-4 space-y-2.5"></div>
-
-        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-          <button type="button" id="btn-prev-q" onclick="prevQuestion()"
-            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 disabled:opacity-40 cursor-pointer">
-            ← Sebelumnya
-          </button>
-          <button type="button" id="btn-next-q" onclick="nextQuestion()" disabled
-            class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-xs font-extrabold text-white cursor-pointer">
-            Lanjut →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- HALAMAN HASIL -->
-    <section id="view-result" class="hidden animate-pop space-y-5">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-            🎉 Hasil DISCover You!
-          </span>
-          <span id="result-player-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
-            Pemain
-          </span>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100">
-          <div id="result-mascot" class="w-20 h-20 rounded-3xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-4xl shrink-0">
-            🦁
+        <form id="intro-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap</label>
+            <input type="text" id="input-name" required placeholder="Contoh: Amelia Fajar Putri"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
           </div>
           <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="result-code" class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold tabnums">D</span>
-              <span id="result-family-label" class="text-xs font-bold text-slate-500">Dominance</span>
-            </div>
-            <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">The Commander</h2>
-            <p id="result-summary" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Aktif</label>
+            <input type="email" id="input-email" required placeholder="nama@email.com"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
+            Mulai Sekarang →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 25 QUESTIONS QUIZ (AUTO-ADVANCE) -->
+    <section id="view-quiz" class="hidden max-w-xl mx-auto">
+      <div class="mb-5">
+        <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-2 tabnums">
+          <span id="q-counter">Pertanyaan 1 dari 25</span>
+          <span id="q-percent">4%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="q-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 transition-all duration-300" style="width: 4%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+        <div class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold mb-3 tabnums" id="q-badge">
+          Nomor 1
+        </div>
+        <h3 id="q-scenario" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed mb-5"></h3>
+
+        <div class="flex flex-wrap gap-2 mb-4 text-xs font-bold">
+          <span id="status-most" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
+            1. Gue banget: Belum dipilih
+          </span>
+          <span id="status-least" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
+            2. Bukan gue banget: Belum dipilih
+          </span>
+        </div>
+
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+
+        <p id="q-helper" class="text-xs text-slate-500 font-medium mb-4 text-center">
+          Pilih 1 opsi hijau (gue banget) lalu 1 opsi merah (bukan gue banget).
+        </p>
+
+        <div class="flex items-center justify-between">
+          <button type="button" id="btn-prev"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none">
+            ← Soal Sebelumnya
+          </button>
+          <span id="submit-status" class="text-xs font-bold text-slate-500"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: INTERACTIVE RESULT REPORT -->
+    <section id="view-result" class="hidden space-y-6">
+      <div class="rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-200/80 text-center"
+           style="background: linear-gradient(180deg, #E6F4F9 0%, #F4FAFC 55%, #FFFFFF 100%);">
+        <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-5">
+          <div id="hero-avatar-ring"
+               class="w-full h-full rounded-full border-4 bg-amber-50 flex items-center justify-center text-6xl sm:text-7xl shadow-md overflow-hidden">
+            🦙
+          </div>
+          <div id="hero-mini-donut"
+               class="w-11 h-11 rounded-full bg-white p-1 shadow-md border border-slate-200/80 absolute -bottom-1 -right-1 flex items-center justify-center">
           </div>
         </div>
 
-        <div class="mt-5">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Traits Utama</div>
-          <div id="result-traits" class="flex flex-wrap gap-2"></div>
+        <h2 id="res-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
+          SC: The Stabilizer
+        </h2>
+        <p id="res-person-subtitle" class="text-xs sm:text-sm font-semibold text-slate-500 mb-4">
+          Amelia Fajar • Taken Dec 15, 2026
+        </p>
+
+        <div id="res-traits" class="flex flex-wrap justify-center gap-2 mb-4 max-w-xl mx-auto"></div>
+        <p id="res-description" class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">Komposisi Gaya Kerja</h3>
+          <p class="text-xs text-slate-500 mb-5">Persentase kecenderungan dari 4 dimensi utama</p>
+          <div id="res-bars" class="space-y-4 tabnums"></div>
         </div>
 
-        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap gap-3">
-          <button type="button" onclick="restartQuiz()"
-            class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
-            Main Lagi ↻
-          </button>
-          <button type="button" onclick="goToIntro()"
-            class="px-5 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-            Kembali ke Halaman Awal
-          </button>
+        <div class="lg:col-span-7 bg-gradient-to-br from-sky-50 via-amber-50/50 to-rose-50 rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">Perbandingan dengan Rekan GOS</h3>
+            <p class="text-xs text-slate-600 mb-5">Klik rekan untuk melihat perbandingan aspeknya di bagian bawah</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-white/95 rounded-2xl p-4 border border-emerald-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">Closest to You</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
+                <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="bg-white/95 rounded-2xl p-4 border border-rose-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">Across From You</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">Gaya berlawanan yang saling melengkapi:</p>
+                <div id="list-across" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-4">*Daftar rekan diperbarui otomatis saat semakin banyak peserta selesai mengisi.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-rose-50/70 rounded-3xl p-6 border border-rose-200/80">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center text-sm font-bold">★</span>
+            <h4 class="font-extrabold text-slate-900">Strengths</h4>
+          </div>
+          <ul id="res-strengths" class="space-y-2 text-sm text-slate-700 list-disc pl-4"></ul>
+        </div>
+
+        <div class="bg-amber-50/70 rounded-3xl p-6 border border-amber-200/80">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold">!</span>
+            <h4 class="font-extrabold text-slate-900">Blind Spots / Weaknesses</h4>
+          </div>
+          <ul id="res-weaknesses" class="space-y-2 text-sm text-slate-700 list-disc pl-4"></ul>
+        </div>
+
+        <div class="bg-emerald-50/70 rounded-3xl p-6 border border-emerald-200/80">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold">♥</span>
+            <h4 class="font-extrabold text-slate-900">Value to the Team</h4>
+          </div>
+          <p id="res-value" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl p-6 sm:p-8 border border-indigo-200/80 shadow-sm relative overflow-hidden"
+           style="background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 50%, #FFFBEB 100%);">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+          <div id="res-quote-emoji"
+               class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-indigo-100 flex items-center justify-center text-2xl shrink-0">
+            ✨
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                A Little Note For You
+              </span>
+              <span id="res-quote-recipient" class="text-xs font-bold text-indigo-900/70"></span>
+            </div>
+            <blockquote id="res-quote-text" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-2.5"></blockquote>
+            <p id="res-quote-message" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+        <div class="flex items-center gap-3 mb-2">
+          <h3 id="traits-section-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-700 whitespace-nowrap">
+            PERSONALITY TRAITS
+          </h3>
+          <div class="h-px bg-sky-200 flex-1"></div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-6">
+          Posisi kamu di 7 spektrum karakter utama. Klik baris mana pun untuk melihat maknanya tepat di bawah aspek tersebut.
+        </p>
+        <div id="personality-spectrum-list" class="space-y-3"></div>
+      </div>
+
+      <div id="compare-section" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+        <div class="flex items-center gap-3 mb-2">
+          <h3 id="compare-section-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-700 whitespace-nowrap">
+            YOUR TYPE VS. THE 15 OTHER TYPES
+          </h3>
+          <div class="h-px bg-sky-200 flex-1"></div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-6">
+          Klik tipe lain di roda atau tombol di bawah untuk membandingkan aspek yang bikin mirip maupun bertolak belakang.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div id="wheel-container" class="w-64 h-64 sm:w-72 sm:h-72 relative flex items-center justify-center mb-5"></div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" id="btn-mode-closest" onclick="setCompareMode('closest')"
+                class="px-4 py-2 rounded-full text-xs font-extrabold transition border">Closest</button>
+              <button type="button" id="btn-mode-across" onclick="setCompareMode('across')"
+                class="px-4 py-2 rounded-full text-xs font-extrabold transition border">Across from you</button>
+              <button type="button" id="btn-mode-self" onclick="setCompareMode('self')"
+                class="px-4 py-2 rounded-full text-xs font-extrabold transition border">Your type</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div id="compare-badge-label" class="text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">CLOSEST TO YOU</div>
+            <h4 id="compare-target-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">CS: The Archivist</h4>
+            <p id="compare-diff-summary" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+            <div id="compare-spectrum-chart" class="space-y-2.5 mb-5"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full inline-block" id="compare-dot-legend" style="background:#0284C7"></span>
+                <span id="compare-legend-text">Titik tipe pembanding vs. avatar tipe kamu</span>
+              </div>
+              <span class="font-semibold text-slate-400">Kartu Strengths/Blind Spots/Value tetap milikmu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ADMIN / PANITIA DASHBOARD (/#admin) -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">PANEL PANITIA</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rekap Peserta DISCover You!</h2>
+          <p class="text-xs text-slate-500">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50">↻ Refresh Data</button>
+          <button type="button" onclick="exportXLSX()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ Export Excel (.XLSX)</button>
+        </div>
+      </div>
+
+      <div id="admin-db-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold p-4 rounded-2xl">
+        ⚠️ Supabase belum terhubung atau tabel belum terbaca. Data yang tampil saat ini hanya tersimpan lokal di browser ini.
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
+        <button type="button" onclick="filterAdmin('ALL')" id="card-stat-all"
+          class="text-left bg-white hover:bg-slate-50 p-4 rounded-2xl border-2 border-slate-900 transition cursor-pointer">
+          <p class="text-xs font-bold text-slate-400">Total Peserta</p>
+          <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] font-semibold text-slate-400 mt-1">Tampilkan semua</p>
+        </button>
+        <button type="button" onclick="toggleGroupCard('D')" id="card-stat-d"
+          class="text-left bg-rose-50 hover:bg-rose-100/70 p-4 rounded-2xl border-2 border-rose-200 transition cursor-pointer">
+          <div class="flex items-center justify-between"><p class="text-xs font-bold text-rose-600">Kelompok D</p><span id="arrow-d" class="text-xs font-extrabold text-rose-500">▾</span></div>
+          <p id="stat-d" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+          <p id="preview-d" class="text-[11px] font-semibold text-rose-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+        <button type="button" onclick="toggleGroupCard('I')" id="card-stat-i"
+          class="text-left bg-amber-50 hover:bg-amber-100/70 p-4 rounded-2xl border-2 border-amber-200 transition cursor-pointer">
+          <div class="flex items-center justify-between"><p class="text-xs font-bold text-amber-600">Kelompok I</p><span id="arrow-i" class="text-xs font-extrabold text-amber-500">▾</span></div>
+          <p id="stat-i" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+          <p id="preview-i" class="text-[11px] font-semibold text-amber-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+        <button type="button" onclick="toggleGroupCard('S')" id="card-stat-s"
+          class="text-left bg-emerald-50 hover:bg-emerald-100/70 p-4 rounded-2xl border-2 border-emerald-200 transition cursor-pointer">
+          <div class="flex items-center justify-between"><p class="text-xs font-bold text-emerald-600">Kelompok S</p><span id="arrow-s" class="text-xs font-extrabold text-emerald-500">▾</span></div>
+          <p id="stat-s" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          <p id="preview-s" class="text-[11px] font-semibold text-emerald-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+        <button type="button" onclick="toggleGroupCard('C')" id="card-stat-c"
+          class="text-left bg-sky-50 hover:bg-sky-100/70 p-4 rounded-2xl border-2 border-sky-200 transition cursor-pointer">
+          <div class="flex items-center justify-between"><p class="text-xs font-bold text-sky-600">Kelompok C</p><span id="arrow-c" class="text-xs font-extrabold text-sky-500">▾</span></div>
+          <p id="stat-c" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+          <p id="preview-c" class="text-[11px] font-semibold text-sky-700/80 truncate mt-1">Klik untuk lihat nama</p>
+        </button>
+      </div>
+
+      <div id="admin-group-roster" class="hidden p-5 rounded-3xl border-2 bg-white shadow-sm"></div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap gap-1.5" id="admin-filters">
+            <button type="button" onclick="filterAdmin('ALL')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-filter="ALL">Semua</button>
+            <button type="button" onclick="filterAdmin('D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="D">Tipe D</button>
+            <button type="button" onclick="filterAdmin('I')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="I">Tipe I</button>
+            <button type="button" onclick="filterAdmin('S')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="S">Tipe S</button>
+            <button type="button" onclick="filterAdmin('C')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="C">Tipe C</button>
+          </div>
+          <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama atau email..."
+            class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                <th class="py-3 px-2">Nama</th>
+                <th class="py-3 px-2">Email</th>
+                <th class="py-3 px-2">Huruf</th>
+                <th class="py-3 px-2">Tipe &amp; Maskot</th>
+                <th class="py-3 px-2">Skor (%)</th>
+                <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
   </main>
 
+  <!-- POP-UP REVEAL HASIL LANGSUNG SETELAH SUBMIT -->
+  <div id="popup-modal" onclick="handlePopupBackdrop(event)" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-slate-100 animate-pop relative">
+      <button type="button" onclick="openRevealedResult()" aria-label="Tutup"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-extrabold flex items-center justify-center">✕</button>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-sky-700 mb-1">Hasilmu Sudah Keluar!</div>
+      <p id="popup-greeting" class="text-xs font-semibold text-slate-500 mb-3">Untuk Kamu</p>
+      <div id="popup-animal-box" class="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center text-6xl shadow-md border-2 mb-4 bg-amber-50 border-amber-200">🦙</div>
+      <h3 id="popup-result-title" class="text-2xl font-extrabold text-slate-900 mb-1">SC: The Stabilizer</h3>
+      <p id="popup-animal-label" class="text-xs font-bold text-slate-600 mb-6">Maskot: Alpaka</p>
+      <button type="button" onclick="openRevealedResult()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+        Lihat Hasil Lebih Detail →
+      </button>
+    </div>
+  </div>
+
   <script>
-    const VIBE_PEEK = {
-      D: { emoji: '🦁', label: 'Dominance (D)', text: 'Gerak cepat, to-the-point, dan suka langsung menembus target!' },
-      I: { emoji: '🐬', label: 'Influence (I)', text: 'Penuh energi, seru diajak ngobrol, dan gampang bikin suasana cair!' },
-      S: { emoji: '🦫', label: 'Steadiness (S)', text: 'Kalem, suportif, dan bikin ritme tim tetap adem & konsisten!' },
-      C: { emoji: '🦉', label: 'Conscientiousness (C)', text: 'Teliti, jeli sama detail, dan suka memastikan semuanya rapi & akurat!' }
-    };
+    // =========================================================
+    // 1. CREDENTIALS SUPABASE & BASE URL DEPLOYMENT
+    // =========================================================
+    const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
+    const DEPLOY_BASE_URL = 'https://get-to-know-myself.vercel.app';
 
-    const TYPES_16 = {
-      D:  { code: 'D',  family: 'Dominance', title: 'The Commander', mascot: '🦁', mascotName: 'Singa', traits: ['Tegas', 'Berorientasi Hasil', 'Cepat'], summary: 'Fokus menembus target, percaya diri, dan langsung eksekusi tanpa bertele-tele.' },
-      DI: { code: 'DI', family: 'Dominance', title: 'The Trailblazer', mascot: '🦅', mascotName: 'Rajawali', traits: ['Visioner', 'Persuasif', 'Enerjik'], summary: 'Memadukan ketegasan arah dengan semangat tinggi untuk mengajak tim ikut bergerak maju.' },
-      DS: { code: 'DS', family: 'Dominance', title: 'The Anchor', mascot: '🦏', mascotName: 'Badak', traits: ['Tangguh', 'Konsisten', 'Fokus'], summary: 'Kuat menahan tekanan, menjaga ritme stabil, dan pantang mundur sampai target tuntas.' },
-      DC: { code: 'DC', family: 'Dominance', title: 'The Strategist', mascot: '🐺', mascotName: 'Serigala', traits: ['Taktis', 'Kritis', 'Standar Tinggi'], summary: 'Menggabungkan dorongan hasil yang kuat dengan perhitungan logis dan ketajaman analisis.' },
+    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 10)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
-      I:  { code: 'I',  family: 'Influence', title: 'The Energizer', mascot: '🐬', mascotName: 'Lumba-lumba', traits: ['Ceria', 'Ekspresif', 'Sosial'], summary: 'Membawa energi positif, mudah mencairkan suasana, dan penuh optimisme.' },
-      ID: { code: 'ID', family: 'Influence', title: 'The Catalyst', mascot: '🦊', mascotName: 'Rubah', traits: ['Lincah', 'Spontan', 'Persuasif'], summary: 'Cerdik membaca momentum, cepat meyakinkan orang lain, dan gesit mengubah ide jadi aksi.' },
-      IS: { code: 'IS', family: 'Influence', title: 'The Connector', mascot: '🐕', mascotName: 'Golden Retriever', traits: ['Hangat', 'Ramah', 'Empatik'], summary: 'Sangat peduli kenyamanan orang sekitar, mudah didekati, dan jago menyatukan tim.' },
-      IC: { code: 'IC', family: 'Influence', title: 'The Storyteller', mascot: '🐿️', mascotName: 'Tupai', traits: ['Kreatif', 'Gesit', 'Komunikatif'], summary: 'Mengemas informasi atau detail yang rumit menjadi cerita yang menarik dan mudah dipahami.' },
+    function buildResultLink(id) {
+      const origin = window.location.protocol.startsWith('http')
+        ? `${window.location.origin}${window.location.pathname.replace(/\/$/, '')}`
+        : DEPLOY_BASE_URL;
+      return `${origin}/#result?id=${encodeURIComponent(id)}`;
+    }
 
-      S:  { code: 'S',  family: 'Steadiness', title: 'The Peacemaker', mascot: '🦫', mascotName: 'Kapibara', traits: ['Kalem', 'Sabar', 'Harmonis'], summary: 'Tenang di tengah situasi padat, rendah hati, dan menjaga kestabilan ritme bersama.' },
-      SD: { code: 'SD', family: 'Steadiness', title: 'The Guardian', mascot: '🐻', mascotName: 'Beruang', traits: ['Protektif', 'Setia', 'Tegas'], summary: 'Hangat dan sabar sehari-hari, namun siap pasang badan paling depan saat tim butuh perlindungan.' },
-      SI: { code: 'SI', family: 'Steadiness', title: 'The Host', mascot: '🐨', mascotName: 'Koala', traits: ['Lembut', 'Penuh Empati', 'Kooperatif'], summary: 'Ramah, tulus membantu, dan membuat siapa pun nyaman berdiskusi tanpa merasa dihakimi.' },
-      SC: { code: 'SC', family: 'Steadiness', title: 'The Stabilizer', mascot: '🦙', mascotName: 'Alpaka', traits: ['Tenang & Teliti', 'Stabil & Loyal', 'Terukur'], summary: 'Beroperasi dengan ketenangan, ketelitian, dan kesetiaan tinggi agar semuanya rapi tanpa butuh sorotan.' },
+    function resolvePrimaryGroup(user) {
+      const explicit = (user.primary_letter || '').toString().trim().toUpperCase();
+      if (['D', 'I', 'S', 'C'].includes(explicit)) return explicit;
+      const ft = (user.full_type || '').toString().trim().toUpperCase();
+      if (ft && ['D', 'I', 'S', 'C'].includes(ft[0])) return ft[0];
+      return 'S';
+    }
 
-      C:  { code: 'C',  family: 'Conscientiousness', title: 'The Analyst', mascot: '🦉', mascotName: 'Burung Hantu', traits: ['Analitis', 'Jeli', 'Logis'], summary: 'Mengutamakan fakta, data, dan ketepatan sebelum melangkah agar hasil kerja bebas celah.' },
-      CD: { code: 'CD', family: 'Conscientiousness', title: 'The Challenger', mascot: '🦅', mascotName: 'Elang', traits: ['Tajam', 'Objektif', 'Standar Tinggi'], summary: 'Memadukan ketelitian tinggi dengan keberanian mempertanyakan hal yang kurang efisien.' },
-      CI: { code: 'CI', family: 'Conscientiousness', title: 'The Curator', mascot: '🐱', mascotName: 'Kucing', traits: ['Peka Detail', 'Estetis', 'Mandiri'], summary: 'Punya selera kualitas tinggi, cermat pada nuansa, dan kreatif dalam merapikan hasil kerja.' },
-      CS: { code: 'CS', family: 'Conscientiousness', title: 'The Archivist', mascot: '🦔', mascotName: 'Landak', traits: ['Teratur', 'Berhati-hati', 'Konsisten'], summary: 'Sistematis, disiplin pada prosedur, dan tekun menjaga kerapian dokumen maupun alur kerja.' }
-    };
-
+    // =========================================================
+    // 2. DATA 25 PERTANYAAN ("GUE BANGET" & "BUKAN GUE BANGET")
+    // =========================================================
     const QUESTIONS = [
-      {
-        tag: 'Ronde 1 • Gaya Gerak',
-        items: [
-          { id: 'q1a', trait: 'D', text: 'Langsung ambil keputusan & gas eksekusi biar cepat kelar' },
-          { id: 'q1b', trait: 'I', text: 'Ajak ngobrol seru dulu biar semua ikutan semangat' },
-          { id: 'q1c', trait: 'S', text: 'Jaga ritme tetap tenang & dukung proses tim pelan-pelan' },
-          { id: 'q1d', trait: 'C', text: 'Cek data & detail dulu sebelum melangkah biar minim salah' }
-        ]
-      },
-      {
-        tag: 'Ronde 2 • Saat Rapat / Diskusi',
-        items: [
-          { id: 'q2a', trait: 'D', text: 'Fokus ke inti masalah & target akhir yang mau dicapai' },
-          { id: 'q2b', trait: 'I', text: 'Bikin suasana obrolan lebih hidup & gampang nyambung' },
-          { id: 'q2c', trait: 'S', text: 'Mendengarkan dengan sabar & merangkul semua pendapat' },
-          { id: 'q2d', trait: 'C', text: 'Mengajukan pertanyaan kritis berbasis fakta & logika' }
-        ]
-      },
-      {
-        tag: 'Ronde 3 • Cara Kerja',
-        items: [
-          { id: 'q3a', trait: 'D', text: 'Suka tantangan yang menuntut hasil cepat & nyata' },
-          { id: 'q3b', trait: 'I', text: 'Senang ide-ide segar yang kreatif & variatif' },
-          { id: 'q3c', trait: 'S', text: 'Nyaman dengan alur kerja yang stabil & bisa diandalkan' },
-          { id: 'q3d', trait: 'C', text: 'Puas kalau struktur, format, dan ketelitiannya rapi' }
-        ]
-      },
-      {
-        tag: 'Ronde 4 • Relasi Tim',
-        items: [
-          { id: 'q4a', trait: 'D', text: 'Berani ambil alih kendali saat situasi lagi buntu' },
-          { id: 'q4b', trait: 'I', text: 'Gampang akrab & mencairkan kekakuan di kelompok' },
-          { id: 'q4c', trait: 'S', text: 'Bikin teman satu tim merasa aman & nggak tertekan' },
-          { id: 'q4d', trait: 'C', text: 'Menjaga standar kualitas kerja tetap tinggi & objektif' }
-        ]
-      }
+      { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
+      { scenario: 'Saat masuk ke proyek baru, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Akrab', d: 'I' }, { t: 'Langsung gerak', d: 'D' }, { t: 'Rapi', d: 'C' }, { t: 'Sabar', d: 'S' } ] },
+      { scenario: 'Ketika suasana kerja mulai dinamis, cara bersikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Konsisten', d: 'S' }, { t: 'Analitis', d: 'C' }, { t: 'Berani', d: 'D' }, { t: 'Ekspresif', d: 'I' } ] },
+      { scenario: 'Saat menyusun rencana kerja, pendekatan mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Fokus target', d: 'D' }, { t: 'Kalem', d: 'S' }, { t: 'Penuh ide', d: 'I' } ] },
+      { scenario: 'Di tengah dinamika tim sehari-hari, peran mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Mengarahkan tim', d: 'D' }, { t: 'Mendukung', d: 'S' }, { t: 'Hangat', d: 'I' }, { t: 'Terstruktur', d: 'C' } ] },
+      { scenario: 'Saat dihadapkan banyak pilihan kerja, reaksi mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Penuh semangat', d: 'I' }, { t: 'Detail', d: 'C' }, { t: 'Cepat mengambil keputusan', d: 'D' }, { t: 'Penuh pengertian', d: 'S' } ] },
+      { scenario: 'Ketika menghadapi ritme kerja yang padat, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Stabil', d: 'S' }, { t: 'Tangguh', d: 'D' }, { t: 'Presisi', d: 'C' }, { t: 'Menyemangati', d: 'I' } ] },
+      { scenario: 'Saat ada tantangan baru di sekitar tim, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Berhati-hati', d: 'C' }, { t: 'Antusias', d: 'I' }, { t: 'Menantang', d: 'D' }, { t: 'Setia', d: 'S' } ] },
+      { scenario: 'Dalam komunikasi kerja sehari-hari, cara mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'To-the-point', d: 'D' }, { t: 'Logis', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Membantu', d: 'S' } ] },
+      { scenario: 'Ketika tim butuh gerak bersama, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Komunikatif', d: 'I' }, { t: 'Menenangkan suasana', d: 'S' }, { t: 'Berinisiatif', d: 'D' }, { t: 'Kritis', d: 'C' } ] },
+      { scenario: 'Saat menjalani tanggung jawab rutin maupun baru, kualitas mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Bisa diandalkan', d: 'S' }, { t: 'Tertib', d: 'C' }, { t: 'Siap memimpin', d: 'D' }, { t: 'Optimis', d: 'I' } ] },
+      { scenario: 'Di tengah proses mencapai target tim, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Terukur', d: 'C' }, { t: 'Mendorong hasil', d: 'D' }, { t: 'Seru', d: 'I' }, { t: 'Ramah', d: 'S' } ] },
+      { scenario: 'Saat berinteraksi dengan berbagai karakter di tim, ciri mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Percaya diri', d: 'D' }, { t: 'Rendah hati', d: 'S' }, { t: 'Spontan', d: 'I' }, { t: 'Sistematis', d: 'C' } ] },
+      { scenario: 'Ketika alur kerja berjalan di lapangan, respons mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Luwes', d: 'I' }, { t: 'Jeli', d: 'C' }, { t: 'Gesit', d: 'D' }, { t: 'Sabar menunggu', d: 'S' } ] },
+      { scenario: 'Saat sebuah inisiatif mulai berjalan, tindakan mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Menjaga ritme', d: 'S' }, { t: 'Mengambil kendali', d: 'D' }, { t: 'Mengecek fakta', d: 'C' }, { t: 'Mengajak ngobrol', d: 'I' } ] },
+      { scenario: 'Di situasi kerja yang menuntut sikap jelas, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Akurat', d: 'C' }, { t: 'Ceria', d: 'I' }, { t: 'Tegas mengambil sikap', d: 'D' }, { t: 'Loyal', d: 'S' } ] },
+      { scenario: 'Ketika target mulai terasa menantang, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Pantang mundur', d: 'D' }, { t: 'Tepat', d: 'C' }, { t: 'Suka berbagi', d: 'I' }, { t: 'Kalem', d: 'S' } ] },
+      { scenario: 'Saat tim harus beradaptasi dengan hal baru, karakter mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Mudah akrab', d: 'I' }, { t: 'Harmonis', d: 'S' }, { t: 'Berani mengambil risiko', d: 'D' }, { t: 'Tertata', d: 'C' } ] },
+      { scenario: 'Di tengah diskusi atau problem-solving tim, sisi mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Penuh empati', d: 'S' }, { t: 'Observatif', d: 'C' }, { t: 'Fokus solusi', d: 'D' }, { t: 'Menghidupkan suasana', d: 'I' } ] },
+      { scenario: 'Saat energi tim sedang bergerak, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Telaten', d: 'C' }, { t: 'Gerak cepat', d: 'D' }, { t: 'Meramaikan suasana', d: 'I' }, { t: 'Konsisten', d: 'S' } ] },
+      { scenario: 'Dalam menyikapi komitmen dan standar kerja, sifat mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Penuh tekad', d: 'D' }, { t: 'Tenang', d: 'S' }, { t: 'Ekspresif', d: 'I' }, { t: 'Disiplin', d: 'C' } ] },
+      { scenario: 'Ketika menggerakkan atau mendampingi rekan kerja, cara mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Menularkan semangat', d: 'I' }, { t: 'Terencana', d: 'C' }, { t: 'Mengarahkan', d: 'D' }, { t: 'Sabar', d: 'S' } ] },
+      { scenario: 'Di keseharian bareng tim, kualitas mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Pendengar yang baik', d: 'S' }, { t: 'Tegas', d: 'D' }, { t: 'Rinci', d: 'C' }, { t: 'Ramah', d: 'I' } ] },
+      { scenario: 'Saat mengeksekusi rencana yang sudah disepakati, gaya mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Cermat', d: 'C' }, { t: 'Ceria', d: 'I' }, { t: 'Langsung mengeksekusi', d: 'D' }, { t: 'Stabil', d: 'S' } ] },
+      { scenario: 'Secara keseluruhan dalam bekerja bareng tim, sifat mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Berani', d: 'D' }, { t: 'Teliti', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Setia', d: 'S' } ] }
     ];
 
-    let playerName = '';
-    let currentQIdx = 0;
-    let answers = {}; // { [qIdx]: { most: itemId, least: itemId } }
+    // =========================================================
+    // 3. 16 TIPE KOMBINASI + MASKOT + STRENGTH/WEAKNESS + QUOTES + 7 SPEKTRUM
+    // =========================================================
+    const WHEEL_ORDER = ['D', 'DI', 'ID', 'I', 'IS', 'SI', 'S', 'SC', 'CS', 'C', 'CD', 'DC', 'DS', 'SD', 'IC', 'CI'];
 
-    function selectPeekFamily(fam) {
-      const info = VIBE_PEEK[fam];
-      if (!info) return;
-      ['D', 'I', 'S', 'C'].forEach(k => {
-        const btn = document.getElementById(`peek-btn-${k}`);
-        if (!btn) return;
-        btn.classList.toggle('ring-2', k === fam);
-        btn.classList.toggle('ring-slate-900', k === fam);
-      });
-      document.getElementById('vibe-peek-box').innerHTML = `
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">${info.emoji}</span>
-          <div>
-            <div class="font-extrabold text-slate-900">${info.label}</div>
-            <div class="text-xs text-slate-600">${info.text}</div>
-          </div>
-        </div>
-      `;
+    const SPECTRUM_AXES = [
+      { id: 'risk', leftLabel: 'Risk tolerant', rightLabel: 'Risk averse', descLeft: 'Cenderung berani ambil langkah cepat dan menantang tanpa menunggu kepastian penuh.', descRight: 'Cenderung berhati-hati, menghitung risiko dulu, dan menjaga keamanan proses sebelum melangkah.' },
+      { id: 'trust', leftLabel: 'Trusting', rightLabel: 'Skeptical', descLeft: 'Mudah memberi kepercayaan awal dan mengasumsikan niat baik rekan kerja.', descRight: 'Cenderung kritis, memverifikasi data/fakta lebih dulu, dan tidak mudah menelan mentah informasi.' },
+      { id: 'outlook', leftLabel: 'Optimistic', rightLabel: 'Pragmatic', descLeft: 'Memandang situasi dengan semangat dan keyakinan bahwa peluang selalu terbuka.', descRight: 'Fokus pada hal yang realistis, terukur, dan paling masuk akal untuk dieksekusi di lapangan.' },
+      { id: 'pace', leftLabel: 'Deliberate', rightLabel: 'Fast-paced', descLeft: 'Lebih nyaman bekerja dengan ritme terukur, matang, dan tidak terburu-buru.', descRight: 'Nyaman bergerak cepat, responsif, dan sigap mengambil momentum di tengah perubahan.' },
+      { id: 'style', leftLabel: 'Matter-of-fact', rightLabel: 'Expressive', descLeft: 'Komunikasi cenderung langsung, objektif, dan berfokus pada fakta atau tugas.', descRight: 'Komunikasi terbuka, penuh warna, dan ekspresif dalam menyampaikan ide serta perasaan.' },
+      { id: 'workmode', leftLabel: 'Autonomous', rightLabel: 'Collaborative', descLeft: 'Nyaman mengatur arah dan eksekusi kerja secara mandiri dengan ruang gerak jelas.', descRight: 'Senang berdiskusi, menyelaraskan langkah, dan membangun momentum bersama tim.' },
+      { id: 'authority', leftLabel: 'Supporting', rightLabel: 'Dominant', descLeft: 'Lebih banyak menguatkan, mendampingi, dan menjaga stabilitas agar tim berjalan lancar.', descRight: 'Cenderung mengambil kendali arah, mendorong keputusan tegas, dan memimpin penyelesaian target.' }
+    ];
+
+    const TYPES_16 = {
+      D:  { code: 'D', title: 'The Commander', animal: 'Singa', emoji: '🦁', color: '#EF4444', bg: '#FEE2E2', q: 'Dominance', traits: ['Tegas', 'Berorientasi Hasil', 'Cepat'], desc: 'Bergerak cepat, percaya diri, dan fokus pada pencapaian target tanpa banyak bertele-tele.', strengths: ['Berani mengambil keputusan sulit', 'Cepat mengeksekusi ide', 'Tegas saat situasi darurat'], weaknesses: ['Bisa terkesan kurang sabar', 'Kadang melewatkan detail kecil'], value: 'Menjadi motor penggerak utama agar tim cepat melangkah dan berani menembus batas target.', quote: '“Keberanianmu mengambil keputusan saat orang lain masih ragu adalah kekuatan langka.”', encouragement: 'Kamu selalu jadi yang terdepan menerobos tantangan dan bikin ide benar-benar jalan. Nggak apa-apa sesekali tarik napas dan kasih ruang buat tim mengejar ritmemu—dengan dukungan detail dari rekanmu, lajumu bakal makin tak terhentikan!', spectrum: [12, 56, 62, 90, 22, 24, 92] },
+      DI: { code: 'DI', title: 'The Trailblazer', animal: 'Rajawali', emoji: '🦅', color: '#F97316', bg: '#FFEDD5', q: 'Dominance', traits: ['Visioner', 'Persuasif', 'Enerjik'], desc: 'Memadukan ketegasan arah dengan antusiasme tinggi untuk mengajak orang lain ikut bergerak maju.', strengths: ['Mampu memicu semangat tim', 'Berani mencoba terobosan baru', 'Komunikatif saat memimpin'], weaknesses: ['Cepat bosan dengan rutinitas', 'Perlu pendamping untuk follow-up teknis'], value: 'Membuka jalan baru dan menginspirasi tim untuk berani mengejar peluang besar.', quote: '“Kamu punya kombinasi langka: visi yang berani sekaligus energi yang menular.”', encouragement: 'Semangatmu selalu berhasil bikin tim berani bermimpi lebih besar dan melangkah keluar dari zona nyaman. Wajar kalau hal-hal rutin terasa membosankan buatmu—andalkan tim untuk bantu merapikan detailnya, sementara kamu terus membuka jalan baru!', spectrum: [14, 34, 24, 88, 78, 56, 86] },
+      DS: { code: 'DS', title: 'The Anchor', animal: 'Badak', emoji: '🦏', color: '#DC2626', bg: '#FEE2E2', q: 'Dominance', traits: ['Tangguh', 'Konsisten', 'Fokus'], desc: 'Kuat menghadapi tekanan, stabil dalam ritme kerja, dan pantang mundur sampai target tuntas.', strengths: ['Daya tahan kerja tinggi', 'Dapat diandalkan di proyek berat', 'Tidak mudah goyah oleh drama'], weaknesses: ['Agak sulit mengubah cara kerja lama', 'Cenderung memendam stres sendiri'], value: 'Menjadi jangkar kekuatan yang memastikan proyek besar selesai tuntas sesuai komitmen.', quote: '“Ketangguhanmu di tengah tekanan bikin seluruh tim merasa punya sandaran yang kokoh.”', encouragement: 'Saat situasi memanas, kamu tetap berdiri tegak dan memastikan semua komitmen tuntas sampai garis finis. Ingat ya, kamu nggak harus memikul semuanya sendirian—berbagi beban dan terbuka pada cara baru justru akan bikin energimu makin awet!', spectrum: [32, 64, 72, 46, 26, 44, 78] },
+      DC: { code: 'DC', title: 'The Strategist', animal: 'Serigala', emoji: '🐺', color: '#E11D48', bg: '#FFE4E6', q: 'Dominance', traits: ['Taktis', 'Kritis', 'Standar Tinggi'], desc: 'Menggabungkan dorongan hasil yang kuat dengan perhitungan logis dan ketajaman analisis.', strengths: ['Perencanaan tajam & realistis', 'Cepat mendeteksi risiko proyek', 'Standar kualitas tinggi'], weaknesses: ['Bisa terlalu kritis pada ide spontan', 'Terkadang terasa kaku saat diskusi santai'], value: 'Menyusun strategi paling efektif agar tim bekerja cerdas, bukan sekadar bekerja keras.', quote: '“Ketajaman berpikirmu menyelamatkan tim dari banyak langkah yang sia-sia.”', encouragement: 'Standar tinggimu bikin setiap rencana tim jadi jauh lebih matang, logis, dan tepat sasaran. Sesekali, biarkan ide-ide liar di ruangan mengalir dulu sebelum dinilai—sentuhan apresiasi hangatmu bisa jadi booster besar buat kepercayaan diri tim!', spectrum: [44, 84, 78, 62, 16, 22, 82] },
+      I:  { code: 'I', title: 'The Energizer', animal: 'Lumba-lumba', emoji: '🐬', color: '#F59E0B', bg: '#FEF3C7', q: 'Influence', traits: ['Ceria', 'Ekspresif', 'Sosial'], desc: 'Membawa energi positif ke mana pun pergi, mudah mencairkan suasana, dan penuh optimisme.', strengths: ['Membangun keakraban tim dengan cepat', 'Ide kreatif mengalir lancar', 'Menjaga moral tim tetap tinggi'], weaknesses: ['Kurang menyukai administrasi detail', 'Mudah terdistraksi hal baru'], value: 'Menghidupkan atmosfer kerja sehingga kolaborasi lintas divisi terasa ringan dan menyenangkan.', quote: '“Kehadiranmu mengubah pekerjaan berat jadi terasa jauh lebih ringan dan hidup.”', encouragement: 'Optimisme dan keceriaanmu adalah perekat yang bikin tim selalu punya semangat baru setiap hari. Jangan berkecil hati kalau urusan administrasi detail bukan favoritmu—cukup kunci satu prioritas utama tiap hari, dan biarkan kreativitasmu bersinar!', spectrum: [24, 16, 14, 82, 94, 88, 56] },
+      ID: { code: 'ID', title: 'The Catalyst', animal: 'Rubah', emoji: '🦊', color: '#FBBF24', bg: '#FEF3C7', q: 'Influence', traits: ['Lincah', 'Spontan', 'Persuasif'], desc: 'Cerdik membaca momentum, cepat meyakinkan orang lain, dan gesit mengubah ide menjadi aksi.', strengths: ['Sangat adaptif di situasi dinamis', 'Jago negosiasi & pitching', 'Cepat menggerakkan orang'], weaknesses: ['Terkadang terburu-buru tanpa cek detail', 'Kurang betah di tugas repetitif'], value: 'Menjadi katalisator yang mempercepat adopsi ide baru dan membuka relasi eksternal.', quote: '“Kelincahanmu membaca peluang selalu berhasil menghidupkan momentum baru.”', encouragement: 'Kamu punya insting tajam untuk melihat celah peluang dan mengajak orang lain bergerak bersama. Sebelum melesat ke ide berikutnya, luangkan 5 menit buat cek detail krusialnya—kombinasi kecepatan dan ketepatanmu bakal luar biasa!', spectrum: [18, 28, 22, 86, 86, 72, 74] },
+      IS: { code: 'IS', title: 'The Connector', animal: 'Golden Retriever', emoji: '🐕', color: '#EAB308', bg: '#FEF9C3', q: 'Influence', traits: ['Hangat', 'Ramah', 'Empatik'], desc: 'Sangat peduli pada kenyamanan orang di sekitar, mudah didekati, dan jago menyatukan tim.', strengths: ['Menciptakan rasa aman & akrab', 'Pendengar yang hangat', 'Menjembatani perbedaan karakter'], weaknesses: ['Sulit berkata tidak pada permintaan', 'Menghindari konflik terbuka'], value: 'Perekat sosial tim yang memastikan setiap anggota merasa diterima dan dihargai.', quote: '“Kehangatanmu bikin setiap orang di tim merasa diterima, didengar, dan berarti.”', encouragement: 'Empati dan ketulusanmu membangun rasa aman yang nggak tergantikan di dalam tim. Ingat bahwa menjaga batas energimu sendiri juga penting—berani berkata “tidak” saat kapasitasmu penuh bukan berarti egois, melainkan cara merawat kebaikanmu.', spectrum: [46, 18, 20, 48, 84, 86, 36] },
+      IC: { code: 'IC', title: 'The Storyteller', animal: 'Tupai', emoji: '🐿️', color: '#D97706', bg: '#FEF3C7', q: 'Influence', traits: ['Kreatif', 'Gesit', 'Komunikatif'], desc: 'Mampu mengemas informasi atau detail yang rumit menjadi cerita yang menarik dan mudah dipahami.', strengths: ['Presentasi & komunikasi engaging', 'Peka pada tren sekaligus rapi', 'Penuh inisiatif kreatif'], weaknesses: ['Bisa overthinking saat memilih opsi', 'Sensitif terhadap kritik mendadak'], value: 'Menerjemahkan konsep kompleks menjadi komunikasi yang menarik bagi tim maupun klien.', quote: '“Kamu punya bakat alami mengubah hal rumit menjadi karya yang memikat dan bermakna.”', encouragement: 'Kreativitasmu yang dipadukan dengan kepekaan detail bikin setiap idemu punya kualitas spesial. Saat kepala mulai penuh oleh banyak opsi, percaya saja pada versi terbaik yang sudah kamu siapkan—karyamu jauh lebih kuat dari yang kamu kira!', spectrum: [42, 46, 36, 68, 82, 64, 48] },
+      S:  { code: 'S', title: 'The Peacemaker', animal: 'Kapibara', emoji: '🦫', color: '#10B981', bg: '#D1FAE5', q: 'Steadiness', traits: ['Kalem', 'Sabar', 'Harmonis'], desc: 'Tenang di tengah badai, rendah hati, dan selalu menjaga kestabilan ritme kerja bersama.', strengths: ['Sangat sabar & suportif', 'Tidak mudah panik saat tekanan tinggi', 'Loyal pada tim'], weaknesses: ['Butuh waktu lebih saat perubahan mendadak', 'Cenderung memendam pendapat'], value: 'Menjadi penyeimbang emosi tim agar suasana kerja tetap kondusif dan minim gesekan.', quote: '“Ketenanganmu adalah ruang bernapas paling nyaman bagi tim di tengah hari yang sibuk.”', encouragement: 'Kesabaran dan kesetiaanmu menjaga tim tetap utuh bahkan saat ritme sedang tinggi. Suaramu sangat berharga—jangan ragu menyuarakan ide atau kebutuhanmu lebih awal, karena tim selalu terbantu oleh sudut pandangmu yang jernih.', spectrum: [78, 24, 44, 18, 46, 82, 22] },
+      SD: { code: 'SD', title: 'The Guardian', animal: 'Beruang', emoji: '🐻', color: '#059669', bg: '#D1FAE5', q: 'Steadiness', traits: ['Protektif', 'Setia', 'Tegas'], desc: 'Hangat dan sabar dalam keseharian, namun siap berdiri paling depan saat tim butuh perlindungan.', strengths: ['Komitmen tinggi pada tim', 'Tenang namun tegas saat diperlukan', 'Konsisten menjaga jalur kerja'], weaknesses: ['Agak resisten pada perubahan tanpa alasan jelas', 'Bisa keras kepala pada prinsip'], value: 'Menjaga keberlangsungan proses sekaligus melindungi tim dari gangguan eksternal.', quote: '“Kesetiaanmu yang dipadu ketegasan menjadikanmu pelindung terbaik bagi tim.”', encouragement: 'Kamu selalu hadir menjaga ritme kerja sekaligus pasang badan saat tim butuh dukungan nyata. Saat perubahan datang tiba-tiba, beri dirimu waktu memahami tujuan besarnya—fleksibilitasmu akan membuat ketangguhanmu makin bersinar.', spectrum: [66, 44, 58, 30, 38, 68, 54] },
+      SI: { code: 'SI', title: 'The Host', animal: 'Koala', emoji: '🐨', color: '#34D399', bg: '#D1FAE5', q: 'Steadiness', traits: ['Lembut', 'Penuh Empati', 'Kooperatif'], desc: 'Ramah, tulus membantu, dan membuat siapa pun merasa nyaman untuk berdiskusi tanpa dihakimi.', strengths: ['Empati & kepedulian tinggi', 'Kolaborator yang sangat suportif', 'Meredakan ketegangan tim'], weaknesses: ['Kurang nyaman memberi kritik tegas', 'Terlalu memprioritaskan orang lain'], value: 'Menciptakan budaya kerja yang suportif, manusiawi, dan penuh kepercayaan.', quote: '“Kebaikan hatimu yang tulus bikin kolaborasi terasa begitu manusiawi dan hangat.”', encouragement: 'Kemampuanmu mendengarkan dan merangkul semua orang menciptakan kepercayaan yang kuat di tim. Percayalah, menyampaikan masukan yang jujur dengan bahasamu yang lembut justru merupakan bentuk kepedulian terbaik bagi rekanmu.', spectrum: [68, 20, 30, 28, 72, 88, 24] },
+      SC: { code: 'SC', title: 'The Stabilizer', animal: 'Alpaka', emoji: '🦙', color: '#14B8A6', bg: '#CCFBF1', q: 'Steadiness', traits: ['Tenang & Teliti', 'Stabil & Loyal', 'Terukur'], desc: 'Beroperasi dengan ketenangan, ketelitian, dan kesetiaan tinggi—memastikan semuanya rapi tanpa butuh sorotan.', strengths: ['Sangat teliti & dapat diandalkan', 'Tetap tenang menjaga kualitas kerja', 'Konsisten mengikuti alur'], weaknesses: ['Kurang nyaman dengan keputusan impulsif', 'Cenderung berhati-hati berlebihan'], value: 'Menjaga fondasi operasional tim tetap rapi, akurat, dan berjalan mulus di balik layar.', quote: '“Ketelitian dan ketenanganmu adalah fondasi diam-diam yang bikin segalanya berjalan mulus.”', encouragement: 'Kamu nggak butuh sorotan untuk membuktikan nilaimu—konsistensi dan kerapian kerjamu selalu jadi penyelamat di balik layar. Jangan ragu percaya pada intuisi dan persiapan matangmu saat harus mengambil langkah cepat!', spectrum: [86, 66, 82, 16, 36, 64, 34] },
+      C:  { code: 'C', title: 'The Analyst', animal: 'Burung Hantu', emoji: '🦉', color: '#3B82F6', bg: '#DBEAFE', q: 'Conscientiousness', traits: ['Analitis', 'Jeli', 'Logis'], desc: 'Mengutamakan fakta, data, dan ketepatan sebelum melangkah agar hasil kerja bebas dari celah.', strengths: ['Ketelitian & akurasi tinggi', 'Berpikir objektif berbasis data', 'Terstruktur dalam bekerja'], weaknesses: ['Bisa terjebak perfectionism', 'Terlalu berhati-hati saat butuh keputusan cepat'], value: 'Memastikan setiap keputusan dan output tim memiliki kualitas serta akurasi yang teruji.', quote: '“Kejelianmu melihat detail yang terlewat orang lain menjaga kualitas tim tetap unggul.”', encouragement: 'Cara berpikirmu yang logis, terstruktur, dan berbasis data memberi kepastian besar di setiap proyek. Ingat bahwa “selesai dengan baik” sering kali jauh lebih berdampak daripada menunggu 100% sempurna—hasil kerjamu sudah sangat solid!', spectrum: [84, 88, 86, 22, 14, 24, 38] },
+      CD: { code: 'CD', title: 'The Challenger', animal: 'Elang', emoji: '🦅', color: '#2563EB', bg: '#DBEAFE', q: 'Conscientiousness', traits: ['Tajam', 'Objektif', 'Standar Tinggi'], desc: 'Memadukan ketelitian tinggi dengan keberanian mempertanyakan hal yang tidak efisien.', strengths: ['Cepat melihat kelemahan sistem', 'Fokus pada efisiensi & kualitas', 'Tegas menjaga standar'], weaknesses: ['Bisa terdengar terlalu blak-blakan', 'Kurang sabar pada proses yang lambat'], value: 'Meningkatkan standar kerja tim dengan kritik konstruktif dan solusi yang presisi.', quote: '“Keberanianmu menjaga standar tinggi mendorong tim terus naik kelas.”', encouragement: 'Kamu punya mata elang untuk menemukan celah perbaikan dan keberanian untuk menyampaikannya secara objektif. Membalut ketajaman analisismu dengan sedikit ruang empati akan bikin masukanmu makin mudah diterima seluruh tim!', spectrum: [58, 86, 80, 48, 18, 28, 64] },
+      CI: { code: 'CI', title: 'The Curator', animal: 'Kucing', emoji: '🐱', color: '#6366F1', bg: '#E0E7FF', q: 'Conscientiousness', traits: ['Peka Detail', 'Estetis', 'Mandiri'], desc: 'Memiliki selera kualitas yang tinggi, cermat memperhatikan nuansa, dan kreatif dalam merapikan karya.', strengths: ['Peka pada detail visual & kualitas', 'Mandiri & bertanggung jawab', 'Ide terkurasi dengan matang'], weaknesses: ['Sensitif jika hasil kerjanya diubah terburu-buru', 'Cenderung bekerja sendiri dulu'], value: 'Menjaga kualitas estetika, kerapian, dan sentuhan detail pada setiap hasil kerja tim.', quote: '“Kepekaanmu terhadap detail dan rasa bikin setiap hasil kerja punya sentuhan berkelas.”', encouragement: 'Kamu selalu menaruh hati dan ketelitian tinggi pada setiap hal yang kamu kerjakan. Mengajak rekan diskusi lebih awal saat proses kurasi berjalan akan membuat bebanmu lebih ringan tanpa mengurangi standar kualitasmu!', spectrum: [64, 62, 56, 36, 54, 32, 42] },
+      CS: { code: 'CS', title: 'The Archivist', animal: 'Landak', emoji: '🦔', color: '#0284C7', bg: '#E0F2FE', q: 'Conscientiousness', traits: ['Teratur', 'Berhati-hati', 'Konsisten'], desc: 'Sistematis, disiplin pada prosedur, dan tekun menjaga keteraturan dokumentasi maupun alur kerja.', strengths: ['Sangat rapi & terorganisir', 'Konsisten menjaga kepatuhan alur', 'Minim kesalahan teknis'], weaknesses: ['Kurang nyaman dengan instruksi ambigu', 'Butuh kejelasan sebelum mulai'], value: 'Memastikan seluruh sistem, dokumen, dan jadwal tim tertata rapi tanpa ada yang tercecer.', quote: '“Kerapian dan kedisiplinanmu memastikan tidak ada satu pun hal penting yang tercecer.”', encouragement: 'Ketekunanmu merawat keteraturan sistem adalah alasan tim bisa melangkah dengan tenang tanpa takut ada yang terlewat. Saat menghadapi arahan yang masih abu-abu, jangan ragu bertanya langsung—kejelasan yang kamu cari justru membantu semua orang!', spectrum: [88, 76, 84, 18, 22, 46, 30] }
+    };
+
+    // =========================================================
+    // 4. STATE APLIKASI
+    // =========================================================
+    let participant = { name: '', email: '' };
+    let currentQ = 0;
+    let answers = Array.from({ length: QUESTIONS.length }, () => ({ most: null, least: null }));
+    let autoAdvanceTimer = null;
+    let isSubmitting = false;
+    let adminRecords = [];
+    let currentFilter = 'ALL';
+    let lastDbError = '';
+    let latestSavedId = null;
+
+    let activeResultUser = null;
+    let activeResultRows = [];
+    let userOwnCode = 'SC';
+    let comparedCode = 'CS';
+    let compareMode = 'closest';
+    let selectedTraitIdx = null;
+
+    // =========================================================
+    // 5. ROUTING
+    // =========================================================
+    function handleRoute() {
+      const hash = window.location.hash || '';
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+
+      if (hash.startsWith('#admin')) {
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('header-badge').textContent = 'Panel Panitia';
+        loadAdminData();
+      } else if (hash.startsWith('#result')) {
+        document.getElementById('view-result').classList.remove('hidden');
+        const params = new URLSearchParams(hash.split('?')[1] || '');
+        const id = params.get('id');
+        loadResultPage(id);
+      } else {
+        document.getElementById('view-intro').classList.remove('hidden');
+        document.getElementById('header-badge').textContent = '25 Pertanyaan';
+      }
     }
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('DOMContentLoaded', handleRoute);
 
-    function showView(viewId) {
-      ['view-intro', 'view-quiz', 'view-result'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== viewId);
-      });
-      document.getElementById('btn-back-start').classList.toggle('hidden', viewId === 'view-intro');
-    }
+    // =========================================================
+    // 6. MULAI TES & AUTO-ADVANCE
+    // =========================================================
+    document.getElementById('intro-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      participant.name = document.getElementById('input-name').value.trim();
+      participant.email = document.getElementById('input-email').value.trim();
+      if (!participant.name || !participant.email) return;
 
-    function goToIntro() {
-      showView('view-intro');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      currentQ = 0;
+      answers = Array.from({ length: QUESTIONS.length }, () => ({ most: null, least: null }));
+      isSubmitting = false;
 
-    function startQuiz() {
-      const inputVal = document.getElementById('player-name-input').value.trim();
-      playerName = inputVal || 'Pemain Seru';
-      currentQIdx = 0;
-      answers = {};
-      showView('view-quiz');
+      document.getElementById('view-intro').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+      document.getElementById('header-badge').textContent = participant.name;
       renderQuestion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function restartQuiz() {
-      currentQIdx = 0;
-      answers = {};
-      showView('view-quiz');
-      renderQuestion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    });
 
     function renderQuestion() {
-      const q = QUESTIONS[currentQIdx];
-      const curAns = answers[currentQIdx] || { most: null, least: null };
-      const total = QUESTIONS.length;
-      const pct = Math.round(((currentQIdx + 1) / total) * 100);
+      const q = QUESTIONS[currentQ];
+      const ans = answers[currentQ];
+      const pct = Math.round(((currentQ + 1) / QUESTIONS.length) * 100);
 
-      document.getElementById('quiz-progress-label').textContent = `Soal ${currentQIdx + 1} dari ${total}`;
-      document.getElementById('quiz-progress-pct').textContent = `${pct}%`;
-      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
-      document.getElementById('question-tag').textContent = q.tag;
+      document.getElementById('q-counter').textContent = `Pertanyaan ${currentQ + 1} dari ${QUESTIONS.length}`;
+      document.getElementById('q-percent').textContent = `${pct}%`;
+      document.getElementById('q-progress-bar').style.width = `${pct}%`;
+      document.getElementById('q-badge').textContent = `Nomor ${currentQ + 1}`;
+      document.getElementById('q-scenario').innerHTML = q.scenario;
 
-      document.getElementById('options-container').innerHTML = q.items.map(item => {
-        const isMost = curAns.most === item.id;
-        const isLeast = curAns.least === item.id;
-        const extraClass = isMost ? 'choice-gue-banget' : isLeast ? 'choice-bukan-gue' : 'bg-white border-slate-200 hover:border-slate-300';
+      const mostOpt = q.opts.find(o => o.d === ans.most);
+      const leastOpt = q.opts.find(o => o.d === ans.least);
+
+      const elMost = document.getElementById('status-most');
+      const elLeast = document.getElementById('status-least');
+
+      if (mostOpt) {
+        elMost.textContent = `1. Gue banget: ${mostOpt.t}`;
+        elMost.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else {
+        elMost.textContent = '1. Gue banget: Belum dipilih';
+        elMost.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200';
+      }
+
+      if (leastOpt) {
+        elLeast.textContent = `2. Bukan gue banget: ${leastOpt.t}`;
+        elLeast.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+      } else {
+        elLeast.textContent = '2. Bukan gue banget: Belum dipilih';
+        elLeast.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200';
+      }
+
+      const container = document.getElementById('q-options');
+      container.innerHTML = '';
+      q.opts.forEach((opt) => {
+        const isMost = ans.most === opt.d;
+        const isLeast = ans.least === opt.d;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 flex items-center justify-between gap-2 ${isMost ? 'option-most' : ''} ${isLeast ? 'option-least' : ''}`;
+
+        let badgeHtml = '<span class="w-5 h-5 rounded-full border border-slate-300 inline-block shrink-0"></span>';
+        if (isMost) {
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">GUE BANGET</span>';
+        } else if (isLeast) {
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shrink-0">BUKAN GUE BANGET</span>';
+        }
+
+        btn.innerHTML = `<span class="font-bold text-sm text-slate-800">${opt.t}</span>${badgeHtml}`;
+        btn.onclick = () => selectOption(opt.d);
+        container.appendChild(btn);
+      });
+
+      const helper = document.getElementById('q-helper');
+      if (!ans.most) {
+        helper.textContent = 'Klik 1 opsi yang gue banget (hijau).';
+      } else if (!ans.least) {
+        helper.textContent = 'Sekarang klik 1 opsi yang bukan gue banget (merah) — otomatis lanjut!';
+      } else {
+        helper.textContent = 'Otomatis berpindah...';
+      }
+
+      document.getElementById('btn-prev').disabled = currentQ === 0 || isSubmitting;
+    }
+
+    function selectOption(dim) {
+      if (isSubmitting) return;
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+
+      const ans = answers[currentQ];
+      if (ans.most === dim) {
+        ans.most = null;
+      } else if (ans.least === dim) {
+        ans.least = null;
+      } else if (!ans.most) {
+        ans.most = dim;
+      } else if (!ans.least) {
+        ans.least = dim;
+      } else {
+        ans.least = dim;
+      }
+
+      renderQuestion();
+
+      if (ans.most && ans.least) {
+        autoAdvanceTimer = setTimeout(async () => {
+          if (currentQ < QUESTIONS.length - 1) {
+            currentQ++;
+            renderQuestion();
+          } else {
+            await submitAssessment();
+          }
+        }, 260);
+      }
+    }
+
+    document.getElementById('btn-prev').onclick = () => {
+      if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+      if (currentQ > 0 && !isSubmitting) {
+        currentQ--;
+        renderQuestion();
+      }
+    };
+
+    // =========================================================
+    // 7. PERHITUNGAN SKOR
+    // =========================================================
+    function calculateDISC() {
+      const mostCount = { D: 0, I: 0, S: 0, C: 0 };
+      const leastCount = { D: 0, I: 0, S: 0, C: 0 };
+
+      answers.forEach(a => {
+        if (a.most) mostCount[a.most]++;
+        if (a.least) leastCount[a.least]++;
+      });
+
+      const rawPoints = {
+        D: Math.max(0, (mostCount.D - leastCount.D) + 12),
+        I: Math.max(0, (mostCount.I - leastCount.I) + 12),
+        S: Math.max(0, (mostCount.S - leastCount.S) + 12),
+        C: Math.max(0, (mostCount.C - leastCount.C) + 12)
+      };
+
+      const total = rawPoints.D + rawPoints.I + rawPoints.S + rawPoints.C || 1;
+      const pct = {
+        D: Math.round((rawPoints.D / total) * 100),
+        I: Math.round((rawPoints.I / total) * 100),
+        S: Math.round((rawPoints.S / total) * 100),
+        C: Math.round((rawPoints.C / total) * 100)
+      };
+
+      const sorted = ['D', 'I', 'S', 'C'].sort((a, b) => {
+        if (rawPoints[b] !== rawPoints[a]) return rawPoints[b] - rawPoints[a];
+        return mostCount[b] - mostCount[a];
+      });
+
+      const primary = sorted[0];
+      const secondary = sorted[1];
+      const diff = pct[primary] - pct[secondary];
+
+      const fullType = diff >= 14 ? primary : `${primary}${secondary}`;
+      const profile = TYPES_16[fullType] || TYPES_16[primary];
+
+      return {
+        primary,
+        fullType: profile.code,
+        typeTitle: profile.title,
+        animalName: profile.animal,
+        rawPoints,
+        pct
+      };
+    }
+
+    // =========================================================
+    // 8. SUBMIT KE SUPABASE & REVEAL HASIL
+    // =========================================================
+    async function submitAssessment() {
+      isSubmitting = true;
+      document.getElementById('submit-status').textContent = 'Menyiapkan hasilmu...';
+
+      const res = calculateDISC();
+      const payload = {
+        full_name: participant.name,
+        email: participant.email,
+        primary_letter: res.primary,
+        full_type: res.fullType,
+        type_title: res.typeTitle,
+        animal_name: res.animalName,
+        score_d: res.rawPoints.D,
+        score_i: res.rawPoints.I,
+        score_s: res.rawPoints.S,
+        score_c: res.rawPoints.C,
+        pct_d: res.pct.D,
+        pct_i: res.pct.I,
+        pct_s: res.pct.S,
+        pct_c: res.pct.C,
+        raw_answers: answers,
+        is_test: false
+      };
+
+      let savedId = 'local-' + Date.now();
+      lastDbError = '';
+
+      if (sb) {
+        const { data, error } = await sb.from('disc_results').insert([payload]).select().single();
+        if (!error && data) {
+          savedId = data.id;
+        } else if (error) {
+          lastDbError = error.message || 'Gagal simpan ke Supabase';
+        }
+      } else {
+        lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di kode.';
+      }
+
+      latestSavedId = savedId;
+      const savedRecord = { id: savedId, created_at: new Date().toISOString(), ...payload };
+
+      const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+      localList.push(savedRecord);
+      localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
+
+      const tp = TYPES_16[res.fullType] || TYPES_16[res.primary] || TYPES_16.SC;
+
+      document.getElementById('popup-greeting').textContent = `${participant.name}`;
+      document.getElementById('popup-result-title').textContent = `${tp.code}: ${tp.title}`;
+      document.getElementById('popup-animal-label').textContent = `Maskot: ${tp.animal}`;
+
+      const animalBox = document.getElementById('popup-animal-box');
+      animalBox.textContent = tp.emoji;
+      animalBox.style.backgroundColor = tp.bg;
+      animalBox.style.borderColor = tp.color;
+
+      document.getElementById('popup-modal').classList.remove('hidden');
+      isSubmitting = false;
+      document.getElementById('submit-status').textContent = '';
+    }
+
+    function handlePopupBackdrop(event) {
+      if (event.target.id === 'popup-modal') {
+        openRevealedResult();
+      }
+    }
+
+    function openRevealedResult() {
+      document.getElementById('popup-modal').classList.add('hidden');
+      const targetHash = `#result?id=${encodeURIComponent(latestSavedId || '')}`;
+      if (window.location.hash === targetHash) {
+        handleRoute();
+      } else {
+        window.location.hash = targetHash;
+      }
+    }
+
+    // =========================================================
+    // 9. HALAMAN HASIL INTERAKTIF + RANKING CLOSEST & ACROSS
+    // =========================================================
+    async function loadResultPage(id) {
+      let visibleRows = [];
+      let targetUser = null;
+
+      if (sb) {
+        const { data: activeData } = await sb
+          .from('disc_results')
+          .select('*')
+          .eq('is_test', false)
+          .order('created_at', { ascending: false });
+        if (activeData) visibleRows = activeData;
+
+        if (id) {
+          const { data: singleData } = await sb
+            .from('disc_results')
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
+          if (singleData) targetUser = singleData;
+        }
+      }
+
+      const localRows = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+      const localVisible = localRows.filter(r => !r.is_test);
+
+      if (!visibleRows.length) {
+        visibleRows = localVisible;
+      } else {
+        const existingIds = new Set(visibleRows.map(r => String(r.id)));
+        localVisible.forEach(lr => {
+          if (!existingIds.has(String(lr.id))) visibleRows.unshift(lr);
+        });
+      }
+
+      if (!targetUser && id) {
+        targetUser = localRows.find(r => String(r.id) === String(id)) || null;
+      }
+
+      const sampleUser = {
+        id: 'sample',
+        full_name: 'Amelia Fajar',
+        primary_letter: 'S',
+        full_type: 'SC',
+        pct_d: 0, pct_i: 15, pct_s: 41, pct_c: 44
+      };
+
+      const target = targetUser || visibleRows[0] || sampleUser;
+      activeResultUser = target;
+      activeResultRows = visibleRows;
+      selectedTraitIdx = null;
+      renderResultReport(target, visibleRows);
+    }
+
+    function dimensionDistance(a, b) {
+      return (
+        Math.abs((Number(a.pct_d) || 0) - (Number(b.pct_d) || 0)) +
+        Math.abs((Number(a.pct_i) || 0) - (Number(b.pct_i) || 0)) +
+        Math.abs((Number(a.pct_s) || 0) - (Number(b.pct_s) || 0)) +
+        Math.abs((Number(a.pct_c) || 0) - (Number(b.pct_c) || 0))
+      );
+    }
+
+    function computeUserSpectrum(user, baseProfile) {
+      const d = Number(user.pct_d) || 0;
+      const i = Number(user.pct_i) || 0;
+      const s = Number(user.pct_s) || 0;
+      const c = Number(user.pct_c) || 0;
+      const shiftAuthority = Math.round(((d - s) * 0.25));
+      const shiftPace = Math.round((((d + i) - (s + c)) * 0.2));
+
+      return baseProfile.spectrum.map((val, idx) => {
+        let adjusted = val;
+        if (idx === 6) adjusted = val + shiftAuthority;
+        if (idx === 3) adjusted = val + shiftPace;
+        return Math.max(6, Math.min(94, adjusted));
+      });
+    }
+
+    function renderResultReport(user, allRows) {
+      const groupLetter = resolvePrimaryGroup(user);
+      const profile = TYPES_16[user.full_type] || TYPES_16[groupLetter] || TYPES_16.SC;
+      userOwnCode = profile.code;
+
+      document.getElementById('header-badge').textContent = `${user.full_name} • ${profile.code}`;
+
+      const avatarEl = document.getElementById('hero-avatar-ring');
+      avatarEl.textContent = profile.emoji;
+      avatarEl.style.borderColor = profile.color;
+
+      const formattedDate = user.created_at
+        ? new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : 'Today';
+      document.getElementById('res-person-subtitle').textContent = `${user.full_name} • Taken ${formattedDate}`;
+
+      const dVal = Math.max(5, Number(user.pct_d) || 25);
+      const iVal = Math.max(5, Number(user.pct_i) || 25);
+      const sVal = Math.max(5, Number(user.pct_s) || 25);
+      const cVal = Math.max(5, Number(user.pct_c) || 25);
+      const sumVal = dVal + iVal + sVal + cVal;
+      const segs = [
+        { v: dVal, color: '#EF4444' },
+        { v: iVal, color: '#F59E0B' },
+        { v: sVal, color: '#10B981' },
+        { v: cVal, color: '#3B82F6' }
+      ];
+      const r = 13;
+      const circ = 2 * Math.PI * r;
+      let donutOffset = 0;
+      const donutCircles = segs.map(s => {
+        const dash = (s.v / sumVal) * circ;
+        const el = `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${s.color}" stroke-width="5" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-donutOffset}" transform="rotate(-90 18 18)" />`;
+        donutOffset += dash;
+        return el;
+      }).join('');
+
+      document.getElementById('hero-mini-donut').innerHTML = `
+        <svg viewBox="0 0 36 36" class="w-full h-full">
+          ${donutCircles}
+          <circle cx="18" cy="18" r="7.5" fill="#FFFFFF" />
+        </svg>
+      `;
+
+      const titleEl = document.getElementById('res-title');
+      titleEl.textContent = `${profile.code}: ${profile.title}`;
+      titleEl.style.color = '#0F172A';
+
+      const traitsEl = document.getElementById('res-traits');
+      traitsEl.innerHTML = profile.traits.map(tr =>
+        `<span class="px-3 py-1 rounded-full text-xs font-bold" style="background:${profile.bg}; color:${profile.color}">${tr}</span>`
+      ).join('');
+      document.getElementById('res-description').textContent = profile.desc;
+
+      const barsData = [
+        { label: 'D (Dominance)', pct: Number(user.pct_d) || 0, color: '#EF4444' },
+        { label: 'I (Influence)', pct: Number(user.pct_i) || 0, color: '#F59E0B' },
+        { label: 'S (Steadiness)', pct: Number(user.pct_s) || 0, color: '#10B981' },
+        { label: 'C (Conscientiousness)', pct: Number(user.pct_c) || 0, color: '#3B82F6' }
+      ];
+      document.getElementById('res-bars').innerHTML = barsData.map(b => `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-slate-700">${b.label}</span>
+            <span style="color:${b.color}">${b.pct}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${b.pct}%; background:${b.color}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('res-strengths').innerHTML = profile.strengths.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('res-weaknesses').innerHTML = profile.weaknesses.map(w => `<li>${w}</li>`).join('');
+      document.getElementById('res-value').textContent = profile.value;
+
+      const firstNameProper = (user.full_name || 'Kamu').split(' ')[0];
+      document.getElementById('res-quote-emoji').textContent = profile.emoji;
+      document.getElementById('res-quote-recipient').textContent = `Untuk ${firstNameProper} (${profile.code} • ${profile.title})`;
+      document.getElementById('res-quote-text').textContent = profile.quote;
+      document.getElementById('res-quote-message').textContent = profile.encouragement;
+
+      const idx = Math.max(0, WHEEL_ORDER.indexOf(profile.code));
+      const acrossIdx = (idx + 8) % 16;
+      const acrossCodes = [
+        WHEEL_ORDER[acrossIdx],
+        WHEEL_ORDER[(acrossIdx + 1) % 16],
+        WHEEL_ORDER[(acrossIdx + 15) % 16]
+      ];
+      const closestCodes = [
+        profile.code,
+        WHEEL_ORDER[(idx + 1) % 16],
+        WHEEL_ORDER[(idx + 15) % 16]
+      ];
+
+      const others = allRows.filter(r => String(r.id) !== String(user.id) && !r.is_test);
+
+      const closestPeople = others
+        .filter(r => closestCodes.includes(r.full_type))
+        .sort((a, b) => dimensionDistance(user, a) - dimensionDistance(user, b))
+        .slice(0, 6);
+
+      const acrossPeople = others
+        .filter(r => acrossCodes.includes(r.full_type))
+        .sort((a, b) => dimensionDistance(user, b) - dimensionDistance(user, a))
+        .slice(0, 6);
+
+      const renderMatchList = (list, fallbackCode, mode) => {
+        if (!list.length) {
+          const fb = TYPES_16[fallbackCode] || TYPES_16.CS;
+          return `<div class="text-xs text-slate-400 italic py-2">Belum ada rekan lain di irisan ini (Contoh tipe: ${fb.emoji} ${fb.code} — ${fb.title})</div>`;
+        }
+        return list.map(p => {
+          const tp = TYPES_16[p.full_type] || TYPES_16[resolvePrimaryGroup(p)] || TYPES_16.SC;
+          return `
+            <button type="button" onclick="focusTypeFromPeer('${tp.code}', '${mode}')"
+              class="w-full text-left flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-xl border border-slate-200/70 transition">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${tp.emoji}</span>
+                <div>
+                  <p class="text-xs font-bold text-slate-800">${p.full_name}</p>
+                  <p class="text-[11px] text-slate-500">${tp.code} — ${tp.title}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold text-sky-700">Bandingkan →</span>
+            </button>
+          `;
+        }).join('');
+      };
+
+      document.getElementById('list-closest').innerHTML = renderMatchList(closestPeople, closestCodes[1], 'closest');
+      document.getElementById('list-across').innerHTML = renderMatchList(acrossPeople, acrossCodes[0], 'across');
+
+      const firstNameUpper = firstNameProper.toUpperCase();
+      document.getElementById('traits-section-heading').textContent = `${firstNameUpper}'S PERSONALITY TRAITS`;
+      document.getElementById('compare-section-heading').textContent = `${firstNameUpper}'S TYPE VS. THE 15 OTHER TYPES`;
+
+      const userSpec = computeUserSpectrum(user, profile);
+      renderPersonalitySpectrum(profile, userSpec);
+
+      comparedCode = closestCodes[1] || WHEEL_ORDER[(idx + 1) % 16];
+      compareMode = 'closest';
+      updateCompareSection();
+    }
+
+    function renderPersonalitySpectrum(profile, userSpec) {
+      const container = document.getElementById('personality-spectrum-list');
+
+      const headerHtml = `
+        <div class="hidden sm:grid grid-cols-12 items-center text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pb-1">
+          <div class="col-span-3"></div>
+          <div class="col-span-6 grid grid-cols-5 text-center">
+            <span>« Strongly</span>
+            <span>&lt; Leaning</span>
+            <span class="bg-slate-100 text-slate-600 rounded-t-lg py-1">Balanced</span>
+            <span>Leaning &gt;</span>
+            <span>Strongly »</span>
+          </div>
+          <div class="col-span-3"></div>
+        </div>
+      `;
+
+      const rowsHtml = SPECTRUM_AXES.map((axis, idx) => {
+        const pos = userSpec[idx];
+        const isLeftDominant = pos < 44;
+        const isRightDominant = pos > 56;
+
+        let segLeft = 50, segWidth = 0;
+        if (pos < 50) {
+          segLeft = pos;
+          segWidth = 50 - pos;
+        } else if (pos > 50) {
+          segLeft = 50;
+          segWidth = pos - 50;
+        }
+
+        const isSelected = selectedTraitIdx === idx;
+        const stance = pos < 42
+          ? `Condong kuat ke <strong>${axis.leftLabel}</strong>`
+          : pos > 58
+            ? `Condong kuat ke <strong>${axis.rightLabel}</strong>`
+            : `Cukup <strong>Balanced</strong> di antara <strong>${axis.leftLabel}</strong> dan <strong>${axis.rightLabel}</strong>`;
+        const note = pos <= 50 ? axis.descLeft : axis.descRight;
+
+        const inlineDetailHtml = isSelected
+          ? `
+            <div class="mt-2 mx-1 p-4 rounded-2xl bg-sky-50/90 border border-sky-200/90 text-xs sm:text-sm text-slate-700 animate-pop">
+              <p class="font-bold text-slate-900 mb-1">${axis.leftLabel} vs. ${axis.rightLabel} — ${stance}</p>
+              <p>${note}</p>
+            </div>
+          `
+          : '';
 
         return `
-          <div class="option-card rounded-2xl p-3.5 sm:p-4 border-2 ${extraClass} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs sm:text-sm font-bold text-slate-800">${item.text}</p>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="pickChoice('${item.id}', 'most')"
-                class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition cursor-pointer ${
-                  isMost ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50'
-                }">
-                Gue Banget
-              </button>
-              <button type="button" onclick="pickChoice('${item.id}', 'least')"
-                class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition cursor-pointer ${
-                  isLeast ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50'
-                }">
-                Bukan Gue Banget
-              </button>
+          <div>
+            <div onclick="toggleTraitDetail(${idx})"
+              class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-2 px-2 rounded-2xl cursor-pointer transition ${isSelected ? 'bg-sky-50/90 ring-1 ring-sky-200' : 'hover:bg-slate-50/90'}">
+              <div class="col-span-3 sm:col-span-3 text-xs sm:text-sm truncate ${isLeftDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">
+                ${axis.leftLabel}
+              </div>
+
+              <div class="col-span-6 sm:col-span-6 relative h-9 flex items-center">
+                <div class="absolute inset-y-0 left-[40%] w-[20%] bg-slate-100/90 border-x border-dashed border-slate-200 pointer-events-none"></div>
+                <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
+                  <div class="h-full rounded-full transition-all duration-300"
+                    style="left:${segLeft}%; width:${segWidth}%; position:absolute; background:#7EB8C9;"></div>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-base transition-all duration-300 -translate-x-1/2 z-10 ${!isLeftDominant && !isRightDominant ? 'border-slate-300' : 'border-sky-400'}"
+                  style="left:${pos}%; position:absolute;">
+                  ${profile.emoji}
+                </div>
+              </div>
+
+              <div class="col-span-3 sm:col-span-3 text-right text-xs sm:text-sm truncate ${isRightDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">
+                ${axis.rightLabel}
+              </div>
             </div>
+            ${inlineDetailHtml}
           </div>
         `;
       }).join('');
 
-      document.getElementById('btn-prev-q').disabled = currentQIdx === 0;
-      const isComplete = Boolean(curAns.most && curAns.least);
-      const nextBtn = document.getElementById('btn-next-q');
-      nextBtn.disabled = !isComplete;
-      nextBtn.textContent = currentQIdx === total - 1 ? 'Lihat Hasilnya ✨' : 'Lanjut →';
+      container.innerHTML = headerHtml + rowsHtml;
     }
 
-    function pickChoice(itemId, mode) {
-      if (!answers[currentQIdx]) answers[currentQIdx] = { most: null, least: null };
-      const cur = answers[currentQIdx];
+    function toggleTraitDetail(idx) {
+      selectedTraitIdx = selectedTraitIdx === idx ? null : idx;
+      const profile = TYPES_16[userOwnCode] || TYPES_16.SC;
+      const userSpec = computeUserSpectrum(activeResultUser || {}, profile);
+      renderPersonalitySpectrum(profile, userSpec);
+    }
 
-      if (mode === 'most') {
-        cur.most = cur.most === itemId ? null : itemId;
-        if (cur.least === itemId) cur.least = null;
+    function focusTypeFromPeer(code, mode) {
+      compareMode = mode;
+      comparedCode = code;
+      updateCompareSection();
+      document.getElementById('compare-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setCompareMode(mode) {
+      compareMode = mode;
+      const idx = Math.max(0, WHEEL_ORDER.indexOf(userOwnCode));
+      if (mode === 'closest') {
+        comparedCode = WHEEL_ORDER[(idx + 1) % 16];
+      } else if (mode === 'across') {
+        comparedCode = WHEEL_ORDER[(idx + 8) % 16];
       } else {
-        cur.least = cur.least === itemId ? null : itemId;
-        if (cur.most === itemId) cur.most = null;
+        comparedCode = userOwnCode;
       }
-
-      renderQuestion();
+      updateCompareSection();
     }
 
-    function prevQuestion() {
-      if (currentQIdx > 0) {
-        currentQIdx -= 1;
-        renderQuestion();
-      }
-    }
+    function updateCompareSection() {
+      const ownTp = TYPES_16[userOwnCode] || TYPES_16.SC;
+      const targetTp = TYPES_16[comparedCode] || ownTp;
+      const ownSpec = computeUserSpectrum(activeResultUser || {}, ownTp);
+      const targetSpec = targetTp.spectrum;
 
-    function nextQuestion() {
-      const cur = answers[currentQIdx];
-      if (!cur || !cur.most || !cur.least) return;
-
-      if (currentQIdx < QUESTIONS.length - 1) {
-        currentQIdx += 1;
-        renderQuestion();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        computeAndShowResult();
-      }
-    }
-
-    function computeAndShowResult() {
-      const scores = { D: 0, I: 0, S: 0, C: 0 };
-
-      QUESTIONS.forEach((q, qIdx) => {
-        const ans = answers[qIdx];
-        if (!ans) return;
-        const mostItem = q.items.find(it => it.id === ans.most);
-        const leastItem = q.items.find(it => it.id === ans.least);
-        if (mostItem) scores[mostItem.trait] += 2;
-        if (leastItem) scores[leastItem.trait] -= 1;
+      const modes = [
+        { id: 'btn-mode-closest', key: 'closest' },
+        { id: 'btn-mode-across', key: 'across' },
+        { id: 'btn-mode-self', key: 'self' }
+      ];
+      modes.forEach(m => {
+        const el = document.getElementById(m.id);
+        const active = compareMode === m.key;
+        el.className = `px-4 py-2 rounded-full text-xs font-extrabold transition border cursor-pointer ${
+          active
+            ? 'bg-sky-700 text-white border-sky-700 shadow-sm'
+            : 'bg-white text-sky-800 border-sky-200 hover:bg-sky-50'
+        }`;
       });
 
-      const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-      const primary = ranked[0][0];
-      const secondary = ranked[1][0];
-      const diff = ranked[0][1] - ranked[1][1];
+      renderCompareWheelSVG(userOwnCode, comparedCode);
 
-      const code = diff <= 1 && TYPES_16[primary + secondary] ? primary + secondary : primary;
-      const profile = TYPES_16[code] || TYPES_16[primary];
+      let maxDiff = -1, maxIdx = 0, minDiff = 999, minIdx = 0;
+      SPECTRUM_AXES.forEach((ax, i) => {
+        const diff = Math.abs(ownSpec[i] - targetSpec[i]);
+        if (diff > maxDiff) { maxDiff = diff; maxIdx = i; }
+        if (diff < minDiff) { minDiff = diff; minIdx = i; }
+      });
 
-      document.getElementById('result-player-badge').textContent = `Hasil untuk ${playerName}`;
-      document.getElementById('result-mascot').textContent = profile.mascot;
-      document.getElementById('result-code').textContent = profile.code;
-      document.getElementById('result-family-label').textContent = `${profile.family} • ${profile.mascotName}`;
-      document.getElementById('result-title').textContent = profile.title;
-      document.getElementById('result-summary').textContent = profile.summary;
+      const badgeEl = document.getElementById('compare-badge-label');
+      const titleEl = document.getElementById('compare-target-title');
+      const summaryEl = document.getElementById('compare-diff-summary');
 
-      document.getElementById('result-traits').innerHTML = profile.traits.map(tr => `
-        <span class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-extrabold">
-          ✦ ${tr}
-        </span>
-      `).join('');
+      if (comparedCode === userOwnCode) {
+        badgeEl.textContent = 'YOUR TYPE';
+        titleEl.innerHTML = `<span style="color:${ownTp.color}">${ownTp.code}:</span> ${ownTp.title}`;
+        const topAxis = SPECTRUM_AXES[maxIdx];
+        const topSide = ownSpec[maxIdx] < 50 ? topAxis.leftLabel.toLowerCase() : topAxis.rightLabel.toLowerCase();
+        summaryEl.innerHTML = `Ini adalah posisi utama profil kamu sendiri (<strong>${ownTp.animal}</strong>), dengan kecenderungan paling menonjol pada <strong>${topSide}</strong>.`;
+      } else {
+        const idxOwn = Math.max(0, WHEEL_ORDER.indexOf(userOwnCode));
+        const idxTarget = Math.max(0, WHEEL_ORDER.indexOf(comparedCode));
+        const steps = Math.min(Math.abs(idxOwn - idxTarget), 16 - Math.abs(idxOwn - idxTarget));
+        const isOpposite = steps >= 6;
 
-      showView('view-result');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+        badgeEl.textContent = isOpposite ? 'ACROSS FROM YOU' : 'CLOSEST TO YOU';
+        titleEl.innerHTML = `<span style="color:${targetTp.color}">${targetTp.code}:</span> ${targetTp.title}`;
+
+        const diffAxis = SPECTRUM_AXES[maxIdx];
+        const sameAxis = SPECTRUM_AXES[minIdx];
+        const targetSide = targetSpec[maxIdx] < 50 ? diffAxis.leftLabel.toLowerCase() : diffAxis.rightLabel.toLowerCase();
+        const ownSide = ownSpec[maxIdx] < 50 ? diffAxis.leftLabel.toLowerCase() : diffAxis.rightLabel.toLowerCase();
+
+        if (isOpposite) {
+          summaryEl.innerHTML = `Paling bertolak belakang pada <strong>${diffAxis.leftLabel.toLowerCase()} vs. ${diffAxis.rightLabel.toLowerCase()}</strong>: mereka cenderung lebih <strong>${targetSide}</strong>, sedangkan kamu lebih <strong>${ownSide}</strong>.`;
+        } else {
+          summaryEl.innerHTML = `Paling selaras di <strong>${sameAxis.leftLabel.toLowerCase()} vs. ${sameAxis.rightLabel.toLowerCase()}</strong>, sementara perbedaan utamanya ada pada <strong>${diffAxis.leftLabel.toLowerCase()} vs. ${diffAxis.rightLabel.toLowerCase()}</strong> (mereka lebih <strong>${targetSide}</strong>, kamu lebih <strong>${ownSide}</strong>).`;
+        }
+      }
+
+      const chartEl = document.getElementById('compare-spectrum-chart');
+      chartEl.innerHTML = SPECTRUM_AXES.map((ax, i) => {
+        const uPos = ownSpec[i];
+        const tPos = targetSpec[i];
+        const leftConn = Math.min(uPos, tPos);
+        const widthConn = Math.abs(uPos - tPos);
+        const isBiggestGap = i === maxIdx && comparedCode !== userOwnCode;
+
+        return `
+          <div class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-xl ${isBiggestGap ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
+            <div class="col-span-3 text-xs sm:text-sm text-slate-500 font-medium truncate">${ax.leftLabel}</div>
+            <div class="col-span-6 relative h-8 flex items-center">
+              <div class="absolute inset-y-1 left-1/2 w-px bg-slate-200 pointer-events-none"></div>
+              <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
+                ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:${targetTp.color}; opacity:0.65;"></div>` : ''}
+              </div>
+              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10"
+                style="position:absolute; left:${tPos}%; background:${targetTp.color};" title="${targetTp.code}: ${tPos}"></div>
+              <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20"
+                style="position:absolute; left:${uPos}%; border-color:${ownTp.color};" title="${ownTp.code}: ${uPos}">${ownTp.emoji}</div>
+            </div>
+            <div class="col-span-3 text-right text-xs sm:text-sm text-slate-600 font-semibold truncate">${ax.rightLabel}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('compare-dot-legend').style.backgroundColor = targetTp.color;
+      document.getElementById('compare-legend-text').textContent = `Titik ${targetTp.code} (${targetTp.title}) vs. avatar ${ownTp.emoji} (${ownTp.code})`;
+    }
+
+    function renderCompareWheelSVG(ownCode, targetCode) {
+      const size = 280, cx = size / 2, cy = size / 2, outerR = 128, innerR = 46, sliceAngle = (2 * Math.PI) / 16;
+      const ownTp = TYPES_16[ownCode] || TYPES_16.SC;
+      const targetTp = TYPES_16[targetCode] || ownTp;
+
+      let paths = '';
+      WHEEL_ORDER.forEach((code, i) => {
+        const tp = TYPES_16[code];
+        const isOwn = code === ownCode, isTarget = code === targetCode;
+        const startAngle = i * sliceAngle - Math.PI / 2 - sliceAngle / 2;
+        const endAngle = startAngle + sliceAngle;
+
+        const x1 = cx + outerR * Math.cos(startAngle), y1 = cy + outerR * Math.sin(startAngle);
+        const x2 = cx + outerR * Math.cos(endAngle), y2 = cy + outerR * Math.sin(endAngle);
+        const x3 = cx + innerR * Math.cos(endAngle), y3 = cy + innerR * Math.sin(endAngle);
+        const x4 = cx + innerR * Math.cos(startAngle), y4 = cy + innerR * Math.sin(startAngle);
+        const midAngle = (startAngle + endAngle) / 2;
+        const lx = cx + 96 * Math.cos(midAngle), ly = cy + 96 * Math.sin(midAngle);
+
+        const d = `M ${x1} ${y1} A ${outerR} ${outerR} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${innerR} ${innerR} 0 0 0 ${x4} ${y4} Z`;
+        const fillOpacity = isTarget ? '0.45' : isOwn ? '0.28' : '0.14';
+        const strokeColor = isTarget ? targetTp.color : isOwn ? ownTp.color : '#FFFFFF';
+        const strokeWidth = isTarget ? '3' : isOwn ? '2' : '1.5';
+
+        paths += `
+          <g class="cursor-pointer transition-opacity hover:opacity-90" onclick="selectWheelSlice('${code}')">
+            <path d="${d}" fill="${tp.color}" fill-opacity="${fillOpacity}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+            <text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="${isTarget || isOwn ? '800' : '600'}" fill="${isTarget ? targetTp.color : '#475569'}">${code}</text>
+          </g>
+        `;
+      });
+
+      const ownIdx = Math.max(0, WHEEL_ORDER.indexOf(ownCode));
+      const targetIdx = Math.max(0, WHEEL_ORDER.indexOf(targetCode));
+      const ownAngle = ownIdx * sliceAngle - Math.PI / 2;
+      const targetAngle = targetIdx * sliceAngle - Math.PI / 2;
+
+      const ownX = cx + 74 * Math.cos(ownAngle), ownY = cy + 74 * Math.sin(ownAngle);
+      const targetInnerX = cx + 62 * Math.cos(targetAngle), targetInnerY = cy + 62 * Math.sin(targetAngle);
+      const targetAvatarX = cx + 108 * Math.cos(targetAngle), targetAvatarY = cy + 108 * Math.sin(targetAngle);
+
+      const connectorLine = ownCode !== targetCode
+        ? `<line x1="${targetInnerX}" y1="${targetInnerY}" x2="${targetAvatarX}" y2="${targetAvatarY}" stroke="${targetTp.color}" stroke-width="2" stroke-dasharray="3 2" />`
+        : '';
+
+      const targetMarkers = ownCode !== targetCode ? `
+        ${connectorLine}
+        <circle cx="${targetInnerX}" cy="${targetInnerY}" r="5" fill="${targetTp.color}" stroke="#FFFFFF" stroke-width="1.5" />
+        <g transform="translate(${targetAvatarX - 15}, ${targetAvatarY - 15})">
+          <circle cx="15" cy="15" r="15" fill="#FFFFFF" stroke="${targetTp.color}" stroke-width="2" />
+          <text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="16">${targetTp.emoji}</text>
+        </g>
+      ` : '';
+
+      const ownMarker = `
+        <g transform="translate(${ownX - 15}, ${ownY - 15})">
+          <circle cx="15" cy="15" r="15" fill="#FFFFFF" stroke="${ownTp.color}" stroke-width="2" />
+          <text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="16">${ownTp.emoji}</text>
+        </g>
+      `;
+
+      document.getElementById('wheel-container').innerHTML = `
+        <svg viewBox="0 0 ${size} ${size}" class="w-full h-full">${paths}${ownMarker}${targetMarkers}</svg>
+      `;
+    }
+
+    function selectWheelSlice(code) {
+      comparedCode = code;
+      if (code === userOwnCode) {
+        compareMode = 'self';
+      } else {
+        const idxOwn = Math.max(0, WHEEL_ORDER.indexOf(userOwnCode));
+        const idxTarget = Math.max(0, WHEEL_ORDER.indexOf(code));
+        const steps = Math.min(Math.abs(idxOwn - idxTarget), 16 - Math.abs(idxOwn - idxTarget));
+        compareMode = steps >= 6 ? 'across' : 'closest';
+      }
+      updateCompareSection();
+    }
+
+    // =========================================================
+    // 10. ADMIN DASHBOARD, KLIK CARD D/I/S/C & EXPORT EXCEL (.XLSX)
+    // =========================================================
+    const GROUP_META = {
+      D: { label: 'Kelompok D (Dominance)', panel: 'border-rose-300 bg-rose-50/40', badge: 'bg-rose-100 text-rose-800 border-rose-200', chip: 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200', ring: 'ring-4 ring-rose-200 border-rose-500' },
+      I: { label: 'Kelompok I (Influence)', panel: 'border-amber-300 bg-amber-50/40', badge: 'bg-amber-100 text-amber-800 border-amber-200', chip: 'bg-white hover:bg-amber-50 text-slate-800 border-amber-200', ring: 'ring-4 ring-amber-200 border-amber-500' },
+      S: { label: 'Kelompok S (Steadiness)', panel: 'border-emerald-300 bg-emerald-50/40', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', chip: 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200', ring: 'ring-4 ring-emerald-200 border-emerald-500' },
+      C: { label: 'Kelompok C (Conscientiousness)', panel: 'border-sky-300 bg-sky-50/40', badge: 'bg-sky-100 text-sky-800 border-sky-200', chip: 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200', ring: 'ring-4 ring-sky-200 border-sky-500' }
+    };
+
+    async function loadAdminData() {
+      const warnEl = document.getElementById('admin-db-warning');
+      let loadedFromDb = false;
+
+      if (sb) {
+        const { data, error } = await sb
+          .from('disc_results')
+          .select('*')
+          .eq('is_test', false)
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          adminRecords = data;
+          loadedFromDb = true;
+        } else if (error) {
+          lastDbError = error.message;
+        }
+      } else {
+        lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di index.html.';
+      }
+
+      if (!loadedFromDb) {
+        const localAll = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+        adminRecords = localAll.filter(r => !r.is_test);
+        warnEl.textContent = `⚠️ Menampilkan data lokal browser saja (${lastDbError || 'Supabase belum terhubung'}).`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      updateAdminCards();
+      renderAdminTable();
+    }
+
+    function updateAdminCards() {
+      document.getElementById('stat-total').textContent = adminRecords.length;
+
+      ['D', 'I', 'S', 'C'].forEach(letter => {
+        const members = adminRecords.filter(r => resolvePrimaryGroup(r) === letter);
+        document.getElementById(`stat-${letter.toLowerCase()}`).textContent = members.length;
+
+        const previewEl = document.getElementById(`preview-${letter.toLowerCase()}`);
+        previewEl.textContent = members.length
+          ? members.map(m => (m.full_name || '').split(' ')[0]).filter(Boolean).join(', ')
+          : 'Belum ada anggota';
+
+        const cardEl = document.getElementById(`card-stat-${letter.toLowerCase()}`);
+        const arrowEl = document.getElementById(`arrow-${letter.toLowerCase()}`);
+        const isActive = currentFilter === letter;
+
+        cardEl.classList.remove('ring-4', 'ring-rose-200', 'ring-amber-200', 'ring-emerald-200', 'ring-sky-200', 'border-rose-500', 'border-amber-500', 'border-emerald-500', 'border-sky-500');
+        if (isActive) {
+          cardEl.classList.add(...GROUP_META[letter].ring.split(' '));
+          arrowEl.textContent = '▴';
+        } else {
+          arrowEl.textContent = '▾';
+        }
+      });
+
+      const allCard = document.getElementById('card-stat-all');
+      if (currentFilter === 'ALL') {
+        allCard.classList.add('border-slate-900');
+        allCard.classList.remove('border-slate-200');
+      } else {
+        allCard.classList.remove('border-slate-900');
+        allCard.classList.add('border-slate-200');
+      }
+    }
+
+    function toggleGroupCard(letter) {
+      filterAdmin(currentFilter === letter ? 'ALL' : letter);
+    }
+
+    function filterAdmin(letter) {
+      currentFilter = letter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = btn.dataset.filter === letter
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
+      });
+      updateAdminCards();
+      renderAdminTable();
+    }
+
+    function renderGroupRoster(filtered) {
+      const rosterEl = document.getElementById('admin-group-roster');
+      if (currentFilter === 'ALL' || !GROUP_META[currentFilter]) {
+        rosterEl.className = 'hidden p-5 rounded-3xl border-2 bg-white shadow-sm';
+        rosterEl.innerHTML = '';
+        return;
+      }
+
+      const meta = GROUP_META[currentFilter];
+      const namesList = filtered.map(r => r.full_name).filter(Boolean);
+
+      const chipsHtml = filtered.length
+        ? filtered.map(r => {
+            const grp = resolvePrimaryGroup(r);
+            const tp = TYPES_16[r.full_type] || TYPES_16[grp] || { emoji: '✨', code: grp };
+            return `
+              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}">
+                <span class="text-base">${tp.emoji}</span>
+                <span>${r.full_name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-extrabold text-slate-600">${r.full_type || grp}</span>
+              </a>
+            `;
+          }).join('')
+        : '<span class="text-xs text-slate-400 italic">Belum ada peserta di kelompok ini.</span>';
+
+      rosterEl.className = `p-5 rounded-3xl border-2 shadow-sm ${meta.panel}`;
+      rosterEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${meta.badge}">${meta.label}</span>
+            <span class="text-xs font-bold text-slate-600">${filtered.length} anggota</span>
+          </div>
+          <div class="flex items-center gap-2">
+            ${namesList.length ? `
+              <button type="button" onclick="copyGroupNames(this)" data-names="${encodeURIComponent(namesList.join(', '))}"
+                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Salin Daftar Nama</button>
+            ` : ''}
+            <button type="button" onclick="filterAdmin('ALL')"
+              class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold">Tutup ✕</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">${chipsHtml}</div>
+      `;
+    }
+
+    function copyGroupNames(btn) {
+      navigator.clipboard.writeText(decodeURIComponent(btn.dataset.names || ''));
+      const old = btn.textContent;
+      btn.textContent = 'Nama Tersalin ✓';
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    }
+
+    function renderAdminTable() {
+      const q = (document.getElementById('admin-search').value || '').toLowerCase();
+      const filtered = adminRecords.filter(r => {
+        const grp = resolvePrimaryGroup(r);
+        const matchLetter = currentFilter === 'ALL' || grp === currentFilter;
+        const matchText = (r.full_name || '').toLowerCase().includes(q) || (r.email || '').toLowerCase().includes(q);
+        return matchLetter && matchText;
+      });
+
+      renderGroupRoster(filtered);
+
+      const badgeColor = {
+        D: 'bg-rose-100 text-rose-700',
+        I: 'bg-amber-100 text-amber-700',
+        S: 'bg-emerald-100 text-emerald-700',
+        C: 'bg-sky-100 text-sky-700'
+      };
+
+      const tbody = document.getElementById('admin-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data peserta.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const grp = resolvePrimaryGroup(r);
+        const tp = TYPES_16[r.full_type] || TYPES_16[grp] || TYPES_16.SC;
+        const resultUrl = buildResultLink(r.id);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-2 font-bold text-slate-800">${r.full_name}</td>
+            <td class="py-3 px-2 text-slate-500">${r.email}</td>
+            <td class="py-3 px-2"><span class="px-2.5 py-0.5 rounded-full font-extrabold ${badgeColor[grp] || 'bg-slate-100 text-slate-700'}">${grp}</span></td>
+            <td class="py-3 px-2 font-semibold text-slate-700">${tp.emoji} ${r.full_type || tp.code} — ${tp.title} (${tp.animal})</td>
+            <td class="py-3 px-2 tabnums text-slate-500">D:${r.pct_d}% I:${r.pct_i}% S:${r.pct_s}% C:${r.pct_c}%</td>
+            <td class="py-3 px-2 text-right space-x-1">
+              <button type="button" onclick="copyResultLink('${resultUrl}', this)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-700">Salin Link</button>
+              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 inline-block">Buka</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyResultLink(url, btn) {
+      navigator.clipboard.writeText(url);
+      const old = btn.textContent;
+      btn.textContent = 'Tersalin ✓';
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    }
+
+    function exportXLSX() {
+      if (!adminRecords.length) return alert('Belum ada data untuk di-export.');
+
+      const rows = adminRecords.map((r, idx) => {
+        const grp = resolvePrimaryGroup(r);
+        const tp = TYPES_16[r.full_type] || TYPES_16[grp] || {};
+        const resultLink = buildResultLink(r.id);
+        return {
+          'No': idx + 1,
+          'Nama': r.full_name,
+          'Email': r.email,
+          'Huruf': grp,
+          'Tipe Kombinasi': r.full_type,
+          'Julukan': r.type_title || tp.title || '',
+          'Maskot Hewan': r.animal_name || tp.animal || '',
+          'D (%)': Number(r.pct_d) || 0,
+          'I (%)': Number(r.pct_i) || 0,
+          'S (%)': Number(r.pct_s) || 0,
+          'C (%)': Number(r.pct_c) || 0,
+          'Link Result': resultLink
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      worksheet['!cols'] = [
+        { wch: 5 }, { wch: 24 }, { wch: 28 }, { wch: 15 }, { wch: 15 },
+        { wch: 18 }, { wch: 18 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 68 }
+      ];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap Peserta');
+      XLSX.writeFile(workbook, `Rekap_GOS_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
   </script>
 </body>
