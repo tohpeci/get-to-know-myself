@@ -107,6 +107,27 @@
     .bubble-float {
       animation: floatBubble var(--float-dur, 6s) ease-in-out var(--float-delay, 0s) infinite;
     }
+    .bubble-strobe {
+      animation: none !important;
+      transform: scale(1.13) !important;
+      border-color: #F59E0B !important;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.42), 0 12px 26px rgba(20, 54, 40, 0.28) !important;
+      z-index: 20;
+    }
+    .bubble-dimmed {
+      opacity: 0.32;
+      filter: grayscale(0.55);
+      transform: scale(0.93);
+    }
+    @keyframes spotlightPulse {
+      0%, 100% { transform: scale(1.14); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.55), 0 18px 34px rgba(20, 54, 40, 0.34); }
+      50% { transform: scale(1.21); box-shadow: 0 0 0 12px rgba(47, 111, 78, 0.4), 0 22px 42px rgba(20, 54, 40, 0.42); }
+    }
+    .bubble-spotlight {
+      animation: spotlightPulse 1.1s ease-in-out infinite !important;
+      border-color: #143628 !important;
+      z-index: 30;
+    }
     @keyframes friendlyHug {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-4px) scale(1.12); }
@@ -402,7 +423,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi & cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -535,16 +556,36 @@
             class="px-4 py-2.5 rounded-xl border border-[#B8D4BC] bg-[#E5F1E5] hover:bg-[#D5EAD8] text-[#143628] text-xs font-bold cursor-pointer">
             🎵 BGM: Off
           </button>
-          <button type="button" onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] bg-white text-xs font-bold hover:bg-[#EDF4EA]">↻ Refresh Data</button>
-          <button type="button" onclick="exportXLSX()" class="px-4 py-2.5 rounded-xl bg-[#2F6F4E] hover:bg-[#24583D] text-white text-xs font-bold shadow-sm">⬇ Export Excel (.XLSX)</button>
+          <button type="button" onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] bg-white text-xs font-bold hover:bg-[#EDF4EA] cursor-pointer">
+            ↻ Refresh Data
+          </button>
+          <button type="button" id="btn-clear-results" onclick="clearAdminResults()"
+            class="px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold cursor-pointer">
+            🧹 Clear Result
+          </button>
+          <button type="button" id="btn-restore-results" onclick="restoreAdminResults()"
+            class="hidden px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">
+            ↩ Tampilkan Semua Lama
+          </button>
+          <button type="button" onclick="exportXLSX()" class="px-4 py-2.5 rounded-xl bg-[#2F6F4E] hover:bg-[#24583D] text-white text-xs font-bold shadow-sm cursor-pointer">
+            ⬇ Export Excel (.XLSX)
+          </button>
         </div>
+      </div>
+
+      <!-- BANNER STATUS CLEAR RESULT / CUTOFF -->
+      <div id="admin-cutoff-banner" class="non-present-hide hidden rounded-2xl p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+        <span id="admin-cutoff-text">Mode Sesi Live aktif: hanya menampilkan peserta yang mengisi setelah waktu Clear Result.</span>
+        <button type="button" onclick="restoreAdminResults()" class="px-3 py-1 rounded-lg bg-emerald-800 text-white font-bold cursor-pointer">
+          Kembalikan Hasil Lama
+        </button>
       </div>
 
       <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-2xl bg-[#FCFDF9] p-1.5 border border-[#C6DAC9] shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#143628] text-amber-50 transition cursor-pointer">
-            📋 Rekap &amp; Grouping
+            📋 Rekap & Grouping
           </button>
           <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold text-[#4F685A] hover:bg-[#EDF4EA] transition cursor-pointer">
@@ -619,7 +660,7 @@
                   <th class="py-3 px-2">Divisi</th>
                   <th class="py-3 px-2">Email</th>
                   <th class="py-3 px-2">Huruf</th>
-                  <th class="py-3 px-2">Tipe &amp; Maskot</th>
+                  <th class="py-3 px-2">Tipe & Maskot</th>
                   <th class="py-3 px-2">Skor (%)</th>
                   <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
                 </tr>
@@ -636,15 +677,26 @@
              style="background: linear-gradient(135deg, #DCECE0 0%, #F4F7EB 55%, #E7F2EF 100%);">
           <div>
             <h3 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Random Pairing Bubbles</h3>
+            <p id="pairing-subtitle" class="text-xs text-[#3C5647] mt-0.5">
+              Pairing lintas divisi realtime • Pilih 1 bubble acak untuk maju & saling tebak DISC!
+            </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <span id="pairing-counter-pill" class="px-3 py-1.5 rounded-xl bg-white/90 border border-[#C6DAC9] text-xs font-extrabold text-[#1F5137] tabnums">
               0 pair • 0 dibuka
             </span>
+            <button type="button" id="btn-pick-random-bubble" onclick="pickRandomSpotlightBubble()"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#132A1E] text-xs font-extrabold shadow-sm transition cursor-pointer">
+              ✨ Pilih 1 Bubble Acak
+            </button>
+            <button type="button" id="btn-open-spotlight" onclick="openSpotlightStage()"
+              class="hidden px-4 py-2.5 rounded-xl bg-[#2F6F4E] hover:bg-[#24583D] text-white text-xs font-extrabold shadow-sm transition cursor-pointer animate-pop">
+              🎯 Buka Bubble Terpilih
+            </button>
             <button type="button" onclick="generateRandomPairs(false)"
               class="px-4 py-2.5 rounded-xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 text-xs font-extrabold shadow-sm transition cursor-pointer">
-              🎲 Acak Pairing
+              🎲 Acak Ulang Pairing
             </button>
             <button type="button" onclick="resetRevealedPairs()"
               class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#EDF4EA] border border-[#B8D0BC] text-[#1F5137] text-xs font-bold transition cursor-pointer">
@@ -654,7 +706,7 @@
         </div>
 
         <div id="pairing-bubbles-canvas"
-             class="min-h-[460px] rounded-3xl p-5 sm:p-7 border border-[#B8D4BC] shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-4 overflow-hidden"
+             class="min-h-[480px] rounded-3xl p-5 sm:p-7 border border-[#B8D4BC] shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-4 overflow-hidden"
              style="background: radial-gradient(circle at 16% 18%, rgba(77, 139, 99, 0.22) 0%, transparent 45%), radial-gradient(circle at 84% 26%, rgba(20, 54, 40, 0.16) 0%, transparent 45%), radial-gradient(circle at 52% 92%, rgba(217, 155, 67, 0.18) 0%, transparent 50%), #EAF2E7;">
         </div>
       </div>
@@ -677,9 +729,9 @@
       <div id="stage-main-content" class="relative z-20">
         <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto mt-2 flex items-center justify-center">
           <div id="stage-single-circle-wrap" class="w-full h-full bubble-morph-in"></div>
-          <button type="button" id="btn-reveal-compare" onclick="startDrumRollAndReveal()" aria-label="Drum Roll & Buka Perbandingan DISC"
-            class="absolute z-20 w-16 h-16 rounded-full bg-[#143628] hover:bg-[#2F6F4E] text-amber-100 text-2xl font-extrabold shadow-xl ring-4 ring-[#FCFDF9] flex items-center justify-center transition active:scale-95 cursor-pointer">
-            ✦
+          <button type="button" id="btn-reveal-compare" onclick="startDrumRollAndReveal()"
+            class="absolute z-20 px-4 py-2.5 rounded-full bg-[#143628] hover:bg-[#2F6F4E] text-amber-100 text-xs sm:text-sm font-extrabold shadow-xl ring-4 ring-[#FCFDF9] flex items-center justify-center text-center leading-tight transition active:scale-95 cursor-pointer">
+            Guess each other!
           </button>
         </div>
 
@@ -757,10 +809,25 @@
     const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
     const DEPLOY_BASE_URL = 'https://get-to-know-myself.vercel.app';
+    const ADMIN_CUTOFF_KEY = 'gos_disc_admin_cutoff_v1';
 
     const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 10)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+
+    function getAdminCutoff() {
+      return localStorage.getItem(ADMIN_CUTOFF_KEY) || null;
+    }
+
+    function applyCutoffFilter(rows) {
+      const cutoff = getAdminCutoff();
+      if (!cutoff) return rows;
+      const cutoffMs = Date.parse(cutoff) || 0;
+      return (rows || []).filter(r => {
+        const createdMs = Date.parse(r.created_at || '') || 0;
+        return createdMs > cutoffMs;
+      });
+    }
 
     function buildResultLink(id) {
       const origin = window.location.protocol.startsWith('http')
@@ -863,6 +930,8 @@
     let pairingList = [];
     let revealedPairIds = new Set();
     let activePairIndex = null;
+    let spotlightPairIndex = null;
+    let isSpinningSpotlight = false;
     let stageRevealed = false;
     let isDrumRolling = false;
     let drumInterval = null;
@@ -881,10 +950,9 @@
     ];
 
     const BUBBLE_SIZES = [
-      'w-20 h-20 sm:w-24 sm:h-24',
-      'w-24 h-24 sm:w-28 sm:h-28',
       'w-28 h-28 sm:w-32 sm:h-32',
-      'w-32 h-32 sm:w-36 sm:h-36'
+      'w-32 h-32 sm:w-36 sm:h-36',
+      'w-36 h-36 sm:w-40 sm:h-40'
     ];
 
     function stopAdminBGM() {
@@ -1421,9 +1489,9 @@
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
             <span>« Strongly</span>
-            <span>&lt; Leaning</span>
+            <span>< Leaning</span>
             <span class="bg-[#E5F1E5] text-[#1F5137] rounded-t-lg py-1">Balanced</span>
-            <span>Leaning &gt;</span>
+            <span>Leaning ></span>
             <span>Strongly »</span>
           </div>
           <div class="col-span-3"></div>
@@ -1606,6 +1674,41 @@
       C: { label: 'Kelompok C (Conscientiousness)', panel: 'border-teal-300 bg-teal-50/40', chip: 'bg-white hover:bg-teal-50 text-slate-800 border-teal-200', ring: 'ring-4 ring-teal-200 border-teal-500' }
     };
 
+    function updateCutoffUI() {
+      const cutoff = getAdminCutoff();
+      const banner = document.getElementById('admin-cutoff-banner');
+      const restoreBtn = document.getElementById('btn-restore-results');
+      if (!cutoff) {
+        banner.classList.add('hidden');
+        restoreBtn.classList.add('hidden');
+      } else {
+        const timeStr = new Date(cutoff).toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        document.getElementById('admin-cutoff-text').textContent =
+          `Mode Sesi Live aktif: hasil sebelum ${timeStr} disembunyikan. Hanya pengisi realtime terbaru yang masuk rekap & pairing.`;
+        banner.classList.remove('hidden');
+        restoreBtn.classList.remove('hidden');
+      }
+    }
+
+    async function clearAdminResults() {
+      if (!confirm('Sembunyikan semua hasil pengisi sebelumnya & mulai sesi realtime baru dari 0? (Data lama tidak terhapus permanen dan masih bisa dikembalikan)')) return;
+      localStorage.setItem(ADMIN_CUTOFF_KEY, new Date().toISOString());
+      pairingList = [];
+      revealedPairIds = new Set();
+      spotlightPairIndex = null;
+      await loadAdminData();
+    }
+
+    async function restoreAdminResults() {
+      localStorage.removeItem(ADMIN_CUTOFF_KEY);
+      pairingList = [];
+      revealedPairIds = new Set();
+      spotlightPairIndex = null;
+      await loadAdminData();
+    }
+
     function switchAdminTab(tab) {
       adminActiveTab = tab;
       const isPairing = tab === 'pairing';
@@ -1627,22 +1730,35 @@
     async function loadAdminData() {
       const warnEl = document.getElementById('admin-db-warning');
       let loadedFromDb = false;
+      let rawRecords = [];
 
       if (sb) {
         const { data, error } = await sb.from('disc_results').select('*').eq('is_test', false).order('created_at', { ascending: false });
-        if (!error && data) { adminRecords = data; loadedFromDb = true; }
+        if (!error && data) { rawRecords = data; loadedFromDb = true; }
         else if (error) lastDbError = error.message;
       }
 
       if (!loadedFromDb) {
         const localAll = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
-        adminRecords = localAll.filter(r => !r.is_test);
+        rawRecords = localAll.filter(r => !r.is_test);
         warnEl.textContent = `⚠️ Menampilkan data lokal browser saja (${lastDbError || 'Supabase belum terhubung'}).`;
         warnEl.classList.remove('hidden');
       } else {
         warnEl.classList.add('hidden');
       }
 
+      // Deduplikasi peserta terbaru per email/nama jika mengisi ulang di sesi aktif
+      const afterCutoff = applyCutoffFilter(rawRecords);
+      const seenKeys = new Set();
+      adminRecords = afterCutoff.filter(r => {
+        const key = (r.email || r.full_name || r.id || '').toString().trim().toLowerCase();
+        if (!key) return true;
+        if (seenKeys.has(key)) return false;
+        seenKeys.add(key);
+        return true;
+      });
+
+      updateCutoffUI();
       updateAdminCards();
       renderAdminTable();
       if (adminActiveTab === 'pairing') {
@@ -1695,7 +1811,7 @@
       const chipsHtml = filtered.map(r => {
         const grp = resolvePrimaryGroup(r);
         const tp = TYPES_16[r.full_type] || TYPES_16[grp] || { emoji: '🌿', code: grp };
-        return `<a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}"><span>${tp.emoji}</span><span>${r.full_name}</span></a>`;
+        return `<a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}"><span>${tp.emoji}</span><span>${r.full_name} (${r.division || '-'})</span></a>`;
       }).join('');
       rosterEl.className = `p-5 rounded-3xl border-2 shadow-sm ${meta.panel}`;
       rosterEl.innerHTML = `<div class="flex flex-wrap gap-2">${chipsHtml}</div>`;
@@ -1712,7 +1828,7 @@
       renderGroupRoster(filtered);
       const tbody = document.getElementById('admin-tbody');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[#5B7366]">Belum ada data peserta.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[#5B7366]">Belum ada data peserta aktif.</td></tr>';
         return;
       }
       tbody.innerHTML = filtered.map(r => {
@@ -1736,43 +1852,61 @@
       }).join('');
     }
 
-    function normalizeDiv(d) { return (d || '').toString().trim().toLowerCase(); }
+    function normalizeDiv(d) {
+      return (d || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+    }
 
+    // Pairing ketat lintas divisi (memprioritaskan divisi dengan anggota terbanyak terlebih dahulu)
     function buildCrossDivisionPairs(records) {
-      const remaining = [...records];
-      for (let i = remaining.length - 1; i > 0; i--) {
+      const shuffled = [...records];
+      for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
+
+      // Kelompokkan berdasarkan divisi asli peserta
+      const byDiv = new Map();
+      shuffled.forEach(person => {
+        const key = normalizeDiv(person.division) || '__tanpa_divisi__';
+        if (!byDiv.has(key)) byDiv.set(key, []);
+        byDiv.get(key).push(person);
+      });
 
       const pairs = [];
-      while (remaining.length >= 2) {
-        const a = remaining.shift();
-        const divA = normalizeDiv(a.division);
-        let bestIdx = -1, bestScore = -1;
-        for (let i = 0; i < remaining.length; i++) {
-          const divB = normalizeDiv(remaining[i].division);
-          if (divA && divB && divA !== divB) {
-            const sameDivCount = remaining.filter(x => normalizeDiv(x.division) === divB).length;
-            if (sameDivCount > bestScore) { bestScore = sameDivCount; bestIdx = i; }
-          }
-        }
-        const b = bestIdx !== -1 ? remaining.splice(bestIdx, 1)[0] : remaining.shift();
-        const diffDiv = !!(normalizeDiv(a.division) && normalizeDiv(b.division) && normalizeDiv(a.division) !== normalizeDiv(b.division));
-        pairs.push({ a, b, diffDiv });
+      while (true) {
+        // Ambil divisi yang masih punya anggota, urutkan dari jumlah terbanyak
+        const activeDivs = [...byDiv.entries()]
+          .filter(([, list]) => list.length > 0)
+          .sort((a, b) => b[1].length - a[1].length);
+
+        if (activeDivs.length < 2) break;
+
+        const [divAKey, listA] = activeDivs[0];
+        // Pilih divisi lawan berbeda (acak di antara divisi terbesar berikutnya agar tetap variatif)
+        const otherDivs = activeDivs.slice(1);
+        const topCount = otherDivs[0][1].length;
+        const candidateDivs = otherDivs.filter(([, list]) => list.length >= Math.max(1, topCount - 1));
+        const [, listB] = candidateDivs[Math.floor(Math.random() * candidateDivs.length)];
+
+        const a = listA.pop();
+        const b = listB.pop();
+        pairs.push({ a, b, diffDiv: divAKey !== normalizeDiv(b.division) });
       }
-      return { pairs };
+
+      const unpaired = [...byDiv.values()].flat();
+      return { pairs, unpaired };
     }
 
     function generateRandomPairs(silent = false) {
       if (adminRecords.length < 2) {
         pairingList = [];
+        spotlightPairIndex = null;
         renderPairingBubbles();
-        if (!silent) alert('Butuh minimal 2 peserta yang sudah mengisi kuis untuk membuat pairing.');
+        if (!silent) alert('Butuh minimal 2 peserta aktif yang sudah memilih divisi untuk membuat pairing.');
         return;
       }
 
-      const { pairs } = buildCrossDivisionPairs(adminRecords);
+      const { pairs, unpaired } = buildCrossDivisionPairs(adminRecords);
       pairingList = pairs.map((p, idx) => ({
         id: `pair-${idx + 1}`,
         number: idx + 1,
@@ -1784,11 +1918,24 @@
 
       revealedPairIds = new Set();
       activePairIndex = null;
+      spotlightPairIndex = null;
+      document.getElementById('btn-open-spotlight').classList.add('hidden');
+
+      const subEl = document.getElementById('pairing-subtitle');
+      if (unpaired.length) {
+        const names = unpaired.map(u => `${firstNameOf(u)} (${u.division || '-'})`).join(', ');
+        subEl.textContent = `Pairing lintas divisi realtime • Sisa belum berpasangan (divisi sama/ganjil): ${names}`;
+      } else {
+        subEl.textContent = `Semua ${pairingList.length} pair berhasil dipasangkan LINTAS DIVISI • Klik "Pilih 1 Bubble Acak" untuk maju!`;
+      }
+
       renderPairingBubbles();
     }
 
     function resetRevealedPairs() {
       revealedPairIds = new Set();
+      spotlightPairIndex = null;
+      document.getElementById('btn-open-spotlight').classList.add('hidden');
       renderPairingBubbles();
     }
 
@@ -1798,24 +1945,120 @@
       counter.textContent = `${pairingList.length} pair • ${revealedPairIds.size} dibuka`;
 
       if (!pairingList.length) {
-        canvas.innerHTML = `<div class="text-center py-12 text-xs text-[#4F685A]">Belum ada pairing aktif.</div>`;
+        canvas.innerHTML = `<div class="text-center py-12 text-xs text-[#4F685A]">Belum ada pairing aktif. Pastikan peserta sudah mengisi tes setelah Clear Result.</div>`;
         return;
       }
 
+      const hasSpotlight = spotlightPairIndex !== null && pairingList[spotlightPairIndex];
+
       canvas.innerHTML = pairingList.map((pair, idx) => {
         const isRevealed = revealedPairIds.has(pair.id);
+        const isSpot = hasSpotlight && spotlightPairIndex === idx;
+        const isDimmed = hasSpotlight && spotlightPairIndex !== idx;
         const dur = (4.6 + (idx % 6) * 0.65).toFixed(1);
         const delay = ((idx % 7) * 0.35).toFixed(2);
         const dx = ((idx % 2 === 0 ? 1 : -1) * (6 + (idx % 4) * 3)) + 'px';
         const dy = ((idx % 3 === 0 ? -1 : 1) * (8 + (idx % 3) * 4)) + 'px';
 
+        const nameA = firstNameOf(pair.members[0]);
+        const nameB = firstNameOf(pair.members[1]);
+
         return `
-          <button type="button" onclick="openPairingStage(${idx})" aria-label="Buka Pair"
-            class="bubble-float ${pair.sizeClass} rounded-full border-4 shadow-md hover:scale-105 transition-transform cursor-pointer"
-            style="background:${pair.palette.bg}; border-color:${isRevealed ? '#143628' : pair.palette.border}; --float-dur:${dur}s; --float-delay:${delay}s; --drift-x:${dx}; --drift-y:${dy};">
+          <button type="button" data-pair-idx="${idx}" onclick="openPairingStage(${idx})"
+            class="pairing-bubble bubble-float ${pair.sizeClass} rounded-full border-4 shadow-md hover:scale-105 transition-all cursor-pointer flex flex-col items-center justify-center px-2.5 text-center relative ${
+              isSpot ? 'bubble-spotlight' : ''
+            } ${isDimmed ? 'bubble-dimmed' : ''}"
+            style="background:${pair.palette.bg}; border-color:${isRevealed ? '#143628' : pair.palette.border}; color:${pair.palette.text}; --float-dur:${dur}s; --float-delay:${delay}s; --drift-x:${dx}; --drift-y:${dy};">
+            <span class="text-xs sm:text-sm font-extrabold leading-tight line-clamp-1">${nameA}</span>
+            <span class="text-[10px] font-extrabold opacity-65 my-0.5">×</span>
+            <span class="text-xs sm:text-sm font-extrabold leading-tight line-clamp-1">${nameB}</span>
+            ${isRevealed ? `<span class="mt-1 px-1.5 py-0.2 rounded-full bg-[#143628] text-amber-100 text-[9px] font-extrabold">Terbuka ✓</span>` : ''}
           </button>
         `;
       }).join('');
+    }
+
+    function playWheelTickSound(pitch = 420) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } catch (_) {}
+    }
+
+    function pickRandomSpotlightBubble() {
+      if (isSpinningSpotlight || !pairingList.length) return;
+
+      // Utamakan bubble yang belum dibuka; jika semua sudah dibuka, izinkan semua bubble terpilih lagi
+      const unrevealedIndices = pairingList
+        .map((p, idx) => (!revealedPairIds.has(p.id) ? idx : -1))
+        .filter(idx => idx !== -1);
+      const candidatePool = unrevealedIndices.length ? unrevealedIndices : pairingList.map((_, idx) => idx);
+
+      isSpinningSpotlight = true;
+      spotlightPairIndex = null;
+      document.getElementById('btn-open-spotlight').classList.add('hidden');
+      const spinBtn = document.getElementById('btn-pick-random-bubble');
+      spinBtn.disabled = true;
+      spinBtn.textContent = '✨ Mengacak...';
+
+      renderPairingBubbles();
+      const bubbleEls = Array.from(document.querySelectorAll('#pairing-bubbles-canvas .pairing-bubble'));
+      const totalSteps = Math.max(22, Math.min(34, pairingList.length + 16));
+      const winnerIdx = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+      let step = 0;
+
+      const tick = () => {
+        bubbleEls.forEach(el => el.classList.remove('bubble-strobe'));
+
+        const activeIdx = step === totalSteps - 1
+          ? winnerIdx
+          : candidatePool[Math.floor(Math.random() * candidatePool.length)];
+
+        const targetEl = bubbleEls[activeIdx];
+        if (targetEl) targetEl.classList.add('bubble-strobe');
+        playWheelTickSound(360 + (step % 5) * 65);
+
+        step += 1;
+        if (step < totalSteps) {
+          const delay = 55 + Math.pow(step / totalSteps, 2.1) * 230;
+          setTimeout(tick, delay);
+        } else {
+          setTimeout(() => {
+            isSpinningSpotlight = false;
+            spotlightPairIndex = winnerIdx;
+            spinBtn.disabled = false;
+            spinBtn.textContent = '✨ Pilih 1 Bubble Acak';
+            renderPairingBubbles();
+
+            const pair = pairingList[winnerIdx];
+            const openBtn = document.getElementById('btn-open-spotlight');
+            openBtn.textContent = `🎯 Buka: ${firstNameOf(pair.members[0])} × ${firstNameOf(pair.members[1])}`;
+            openBtn.classList.remove('hidden');
+
+            const lockedEl = document.querySelector(`#pairing-bubbles-canvas .pairing-bubble[data-pair-idx="${winnerIdx}"]`);
+            if (lockedEl) lockedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 180);
+        }
+      };
+
+      tick();
+    }
+
+    function openSpotlightStage() {
+      if (spotlightPairIndex === null || !pairingList[spotlightPairIndex]) return;
+      openPairingStage(spotlightPairIndex);
     }
 
     function playDrumRollSound() {
@@ -1859,7 +2102,7 @@
     }
 
     function openPairingStage(index) {
-      if (!pairingList[index]) return;
+      if (!pairingList[index] || isSpinningSpotlight) return;
       if (drumInterval) { clearInterval(drumInterval); drumInterval = null; }
       isDrumRolling = false;
       activePairIndex = index;
@@ -2010,7 +2253,7 @@
         <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-[#143628] text-amber-50 text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
           <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
           <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
-          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
+          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme & cara kerja paling mirip.</div>
         </div>
       `;
     }
@@ -2127,7 +2370,7 @@
         comparePanel.classList.add('hidden');
         revealBtn.classList.remove('hidden');
         revealBtn.disabled = isDrumRolling;
-        revealBtn.textContent = isDrumRolling ? '🥁' : '✦';
+        revealBtn.textContent = isDrumRolling ? '🥁' : 'Guess each other!';
         return;
       }
 
