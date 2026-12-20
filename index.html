@@ -71,17 +71,30 @@
       font-variant-numeric: tabular-nums;
     }
     .option-card {
-      transition: all 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    @media (hover: hover) {
+      .option-card:hover {
+        border-color: #4D8B63;
+      }
+    }
+    .option-card:focus,
+    .option-card:focus-visible,
+    .option-card:active {
+      outline: none !important;
+      box-shadow: none !important;
     }
     .option-most {
       border-color: #16A34A !important;
       background-color: #DCFCE7 !important;
-      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.16);
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.16) !important;
     }
     .option-least {
       border-color: #DC2626 !important;
       background-color: #FEE2E2 !important;
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.16);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.16) !important;
     }
     @keyframes popIn {
       0% { transform: scale(0.92); opacity: 0; }
@@ -370,18 +383,26 @@
           Pilih 1 opsi hijau (gue banget) lalu 1 opsi merah (bukan gue banget).
         </p>
 
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
           <button type="button" id="btn-prev"
-            class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] text-[#1F5137] font-bold text-xs hover:bg-[#EDF4EA] disabled:opacity-40 disabled:pointer-events-none">
+            class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] text-[#1F5137] font-bold text-xs hover:bg-[#EDF4EA] disabled:opacity-40 disabled:pointer-events-none shrink-0">
             ← Soal Sebelumnya
           </button>
-          <span id="submit-status" class="text-xs font-bold text-[#4F685A]"></span>
+          <span id="submit-status" class="text-xs font-bold text-[#4F685A] text-right"></span>
         </div>
       </div>
     </section>
 
     <!-- VIEW 4: INTERACTIVE RESULT REPORT -->
     <section id="view-result" class="hidden space-y-6">
+      <div id="result-sync-banner" class="hidden rounded-2xl p-4 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold flex flex-wrap items-center justify-between gap-3">
+        <span id="result-sync-text">Hasil ini belum tersimpan ke database panitia.</span>
+        <button type="button" id="btn-retry-sync-result" onclick="retrySyncResultPage()"
+          class="px-3.5 py-2 rounded-xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 font-extrabold cursor-pointer">
+          Kirim ke Database Panitia
+        </button>
+      </div>
+
       <div class="rounded-3xl p-8 sm:p-10 shadow-sm border border-[#C6DAC9] text-center"
            style="background: linear-gradient(180deg, #DCECE0 0%, #EFF6EE 55%, #FCFDF9 100%);">
         <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-5">
@@ -423,7 +444,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi & cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -585,7 +606,7 @@
         <div class="inline-flex rounded-2xl bg-[#FCFDF9] p-1.5 border border-[#C6DAC9] shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#143628] text-amber-50 transition cursor-pointer">
-            📋 Rekap &amp; Grouping
+            📋 Rekap & Grouping
           </button>
           <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold text-[#4F685A] hover:bg-[#EDF4EA] transition cursor-pointer">
@@ -660,7 +681,7 @@
                   <th class="py-3 px-2">Divisi</th>
                   <th class="py-3 px-2">Email</th>
                   <th class="py-3 px-2">Huruf</th>
-                  <th class="py-3 px-2">Tipe &amp; Maskot</th>
+                  <th class="py-3 px-2">Tipe & Maskot</th>
                   <th class="py-3 px-2">Skor (%)</th>
                   <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
                 </tr>
@@ -678,7 +699,7 @@
           <div>
             <h3 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Random Pairing Bubbles</h3>
             <p id="pairing-subtitle" class="text-xs text-[#3C5647] mt-0.5">
-              Pairing lintas divisi realtime • Pilih 1 bubble acak untuk maju &amp; saling tebak DISC!
+              Pairing lintas divisi realtime • Pilih 1 bubble acak untuk maju & saling tebak DISC!
             </p>
           </div>
 
@@ -798,7 +819,8 @@
         <span class="animal-friendly">🦙</span>
       </div>
       <h3 id="popup-result-title" class="text-2xl font-extrabold text-[#132A1E] mb-1">SC: The Stabilizer</h3>
-      <p id="popup-animal-label" class="text-xs font-bold text-[#4F685A] mb-6">Maskot: Alpaka</p>
+      <p id="popup-animal-label" class="text-xs font-bold text-[#4F685A] mb-2">Maskot: Alpaka</p>
+      <p id="popup-sync-badge" class="text-[11px] font-bold text-emerald-700 mb-5">✓ Tersimpan ke database panitia</p>
       <button type="button" onclick="openRevealedResult()" class="w-full py-3.5 rounded-2xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 font-bold text-sm shadow-md transition">
         Lihat Hasil Lebih Detail →
       </button>
@@ -810,10 +832,21 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
     const DEPLOY_BASE_URL = 'https://get-to-know-myself.vercel.app';
     const ADMIN_CUTOFF_KEY = 'gos_disc_admin_cutoff_v1';
+    const UNSYNCED_KEY = 'gos_disc_unsynced_v1';
 
     const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 10)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+
+    function clearActiveFocus() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
+    function isLocalId(id) {
+      return !id || String(id).startsWith('local-');
+    }
 
     function getAdminCutoff() {
       return localStorage.getItem(ADMIN_CUTOFF_KEY) || null;
@@ -919,6 +952,7 @@
     let adminActiveTab = 'rekap';
     let lastDbError = '';
     let latestSavedId = null;
+    let latestSavedIsLocal = false;
 
     let activeResultUser = null;
     let activeResultRows = [];
@@ -1080,6 +1114,8 @@
     });
 
     function renderQuestion() {
+      clearActiveFocus();
+
       const q = QUESTIONS[currentQ];
       const ans = answers[currentQ];
       const pct = Math.round(((currentQ + 1) / QUESTIONS.length) * 100);
@@ -1120,7 +1156,7 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `option-card text-left p-4 rounded-2xl border-2 border-[#C6DAC9] bg-white hover:border-[#4D8B63] flex items-center justify-between gap-2 ${isMost ? 'option-most' : ''} ${isLeast ? 'option-least' : ''}`;
+        btn.className = `option-card select-none focus:outline-none focus-visible:outline-none text-left p-4 rounded-2xl border-2 border-[#C6DAC9] bg-white flex items-center justify-between gap-2 ${isMost ? 'option-most' : ''} ${isLeast ? 'option-least' : ''}`;
 
         let badgeHtml = '<span class="w-5 h-5 rounded-full border border-[#B8D0BC] inline-block shrink-0"></span>';
         if (isMost) {
@@ -1164,6 +1200,7 @@
 
       if (ans.most && ans.least) {
         autoAdvanceTimer = setTimeout(async () => {
+          clearActiveFocus();
           if (currentQ < QUESTIONS.length - 1) {
             currentQ++;
             renderQuestion();
@@ -1176,6 +1213,7 @@
 
     document.getElementById('btn-prev').onclick = () => {
       if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+      clearActiveFocus();
       if (currentQ > 0 && !isSubmitting) {
         currentQ--;
         renderQuestion();
@@ -1220,9 +1258,51 @@
       return { primary, fullType: profile.code, typeTitle: profile.title, animalName: profile.animal, rawPoints, pct };
     }
 
+    async function insertDiscWithRetry(payload, maxAttempts = 2) {
+      if (!sb) {
+        return { data: null, error: new Error('Supabase client belum aktif') };
+      }
+      let lastErr = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        const { data, error } = await sb
+          .from('disc_results')
+          .insert([payload])
+          .select()
+          .single();
+        if (!error && data) return { data, error: null };
+        lastErr = error || new Error('Insert gagal');
+        if (attempt < maxAttempts) {
+          await new Promise(r => setTimeout(r, 500 * attempt));
+        }
+      }
+      return { data: null, error: lastErr };
+    }
+
+    function saveUnsyncedRecord(record) {
+      const unsynced = JSON.parse(localStorage.getItem(UNSYNCED_KEY) || '[]');
+      const idx = unsynced.findIndex(r => String(r.id) === String(record.id));
+      if (idx >= 0) unsynced[idx] = record;
+      else unsynced.unshift(record);
+      localStorage.setItem(UNSYNCED_KEY, JSON.stringify(unsynced));
+
+      const backupList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+      const bIdx = backupList.findIndex(r => String(r.id) === String(record.id));
+      if (bIdx >= 0) backupList[bIdx] = record;
+      else backupList.push(record);
+      localStorage.setItem('gos_disc_backup', JSON.stringify(backupList));
+    }
+
+    function removeUnsyncedRecord(id) {
+      const unsynced = JSON.parse(localStorage.getItem(UNSYNCED_KEY) || '[]');
+      const filtered = unsynced.filter(r => String(r.id) !== String(id));
+      localStorage.setItem(UNSYNCED_KEY, JSON.stringify(filtered));
+    }
+
     async function submitAssessment() {
+      if (isSubmitting) return;
       isSubmitting = true;
-      document.getElementById('submit-status').textContent = 'Menyiapkan hasilmu...';
+      const statusEl = document.getElementById('submit-status');
+      statusEl.textContent = 'Menyimpan hasil ke database...';
 
       const res = calculateDISC();
       const payload = {
@@ -1245,33 +1325,49 @@
         is_test: false
       };
 
-      let savedId = 'local-' + Date.now();
       lastDbError = '';
+      const { data, error } = await insertDiscWithRetry(payload, 2);
 
-      if (sb) {
-        const { data, error } = await sb.from('disc_results').insert([payload]).select().single();
-        if (!error && data) {
-          savedId = data.id;
-          await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
-        } else if (error) {
-          lastDbError = error.message || 'Gagal simpan ke Supabase';
-        }
+      let savedId;
+      let isLocalOnly = false;
+
+      if (!error && data && data.id) {
+        savedId = data.id;
+        await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
+        const savedRecord = { ...data, result_url: buildResultLink(data.id) };
+        const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+        localList.push(savedRecord);
+        localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
       } else {
-        lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di kode.';
+        isLocalOnly = true;
+        savedId = 'local-' + Date.now();
+        lastDbError = error?.message || 'Gagal simpan ke Supabase';
+        const fallbackRecord = {
+          id: savedId,
+          created_at: new Date().toISOString(),
+          result_url: buildResultLink(savedId),
+          sync_error: lastDbError,
+          ...payload
+        };
+        saveUnsyncedRecord(fallbackRecord);
       }
 
       latestSavedId = savedId;
-      const savedRecord = { id: savedId, created_at: new Date().toISOString(), result_url: buildResultLink(savedId), ...payload };
-
-      const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
-      localList.push(savedRecord);
-      localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
+      latestSavedIsLocal = isLocalOnly;
 
       const tp = TYPES_16[res.fullType] || TYPES_16[res.primary] || TYPES_16.SC;
-
       document.getElementById('popup-greeting').textContent = `${participant.name} • ${participant.division}`;
       document.getElementById('popup-result-title').textContent = `${tp.code}: ${tp.title}`;
       document.getElementById('popup-animal-label').textContent = `Maskot: ${tp.animal}`;
+
+      const syncBadge = document.getElementById('popup-sync-badge');
+      if (isLocalOnly) {
+        syncBadge.className = 'text-[11px] font-bold text-amber-800 mb-5';
+        syncBadge.textContent = `⚠️ Belum masuk panitia (${lastDbError}) — bisa kirim ulang di halaman hasil`;
+      } else {
+        syncBadge.className = 'text-[11px] font-bold text-emerald-700 mb-5';
+        syncBadge.textContent = '✓ Tersimpan ke database panitia';
+      }
 
       const animalBox = document.getElementById('popup-animal-box');
       animalBox.innerHTML = `<span class="animal-friendly">${tp.emoji}</span>`;
@@ -1280,7 +1376,7 @@
 
       document.getElementById('popup-modal').classList.remove('hidden');
       isSubmitting = false;
-      document.getElementById('submit-status').textContent = '';
+      statusEl.textContent = '';
     }
 
     function handlePopupBackdrop(event) {
@@ -1294,6 +1390,61 @@
       else window.location.hash = targetHash;
     }
 
+    function updateResultSyncBanner(user) {
+      const banner = document.getElementById('result-sync-banner');
+      const textEl = document.getElementById('result-sync-text');
+      if (!user || !isLocalId(user.id)) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const errMsg = user.sync_error ? ` (${user.sync_error})` : '';
+      textEl.textContent = `⚠️ ID hasil ini masih lokal (${user.id})${errMsg}, jadi belum masuk ke rekap panitia.`;
+      banner.classList.remove('hidden');
+    }
+
+    async function retrySyncResultPage() {
+      if (!activeResultUser || !isLocalId(activeResultUser.id)) return;
+      const btn = document.getElementById('btn-retry-sync-result');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      const payload = {
+        full_name: activeResultUser.full_name,
+        division: activeResultUser.division,
+        email: activeResultUser.email,
+        primary_letter: activeResultUser.primary_letter,
+        full_type: activeResultUser.full_type,
+        type_title: activeResultUser.type_title,
+        animal_name: activeResultUser.animal_name,
+        score_d: Number(activeResultUser.score_d) || 0,
+        score_i: Number(activeResultUser.score_i) || 0,
+        score_s: Number(activeResultUser.score_s) || 0,
+        score_c: Number(activeResultUser.score_c) || 0,
+        pct_d: Number(activeResultUser.pct_d) || 0,
+        pct_i: Number(activeResultUser.pct_i) || 0,
+        pct_s: Number(activeResultUser.pct_s) || 0,
+        pct_c: Number(activeResultUser.pct_c) || 0,
+        raw_answers: activeResultUser.raw_answers || [],
+        is_test: false
+      };
+
+      const { data, error } = await insertDiscWithRetry(payload, 2);
+      if (!error && data && data.id) {
+        await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
+        removeUnsyncedRecord(activeResultUser.id);
+        latestSavedId = data.id;
+        latestSavedIsLocal = false;
+        window.location.hash = `#result?id=${encodeURIComponent(data.id)}`;
+        return;
+      }
+
+      activeResultUser.sync_error = error?.message || 'Gagal kirim ulang';
+      saveUnsyncedRecord(activeResultUser);
+      updateResultSyncBanner(activeResultUser);
+      btn.disabled = false;
+      btn.textContent = 'Kirim ke Database Panitia';
+    }
+
     async function loadResultPage(id) {
       let visibleRows = [];
       let targetUser = null;
@@ -1302,33 +1453,26 @@
         const { data: activeData } = await sb.from('disc_results').select('*').eq('is_test', false).order('created_at', { ascending: false });
         if (activeData) visibleRows = activeData;
 
-        if (id) {
+        if (id && !isLocalId(id)) {
           const { data: singleData } = await sb.from('disc_results').select('*').eq('id', id).maybeSingle();
           if (singleData) targetUser = singleData;
         }
       }
 
+      const unsyncedRows = JSON.parse(localStorage.getItem(UNSYNCED_KEY) || '[]');
       const localRows = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
-      const localVisible = localRows.filter(r => !r.is_test);
-
-      if (!visibleRows.length) {
-        visibleRows = localVisible;
-      } else {
-        const existingIds = new Set(visibleRows.map(r => String(r.id)));
-        localVisible.forEach(lr => {
-          if (!existingIds.has(String(lr.id))) visibleRows.unshift(lr);
-        });
-      }
+      const combinedLocal = [...unsyncedRows, ...localRows].filter(r => !r.is_test);
 
       if (!targetUser && id) {
-        targetUser = localRows.find(r => String(r.id) === String(id)) || null;
+        targetUser = combinedLocal.find(r => String(r.id) === String(id)) || null;
       }
 
       const sampleUser = { id: 'sample', full_name: 'Amelia Fajar', division: 'HRGA', primary_letter: 'S', full_type: 'SC', pct_d: 0, pct_i: 15, pct_s: 41, pct_c: 44 };
-      const target = targetUser || visibleRows[0] || sampleUser;
+      const target = targetUser || visibleRows[0] || combinedLocal[0] || sampleUser;
       activeResultUser = target;
       activeResultRows = visibleRows;
       selectedTraitIdx = null;
+      updateResultSyncBanner(target);
       renderResultReport(target, visibleRows);
     }
 
@@ -1489,9 +1633,9 @@
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
             <span>« Strongly</span>
-            <span>&lt; Leaning</span>
+            <span>< Leaning</span>
             <span class="bg-[#E5F1E5] text-[#1F5137] rounded-t-lg py-1">Balanced</span>
-            <span>Leaning &gt;</span>
+            <span>Leaning ></span>
             <span>Strongly »</span>
           </div>
           <div class="col-span-3"></div>
@@ -2288,7 +2432,7 @@
         <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-[#143628] text-amber-50 text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
           <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
           <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
-          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
+          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme & cara kerja paling mirip.</div>
         </div>
       `;
     }
