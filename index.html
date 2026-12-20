@@ -39,6 +39,23 @@
     .animate-pop {
       animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(1.2deg); }
+    }
+    .bubble-float {
+      animation: floatBubble var(--float-dur, 4.4s) ease-in-out var(--float-delay, 0s) infinite;
+    }
+    body.present-mode header {
+      display: none;
+    }
+    body.present-mode #admin-toolbar,
+    body.present-mode #admin-stats-grid,
+    body.present-mode #admin-group-roster,
+    body.present-mode #admin-table-card,
+    body.present-mode #admin-tabs-bar .non-present-hide {
+      display: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -328,7 +345,7 @@
 
     <!-- VIEW 5: ADMIN / PANITIA DASHBOARD (/#admin) -->
     <section id="view-admin" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div id="admin-toolbar" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">PANEL PANITIA</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rekap Peserta DISCover You!</h2>
@@ -340,77 +357,200 @@
         </div>
       </div>
 
-      <div id="admin-db-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold p-4 rounded-2xl">
+      <!-- SUB-NAV PANEL PANITIA -->
+      <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200/80 shadow-2xs">
+          <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer">
+            📋 Rekap &amp; Grouping
+          </button>
+          <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+            🫧 Random Pairing Bubbles
+          </button>
+        </div>
+
+        <button type="button" id="btn-toggle-present" onclick="togglePresentMode()"
+          class="hidden px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-extrabold transition cursor-pointer">
+          🎬 Mode Presentasi Layar
+        </button>
+      </div>
+
+      <div id="admin-db-warning" class="non-present-hide hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold p-4 rounded-2xl">
         ⚠️ Supabase belum terhubung atau tabel belum terbaca. Data yang tampil saat ini hanya tersimpan lokal di browser ini.
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
-        <button type="button" onclick="filterAdmin('ALL')" id="card-stat-all"
-          class="text-left bg-white hover:bg-slate-50 p-4 rounded-2xl border-2 border-slate-900 transition cursor-pointer">
-          <p class="text-xs font-bold text-slate-400">Total Peserta</p>
-          <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-          <p class="text-[11px] font-semibold text-slate-400 mt-1">Tampilkan semua</p>
-        </button>
-        <button type="button" onclick="toggleGroupCard('D')" id="card-stat-d"
-          class="text-left bg-rose-50 hover:bg-rose-100/70 p-4 rounded-2xl border-2 border-rose-200 transition cursor-pointer">
-          <div class="flex items-center justify-between"><p class="text-xs font-bold text-rose-600">Kelompok D</p><span id="arrow-d" class="text-xs font-extrabold text-rose-500">▾</span></div>
-          <p id="stat-d" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
-          <p id="preview-d" class="text-[11px] font-semibold text-rose-700/80 truncate mt-1">Klik untuk lihat nama</p>
-        </button>
-        <button type="button" onclick="toggleGroupCard('I')" id="card-stat-i"
-          class="text-left bg-amber-50 hover:bg-amber-100/70 p-4 rounded-2xl border-2 border-amber-200 transition cursor-pointer">
-          <div class="flex items-center justify-between"><p class="text-xs font-bold text-amber-600">Kelompok I</p><span id="arrow-i" class="text-xs font-extrabold text-amber-500">▾</span></div>
-          <p id="stat-i" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
-          <p id="preview-i" class="text-[11px] font-semibold text-amber-700/80 truncate mt-1">Klik untuk lihat nama</p>
-        </button>
-        <button type="button" onclick="toggleGroupCard('S')" id="card-stat-s"
-          class="text-left bg-emerald-50 hover:bg-emerald-100/70 p-4 rounded-2xl border-2 border-emerald-200 transition cursor-pointer">
-          <div class="flex items-center justify-between"><p class="text-xs font-bold text-emerald-600">Kelompok S</p><span id="arrow-s" class="text-xs font-extrabold text-emerald-500">▾</span></div>
-          <p id="stat-s" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
-          <p id="preview-s" class="text-[11px] font-semibold text-emerald-700/80 truncate mt-1">Klik untuk lihat nama</p>
-        </button>
-        <button type="button" onclick="toggleGroupCard('C')" id="card-stat-c"
-          class="text-left bg-sky-50 hover:bg-sky-100/70 p-4 rounded-2xl border-2 border-sky-200 transition cursor-pointer">
-          <div class="flex items-center justify-between"><p class="text-xs font-bold text-sky-600">Kelompok C</p><span id="arrow-c" class="text-xs font-extrabold text-sky-500">▾</span></div>
-          <p id="stat-c" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
-          <p id="preview-c" class="text-[11px] font-semibold text-sky-700/80 truncate mt-1">Klik untuk lihat nama</p>
-        </button>
-      </div>
-
-      <div id="admin-group-roster" class="hidden p-5 rounded-3xl border-2 bg-white shadow-sm"></div>
-
-      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div class="flex flex-wrap gap-1.5" id="admin-filters">
-            <button type="button" onclick="filterAdmin('ALL')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-filter="ALL">Semua</button>
-            <button type="button" onclick="filterAdmin('D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="D">Tipe D</button>
-            <button type="button" onclick="filterAdmin('I')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="I">Tipe I</button>
-            <button type="button" onclick="filterAdmin('S')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="S">Tipe S</button>
-            <button type="button" onclick="filterAdmin('C')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="C">Tipe C</button>
-          </div>
-          <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama atau email..."
-            class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      <!-- TAB A: REKAP & GROUPING -->
+      <div id="admin-panel-rekap" class="space-y-6">
+        <div id="admin-stats-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
+          <button type="button" onclick="filterAdmin('ALL')" id="card-stat-all"
+            class="text-left bg-white hover:bg-slate-50 p-4 rounded-2xl border-2 border-slate-900 transition cursor-pointer">
+            <p class="text-xs font-bold text-slate-400">Total Peserta</p>
+            <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] font-semibold text-slate-400 mt-1">Tampilkan semua</p>
+          </button>
+          <button type="button" onclick="toggleGroupCard('D')" id="card-stat-d"
+            class="text-left bg-rose-50 hover:bg-rose-100/70 p-4 rounded-2xl border-2 border-rose-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-rose-600">Kelompok D</p><span id="arrow-d" class="text-xs font-extrabold text-rose-500">▾</span></div>
+            <p id="stat-d" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+            <p id="preview-d" class="text-[11px] font-semibold text-rose-700/80 truncate mt-1">Klik untuk lihat nama</p>
+          </button>
+          <button type="button" onclick="toggleGroupCard('I')" id="card-stat-i"
+            class="text-left bg-amber-50 hover:bg-amber-100/70 p-4 rounded-2xl border-2 border-amber-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-amber-600">Kelompok I</p><span id="arrow-i" class="text-xs font-extrabold text-amber-500">▾</span></div>
+            <p id="stat-i" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+            <p id="preview-i" class="text-[11px] font-semibold text-amber-700/80 truncate mt-1">Klik untuk lihat nama</p>
+          </button>
+          <button type="button" onclick="toggleGroupCard('S')" id="card-stat-s"
+            class="text-left bg-emerald-50 hover:bg-emerald-100/70 p-4 rounded-2xl border-2 border-emerald-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-emerald-600">Kelompok S</p><span id="arrow-s" class="text-xs font-extrabold text-emerald-500">▾</span></div>
+            <p id="stat-s" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p id="preview-s" class="text-[11px] font-semibold text-emerald-700/80 truncate mt-1">Klik untuk lihat nama</p>
+          </button>
+          <button type="button" onclick="toggleGroupCard('C')" id="card-stat-c"
+            class="text-left bg-sky-50 hover:bg-sky-100/70 p-4 rounded-2xl border-2 border-sky-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-sky-600">Kelompok C</p><span id="arrow-c" class="text-xs font-extrabold text-sky-500">▾</span></div>
+            <p id="stat-c" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+            <p id="preview-c" class="text-[11px] font-semibold text-sky-700/80 truncate mt-1">Klik untuk lihat nama</p>
+          </button>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-400 uppercase">
-                <th class="py-3 px-2">Nama</th>
-                <th class="py-3 px-2">Email</th>
-                <th class="py-3 px-2">Huruf</th>
-                <th class="py-3 px-2">Tipe &amp; Maskot</th>
-                <th class="py-3 px-2">Skor (%)</th>
-                <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
-              </tr>
-            </thead>
-            <tbody id="admin-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <div id="admin-group-roster" class="hidden p-5 rounded-3xl border-2 bg-white shadow-sm"></div>
+
+        <div id="admin-table-card" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap gap-1.5" id="admin-filters">
+              <button type="button" onclick="filterAdmin('ALL')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-filter="ALL">Semua</button>
+              <button type="button" onclick="filterAdmin('D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="D">Tipe D</button>
+              <button type="button" onclick="filterAdmin('I')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="I">Tipe I</button>
+              <button type="button" onclick="filterAdmin('S')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="S">Tipe S</button>
+              <button type="button" onclick="filterAdmin('C')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="C">Tipe C</button>
+            </div>
+            <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama atau email..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                  <th class="py-3 px-2">Nama</th>
+                  <th class="py-3 px-2">Email</th>
+                  <th class="py-3 px-2">Huruf</th>
+                  <th class="py-3 px-2">Tipe &amp; Maskot</th>
+                  <th class="py-3 px-2">Skor (%)</th>
+                  <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB B: RANDOM PAIRING FLOATING BUBBLES -->
+      <div id="admin-panel-pairing" class="hidden space-y-5">
+        <div class="rounded-3xl p-6 border border-indigo-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+             style="background: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 50%, #ECFEFF 100%);">
+          <div>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+              Stage Presenter
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Random Pairing Bubbles</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Klik salah satu gelembung warna-warni di bawah untuk memunculkan 2 nama, lalu tekan tombol di tengah untuk <strong>reveal DISC &amp; compare</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="pairing-counter-pill" class="px-3 py-1.5 rounded-xl bg-white/90 border border-slate-200 text-xs font-extrabold text-slate-700 tabnums">
+              0 pasangan • 0 revealed
+            </span>
+            <button type="button" onclick="generateRandomPairs(false)"
+              class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+              🎲 Acak Pairing
+            </button>
+            <button type="button" onclick="resetRevealedPairs()"
+              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
+              Reset Reveal
+            </button>
+          </div>
+        </div>
+
+        <div id="pairing-bubbles-canvas"
+             class="min-h-[380px] rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-inner flex flex-wrap items-center justify-center gap-5 sm:gap-7"
+             style="background: radial-gradient(circle at 20% 20%, #E0F2FE 0%, transparent 45%), radial-gradient(circle at 80% 30%, #FCE7F3 0%, transparent 45%), radial-gradient(circle at 50% 90%, #FEF3C7 0%, transparent 50%), #F8FAFC;">
         </div>
       </div>
     </section>
 
   </main>
+
+  <!-- MODAL STAGE REVEAL 2 LINGKARAN + TOMBOL TENGAH COMPARE -->
+  <div id="pairing-stage-modal" onclick="handlePairingBackdrop(event)"
+       class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-[2rem] max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
+      <button type="button" onclick="closePairingStage()" aria-label="Tutup"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-extrabold flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+
+      <div class="text-center mb-5">
+        <span id="stage-pair-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold uppercase tracking-wider">
+          Pair #1
+        </span>
+      </div>
+
+      <!-- LINGKARAN ATAS -->
+      <div class="flex flex-col items-center">
+        <div id="stage-top-circle"
+             class="w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 flex flex-col items-center justify-center text-center px-4 shadow-lg transition-all duration-300">
+          <div id="stage-top-emoji" class="text-3xl sm:text-4xl mb-1 hidden"></div>
+          <div id="stage-top-name" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Nama A</div>
+          <div id="stage-top-disc" class="text-[11px] font-extrabold uppercase tracking-wider mt-1 hidden"></div>
+        </div>
+
+        <!-- TOMBOL TENGAH REVEAL & COMPARE -->
+        <div class="my-4 flex flex-col items-center gap-2 z-10">
+          <button type="button" id="btn-reveal-compare" onclick="revealPairComparison()"
+            class="px-6 py-3 rounded-full bg-slate-900 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-xl ring-4 ring-white transition active:scale-95 cursor-pointer">
+            ✨ Reveal DISC &amp; Compare
+          </button>
+          <div id="stage-match-pill" class="hidden px-3.5 py-1 rounded-full text-xs font-extrabold border"></div>
+        </div>
+
+        <!-- LINGKARAN BAWAH -->
+        <div id="stage-bottom-circle"
+             class="w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 flex flex-col items-center justify-center text-center px-4 shadow-lg transition-all duration-300">
+          <div id="stage-bottom-emoji" class="text-3xl sm:text-4xl mb-1 hidden"></div>
+          <div id="stage-bottom-name" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Nama B</div>
+          <div id="stage-bottom-disc" class="text-[11px] font-extrabold uppercase tracking-wider mt-1 hidden"></div>
+        </div>
+      </div>
+
+      <!-- PANEL HASIL COMPARING (MUNCUL SETELAH TOMBOL TENGAH DITEKAN) -->
+      <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4 animate-pop">
+        <div id="stage-bars-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+
+        <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200/90 space-y-2">
+          <div id="stage-compare-headline" class="text-sm font-extrabold text-slate-900"></div>
+          <p id="stage-compare-detail" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          <p id="stage-icebreaker" class="text-xs font-bold text-indigo-700 pt-1"></p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button type="button" onclick="stepPairingStage(-1)"
+          class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          ← Pair Sebelumnya
+        </button>
+        <button type="button" onclick="stepPairingStage(1)"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
+          Pair Berikutnya →
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- POP-UP REVEAL HASIL LANGSUNG SETELAH SUBMIT -->
   <div id="popup-modal" onclick="handlePopupBackdrop(event)" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -530,6 +670,7 @@
     let isSubmitting = false;
     let adminRecords = [];
     let currentFilter = 'ALL';
+    let adminActiveTab = 'rekap';
     let lastDbError = '';
     let latestSavedId = null;
 
@@ -539,6 +680,21 @@
     let comparedCode = 'CS';
     let compareMode = 'closest';
     let selectedTraitIdx = null;
+
+    // Pairing Bubbles State
+    let pairingList = [];
+    let revealedPairIds = new Set();
+    let activePairIndex = null;
+    let stageRevealed = false;
+
+    const BUBBLE_PALETTES = [
+      { bg: 'linear-gradient(135deg, #FFE4E6 0%, #FECDD3 100%)', border: '#FB7185', text: '#881337', ring: '#E11D48' },
+      { bg: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)', border: '#FBBF24', text: '#78350F', ring: '#D97706' },
+      { bg: 'linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)', border: '#34D399', text: '#064E3B', ring: '#059669' },
+      { bg: 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)', border: '#38BDF8', text: '#0C4A6E', ring: '#0284C7' },
+      { bg: 'linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)', border: '#A78BFA', text: '#4C1D95', ring: '#7C3AED' },
+      { bg: 'linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%)', border: '#FB923C', text: '#7C2D12', ring: '#EA580C' }
+    ];
 
     // =========================================================
     // 5. ROUTING
@@ -552,11 +708,13 @@
         document.getElementById('header-badge').textContent = 'Panel Panitia';
         loadAdminData();
       } else if (hash.startsWith('#result')) {
+        document.body.classList.remove('present-mode');
         document.getElementById('view-result').classList.remove('hidden');
         const params = new URLSearchParams(hash.split('?')[1] || '');
         const id = params.get('id');
         loadResultPage(id);
       } else {
+        document.body.classList.remove('present-mode');
         document.getElementById('view-intro').classList.remove('hidden');
         document.getElementById('header-badge').textContent = '25 Pertanyaan';
       }
@@ -1334,6 +1492,36 @@
       C: { label: 'Kelompok C (Conscientiousness)', panel: 'border-sky-300 bg-sky-50/40', badge: 'bg-sky-100 text-sky-800 border-sky-200', chip: 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200', ring: 'ring-4 ring-sky-200 border-sky-500' }
     };
 
+    function switchAdminTab(tab) {
+      adminActiveTab = tab;
+      const isPairing = tab === 'pairing';
+
+      document.getElementById('admin-panel-rekap').classList.toggle('hidden', isPairing);
+      document.getElementById('admin-panel-pairing').classList.toggle('hidden', !isPairing);
+      document.getElementById('btn-toggle-present').classList.toggle('hidden', !isPairing);
+
+      const tabRekap = document.getElementById('admin-tab-rekap');
+      const tabPairing = document.getElementById('admin-tab-pairing');
+      tabRekap.className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${!isPairing ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
+      tabPairing.className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${isPairing ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
+
+      if (!isPairing) {
+        document.body.classList.remove('present-mode');
+      } else if (!pairingList.length && adminRecords.length >= 2) {
+        generateRandomPairs(true);
+      } else {
+        renderPairingBubbles();
+      }
+    }
+
+    function togglePresentMode() {
+      document.body.classList.toggle('present-mode');
+      const btn = document.getElementById('btn-toggle-present');
+      btn.textContent = document.body.classList.contains('present-mode')
+        ? '✕ Keluar Mode Presentasi'
+        : '🎬 Mode Presentasi Layar';
+    }
+
     async function loadAdminData() {
       const warnEl = document.getElementById('admin-db-warning');
       let loadedFromDb = false;
@@ -1366,6 +1554,10 @@
 
       updateAdminCards();
       renderAdminTable();
+      if (adminActiveTab === 'pairing') {
+        if (!pairingList.length && adminRecords.length >= 2) generateRandomPairs(true);
+        else renderPairingBubbles();
+      }
     }
 
     function updateAdminCards() {
@@ -1514,6 +1706,248 @@
         `;
       }).join('');
     }
+
+    // =========================================================
+    // 11. RANDOM PAIRING FLOATING BUBBLES + STAGE REVEAL & COMPARE
+    // =========================================================
+    function generateRandomPairs(silent = false) {
+      if (adminRecords.length < 2) {
+        pairingList = [];
+        renderPairingBubbles();
+        if (!silent) alert('Butuh minimal 2 peserta yang sudah mengisi kuis untuk membuat pairing.');
+        return;
+      }
+
+      const pool = [...adminRecords];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const pairs = [];
+      for (let i = 0; i < pool.length - 1; i += 2) {
+        pairs.push({
+          id: `pair-${pairs.length + 1}`,
+          number: pairs.length + 1,
+          members: [pool[i], pool[i + 1]],
+          palette: BUBBLE_PALETTES[pairs.length % BUBBLE_PALETTES.length]
+        });
+      }
+
+      if (pool.length % 2 === 1 && pairs.length > 0) {
+        pairs[pairs.length - 1].members.push(pool[pool.length - 1]);
+      }
+
+      pairingList = pairs;
+      revealedPairIds = new Set();
+      activePairIndex = null;
+      renderPairingBubbles();
+    }
+
+    function resetRevealedPairs() {
+      revealedPairIds = new Set();
+      renderPairingBubbles();
+    }
+
+    function renderPairingBubbles() {
+      const canvas = document.getElementById('pairing-bubbles-canvas');
+      const counter = document.getElementById('pairing-counter-pill');
+      counter.textContent = `${pairingList.length} pasangan • ${revealedPairIds.size} revealed`;
+
+      if (!pairingList.length) {
+        canvas.innerHTML = `
+          <div class="text-center py-12 space-y-2">
+            <div class="text-4xl">🫧</div>
+            <p class="text-sm font-extrabold text-slate-700">Belum ada pairing aktif</p>
+            <p class="text-xs text-slate-500">Klik <strong>Acak Pairing</strong> untuk menyusun gelembung dari semua peserta yang sudah submit.</p>
+          </div>
+        `;
+        return;
+      }
+
+      canvas.innerHTML = pairingList.map((pair, idx) => {
+        const isRevealed = revealedPairIds.has(pair.id);
+        const isTrio = pair.members.length === 3;
+        const dur = (3.8 + (idx % 5) * 0.45).toFixed(1);
+        const delay = ((idx % 6) * 0.25).toFixed(2);
+        const namesLabel = pair.members.map(m => (m.full_name || '').split(' ')[0]).join(' & ');
+
+        return `
+          <button type="button" onclick="openPairingStage(${idx})"
+            class="bubble-float relative w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 flex flex-col items-center justify-center text-center px-4 shadow-lg hover:scale-105 transition-transform cursor-pointer"
+            style="background:${pair.palette.bg}; border-color:${isRevealed ? '#0F172A' : pair.palette.border}; color:${pair.palette.text}; --float-dur:${dur}s; --float-delay:${delay}s;">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/80 mb-1.5">
+              Pair #${pair.number}${isTrio ? ' • Trio' : ''}
+            </span>
+            <span class="text-sm sm:text-base font-extrabold leading-tight line-clamp-2">
+              ${namesLabel}
+            </span>
+            <span class="mt-2 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${isRevealed ? 'bg-slate-900 text-white' : 'bg-white/70 text-slate-700'}">
+              ${isRevealed ? '✓ Revealed' : 'Klik Buka'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openPairingStage(index) {
+      if (!pairingList[index]) return;
+      activePairIndex = index;
+      stageRevealed = revealedPairIds.has(pairingList[index].id);
+      renderPairingStage();
+      document.getElementById('pairing-stage-modal').classList.remove('hidden');
+    }
+
+    function closePairingStage() {
+      document.getElementById('pairing-stage-modal').classList.add('hidden');
+      activePairIndex = null;
+    }
+
+    function handlePairingBackdrop(e) {
+      if (e.target.id === 'pairing-stage-modal') closePairingStage();
+    }
+
+    function stepPairingStage(delta) {
+      if (!pairingList.length || activePairIndex === null) return;
+      const next = (activePairIndex + delta + pairingList.length) % pairingList.length;
+      openPairingStage(next);
+    }
+
+    function getUserProfileMeta(user) {
+      const grp = resolvePrimaryGroup(user);
+      return TYPES_16[user.full_type] || TYPES_16[grp] || TYPES_16.SC;
+    }
+
+    function renderPairingStage() {
+      const pair = pairingList[activePairIndex];
+      if (!pair) return;
+
+      const a = pair.members[0];
+      const b = pair.members[1];
+      const c = pair.members[2] || null;
+      const tpA = getUserProfileMeta(a);
+      const tpB = getUserProfileMeta(b);
+
+      document.getElementById('stage-pair-badge').textContent =
+        `Pair #${pair.number} dari ${pairingList.length}${c ? ' • Bonus Trio' : ''}`;
+
+      const topCircle = document.getElementById('stage-top-circle');
+      const bottomCircle = document.getElementById('stage-bottom-circle');
+      const topEmoji = document.getElementById('stage-top-emoji');
+      const bottomEmoji = document.getElementById('stage-bottom-emoji');
+      const topDisc = document.getElementById('stage-top-disc');
+      const bottomDisc = document.getElementById('stage-bottom-disc');
+
+      document.getElementById('stage-top-name').textContent = a.full_name;
+      document.getElementById('stage-bottom-name').textContent = c ? `${b.full_name} & ${c.full_name}` : b.full_name;
+
+      topCircle.style.background = pair.palette.bg;
+      topCircle.style.borderColor = stageRevealed ? tpA.color : pair.palette.border;
+      bottomCircle.style.background = pair.palette.bg;
+      bottomCircle.style.borderColor = stageRevealed ? tpB.color : pair.palette.border;
+
+      const revealBtn = document.getElementById('btn-reveal-compare');
+      const matchPill = document.getElementById('stage-match-pill');
+      const comparePanel = document.getElementById('stage-compare-panel');
+
+      if (!stageRevealed) {
+        topEmoji.classList.add('hidden');
+        bottomEmoji.classList.add('hidden');
+        topDisc.classList.add('hidden');
+        bottomDisc.classList.add('hidden');
+        matchPill.classList.add('hidden');
+        comparePanel.classList.add('hidden');
+        revealBtn.textContent = '✨ Reveal DISC & Compare';
+        return;
+      }
+
+      topEmoji.textContent = tpA.emoji;
+      topEmoji.classList.remove('hidden');
+      topDisc.textContent = `${tpA.code} • ${tpA.title}`;
+      topDisc.style.color = tpA.color;
+      topDisc.classList.remove('hidden');
+
+      if (c) {
+        const tpC = getUserProfileMeta(c);
+        bottomEmoji.textContent = `${tpB.emoji}${tpC.emoji}`;
+        bottomDisc.textContent = `${tpB.code} & ${tpC.code}`;
+      } else {
+        bottomEmoji.textContent = tpB.emoji;
+        bottomDisc.textContent = `${tpB.code} • ${tpB.title}`;
+      }
+      bottomEmoji.classList.remove('hidden');
+      bottomDisc.style.color = tpB.color;
+      bottomDisc.classList.remove('hidden');
+
+      revealBtn.textContent = '✓ DISC Revealed';
+
+      const dist = dimensionDistance(a, b);
+      const similarity = Math.max(15, Math.min(98, Math.round(100 - dist * 0.75)));
+      let relationLabel = 'Komplementer (Saling Melengkapi)';
+      let pillClass = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+      if (similarity >= 75) {
+        relationLabel = 'Satu Frekuensi (Mirip Banget)';
+        pillClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      } else if (similarity <= 42) {
+        relationLabel = 'Kontras Seru (Beda Kutub)';
+        pillClass = 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+
+      matchPill.textContent = `${relationLabel} • Match ${similarity}%`;
+      matchPill.className = `px-3.5 py-1 rounded-full text-xs font-extrabold border ${pillClass}`;
+      matchPill.classList.remove('hidden');
+
+      const renderMiniBars = (person, tp) => `
+        <div class="rounded-2xl p-3.5 bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-extrabold text-slate-900">${tp.emoji} ${person.full_name}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background:${tp.bg}; color:${tp.color}">${tp.code}</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center tabnums font-bold">
+            <div class="bg-rose-50 text-rose-700 rounded-lg py-1">D ${Number(person.pct_d) || 0}%</div>
+            <div class="bg-amber-50 text-amber-700 rounded-lg py-1">I ${Number(person.pct_i) || 0}%</div>
+            <div class="bg-emerald-50 text-emerald-700 rounded-lg py-1">S ${Number(person.pct_s) || 0}%</div>
+            <div class="bg-sky-50 text-sky-700 rounded-lg py-1">C ${Number(person.pct_c) || 0}%</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('stage-bars-grid').innerHTML =
+        renderMiniBars(a, tpA) +
+        renderMiniBars(b, tpB) +
+        (c ? `<div class="sm:col-span-2">${renderMiniBars(c, getUserProfileMeta(c))}</div>` : '');
+
+      const diffs = [
+        { k: 'D', v: Math.abs((Number(a.pct_d) || 0) - (Number(b.pct_d) || 0)) },
+        { k: 'I', v: Math.abs((Number(a.pct_i) || 0) - (Number(b.pct_i) || 0)) },
+        { k: 'S', v: Math.abs((Number(a.pct_s) || 0) - (Number(b.pct_s) || 0)) },
+        { k: 'C', v: Math.abs((Number(a.pct_c) || 0) - (Number(b.pct_c) || 0)) }
+      ].sort((x, y) => y.v - x.v);
+
+      document.getElementById('stage-compare-headline').textContent =
+        `Perbandingan ${tpA.code} (${tpA.animal}) vs. ${tpB.code} (${tpB.animal})`;
+      document.getElementById('stage-compare-detail').textContent =
+        `Perbedaan paling mencolok ada di dimensi ${diffs[0].k} (selisih ${diffs[0].v}%). ${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`;
+      document.getElementById('stage-icebreaker').textContent =
+        `🎤 Prompt Raker: "Kalau tim ini harus bikin 1 proyek dadakan dalam 30 menit, siapa yang nentuin arah dan siapa yang ngecek detailnya?"`;
+
+      comparePanel.classList.remove('hidden');
+    }
+
+    function revealPairComparison() {
+      if (activePairIndex === null) return;
+      const pair = pairingList[activePairIndex];
+      stageRevealed = true;
+      revealedPairIds.add(pair.id);
+      renderPairingBubbles();
+      renderPairingStage();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('pairing-stage-modal').classList.contains('hidden')) {
+        closePairingStage();
+      }
+    });
 
     function copyResultLink(url, btn) {
       navigator.clipboard.writeText(url);
