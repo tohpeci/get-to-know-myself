@@ -117,14 +117,14 @@
     .bubble-dimmed {
       opacity: 0.32;
       filter: grayscale(0.55);
-      transform: scale(0.93);
+      transform: scale(0.92);
     }
     @keyframes spotlightPulse {
-      0%, 100% { transform: scale(1.14); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.55), 0 18px 34px rgba(20, 54, 40, 0.34); }
-      50% { transform: scale(1.21); box-shadow: 0 0 0 12px rgba(47, 111, 78, 0.4), 0 22px 42px rgba(20, 54, 40, 0.42); }
+      0%, 100% { transform: scale(1.04); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.55), 0 22px 44px rgba(20, 54, 40, 0.34); }
+      50% { transform: scale(1.09); box-shadow: 0 0 0 13px rgba(47, 111, 78, 0.36), 0 26px 52px rgba(20, 54, 40, 0.42); }
     }
-    .bubble-spotlight {
-      animation: spotlightPulse 1.1s ease-in-out infinite !important;
+    .bubble-spotlight-hero {
+      animation: spotlightPulse 1.5s ease-in-out infinite !important;
       border-color: #143628 !important;
       z-index: 30;
     }
@@ -423,7 +423,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi & cara kerja paling mirip:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -585,7 +585,7 @@
         <div class="inline-flex rounded-2xl bg-[#FCFDF9] p-1.5 border border-[#C6DAC9] shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#143628] text-amber-50 transition cursor-pointer">
-            📋 Rekap & Grouping
+            📋 Rekap &amp; Grouping
           </button>
           <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold text-[#4F685A] hover:bg-[#EDF4EA] transition cursor-pointer">
@@ -660,7 +660,7 @@
                   <th class="py-3 px-2">Divisi</th>
                   <th class="py-3 px-2">Email</th>
                   <th class="py-3 px-2">Huruf</th>
-                  <th class="py-3 px-2">Tipe & Maskot</th>
+                  <th class="py-3 px-2">Tipe &amp; Maskot</th>
                   <th class="py-3 px-2">Skor (%)</th>
                   <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
                 </tr>
@@ -678,7 +678,7 @@
           <div>
             <h3 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Random Pairing Bubbles</h3>
             <p id="pairing-subtitle" class="text-xs text-[#3C5647] mt-0.5">
-              Pairing lintas divisi realtime • Pilih 1 bubble acak untuk maju & saling tebak DISC!
+              Pairing lintas divisi realtime • Pilih 1 bubble acak untuk maju &amp; saling tebak DISC!
             </p>
           </div>
 
@@ -706,7 +706,7 @@
         </div>
 
         <div id="pairing-bubbles-canvas"
-             class="min-h-[480px] rounded-3xl p-5 sm:p-7 border border-[#B8D4BC] shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-4 overflow-hidden"
+             class="min-h-[480px] rounded-3xl p-5 sm:p-7 border border-[#B8D4BC] shadow-inner flex flex-col items-center justify-center gap-6 overflow-hidden"
              style="background: radial-gradient(circle at 16% 18%, rgba(77, 139, 99, 0.22) 0%, transparent 45%), radial-gradient(circle at 84% 26%, rgba(20, 54, 40, 0.16) 0%, transparent 45%), radial-gradient(circle at 52% 92%, rgba(217, 155, 67, 0.18) 0%, transparent 50%), #EAF2E7;">
         </div>
       </div>
@@ -1489,9 +1489,9 @@
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
             <span>« Strongly</span>
-            <span>< Leaning</span>
+            <span>&lt; Leaning</span>
             <span class="bg-[#E5F1E5] text-[#1F5137] rounded-t-lg py-1">Balanced</span>
-            <span>Leaning ></span>
+            <span>Leaning &gt;</span>
             <span>Strongly »</span>
           </div>
           <div class="col-span-3"></div>
@@ -1747,7 +1747,6 @@
         warnEl.classList.add('hidden');
       }
 
-      // Deduplikasi peserta terbaru per email/nama jika mengisi ulang di sesi aktif
       const afterCutoff = applyCutoffFilter(rawRecords);
       const seenKeys = new Set();
       adminRecords = afterCutoff.filter(r => {
@@ -1856,7 +1855,6 @@
       return (d || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
     }
 
-    // Prioritas lintas divisi, dengan fallback pairing untuk peserta yang divisinya kosong/sama saat cek prototipe
     function buildCrossDivisionPairs(records) {
       const shuffled = [...records];
       for (let i = shuffled.length - 1; i > 0; i--) {
@@ -1957,10 +1955,9 @@
 
       const hasSpotlight = spotlightPairIndex !== null && pairingList[spotlightPairIndex];
 
-      canvas.innerHTML = pairingList.map((pair, idx) => {
+      const renderBubbleBtn = (pair, idx, isHero = false) => {
         const isRevealed = revealedPairIds.has(pair.id);
-        const isSpot = hasSpotlight && spotlightPairIndex === idx;
-        const isDimmed = hasSpotlight && spotlightPairIndex !== idx;
+        const isDimmed = hasSpotlight && !isHero;
         const dur = (4.6 + (idx % 6) * 0.65).toFixed(1);
         const delay = ((idx % 7) * 0.35).toFixed(2);
         const dx = ((idx % 2 === 0 ? 1 : -1) * (6 + (idx % 4) * 3)) + 'px';
@@ -1968,20 +1965,53 @@
 
         const nameA = firstNameOf(pair.members[0]);
         const nameB = firstNameOf(pair.members[1]);
+        const sizeCls = isHero
+          ? 'w-56 h-56 sm:w-64 sm:h-64 bubble-spotlight-hero bubble-morph-in'
+          : `${pair.sizeClass} bubble-float ${isDimmed ? 'bubble-dimmed' : ''}`;
 
         return `
           <button type="button" data-pair-idx="${idx}" onclick="openPairingStage(${idx})"
-            class="pairing-bubble bubble-float ${pair.sizeClass} rounded-full border-4 shadow-md hover:scale-105 transition-all cursor-pointer flex flex-col items-center justify-center px-2.5 text-center relative ${
-              isSpot ? 'bubble-spotlight' : ''
-            } ${isDimmed ? 'bubble-dimmed' : ''}"
-            style="background:${pair.palette.bg}; border-color:${isRevealed ? '#143628' : pair.palette.border}; color:${pair.palette.text}; --float-dur:${dur}s; --float-delay:${delay}s; --drift-x:${dx}; --drift-y:${dy};">
-            <span class="text-xs sm:text-sm font-extrabold leading-tight line-clamp-1">${nameA}</span>
-            <span class="text-[10px] font-extrabold opacity-65 my-0.5">×</span>
-            <span class="text-xs sm:text-sm font-extrabold leading-tight line-clamp-1">${nameB}</span>
-            ${isRevealed ? `<span class="mt-1 px-1.5 py-0.2 rounded-full bg-[#143628] text-amber-100 text-[9px] font-extrabold">Terbuka ✓</span>` : ''}
+            class="pairing-bubble ${sizeCls} rounded-full border-4 shadow-md hover:scale-105 transition-all cursor-pointer flex flex-col items-center justify-center px-4 text-center relative"
+            style="background:${pair.palette.bg}; border-color:${isRevealed || isHero ? '#143628' : pair.palette.border}; color:${pair.palette.text}; --float-dur:${dur}s; --float-delay:${delay}s; --drift-x:${dx}; --drift-y:${dy};">
+            ${isHero ? `<span class="px-2.5 py-0.5 rounded-full bg-[#143628] text-amber-200 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">✨ Bubble Terpilih</span>` : ''}
+            <span class="${isHero ? 'text-xl sm:text-2xl' : 'text-xs sm:text-sm'} font-extrabold leading-tight line-clamp-1">${nameA}</span>
+            <span class="${isHero ? 'text-sm my-1' : 'text-[10px] my-0.5'} font-extrabold opacity-65">×</span>
+            <span class="${isHero ? 'text-xl sm:text-2xl' : 'text-xs sm:text-sm'} font-extrabold leading-tight line-clamp-1">${nameB}</span>
+            ${isRevealed ? `<span class="mt-2 px-2 py-0.5 rounded-full bg-[#143628] text-amber-100 text-[10px] font-extrabold">Terbuka ✓</span>` : ''}
           </button>
         `;
-      }).join('');
+      };
+
+      if (hasSpotlight) {
+        const heroPair = pairingList[spotlightPairIndex];
+        const othersHtml = pairingList
+          .map((pair, idx) => (idx === spotlightPairIndex ? '' : renderBubbleBtn(pair, idx, false)))
+          .join('');
+
+        canvas.innerHTML = `
+          <div class="w-full flex flex-col items-center justify-center gap-6 py-2">
+            <div class="flex flex-col items-center gap-3">
+              ${renderBubbleBtn(heroPair, spotlightPairIndex, true)}
+              <button type="button" onclick="openSpotlightStage()"
+                class="px-5 py-2.5 rounded-2xl bg-[#143628] hover:bg-[#1E4D39] text-amber-100 text-xs sm:text-sm font-extrabold shadow-lg transition cursor-pointer">
+                🎯 Buka Stage: ${firstNameOf(heroPair.members[0])} × ${firstNameOf(heroPair.members[1])}
+              </button>
+            </div>
+            ${othersHtml ? `
+              <div class="w-full pt-4 border-t border-[#C6DAC9]/80 flex flex-wrap items-center justify-center gap-3">
+                ${othersHtml}
+              </div>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      canvas.innerHTML = `
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          ${pairingList.map((pair, idx) => renderBubbleBtn(pair, idx, false)).join('')}
+        </div>
+      `;
     }
 
     function playWheelTickSound(pitch = 420) {
@@ -2052,8 +2082,8 @@
             openBtn.textContent = `🎯 Buka: ${firstNameOf(pair.members[0])} × ${firstNameOf(pair.members[1])}`;
             openBtn.classList.remove('hidden');
 
-            const lockedEl = document.querySelector(`#pairing-bubbles-canvas .pairing-bubble[data-pair-idx="${winnerIdx}"]`);
-            if (lockedEl) lockedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const canvas = document.getElementById('pairing-bubbles-canvas');
+            if (canvas) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }, 180);
         }
       };
@@ -2258,7 +2288,7 @@
         <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-[#143628] text-amber-50 text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
           <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
           <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
-          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme & cara kerja paling mirip.</div>
+          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
         </div>
       `;
     }
@@ -2412,26 +2442,47 @@
       document.getElementById('stage-needs-quote').textContent = dyn.needsQuote;
       document.getElementById('stage-needs-detail').textContent = dyn.needsDetail;
 
-      document.getElementById('stage-compare-bars').innerHTML = SPECTRUM_AXES.map((ax, i) => {
+      const legendHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 text-[11px] font-bold text-[#3C5647]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full bg-white border-2 inline-flex items-center justify-center text-sm" style="border-color:${tpA.color};">${tpA.emoji}</span>
+              <span>${nameA} (${tpA.code})</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full bg-white border-2 inline-flex items-center justify-center text-sm" style="border-color:${tpB.color};">${tpB.emoji}</span>
+              <span>${nameB} (${tpB.code})</span>
+            </span>
+          </div>
+          <span class="text-[10px] font-semibold text-[#5B7366]">Garis = selisih posisi</span>
+        </div>
+      `;
+
+      const barsHtml = SPECTRUM_AXES.map((ax, i) => {
         const uPos = specA[i];
         const tPos = specB[i];
         const leftConn = Math.min(uPos, tPos);
         const widthConn = Math.abs(uPos - tPos);
+        const overlap = Math.abs(uPos - tPos) < 9;
+        const zA = overlap ? 'z-20 -translate-y-2.5' : 'z-20';
+        const zB = overlap ? 'z-20 translate-y-2.5' : 'z-20';
         return `
-          <div class="grid grid-cols-12 items-center gap-2 py-1 px-2 rounded-xl ${i === maxIdx ? 'bg-amber-50/90 ring-1 ring-amber-200/80' : ''}">
+          <div class="grid grid-cols-12 items-center gap-2 py-1.5 px-2 rounded-xl ${i === maxIdx ? 'bg-amber-50/90 ring-1 ring-amber-200/80' : ''}">
             <div class="col-span-3 text-[11px] sm:text-xs text-[#4F685A] font-medium truncate">${ax.leftLabel}</div>
-            <div class="col-span-6 relative h-7 flex items-center">
+            <div class="col-span-6 relative h-9 flex items-center">
               <div class="absolute inset-y-1 left-1/2 w-px bg-[#C6DAC9] pointer-events-none"></div>
               <div class="w-full h-1 bg-[#D4E4D6] rounded-full relative">
-                ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:${tpB.color}; opacity:0.65;"></div>` : ''}
+                ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:#2F6F4E; opacity:0.45;"></div>` : ''}
               </div>
-              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10" style="position:absolute; left:${tPos}%; background:${tpB.color};"></div>
-              <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20" style="position:absolute; left:${uPos}%; border-color:${tpA.color};">${tpA.emoji}</div>
+              <div title="${nameB} (${tpB.code})" class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 ${zB}" style="position:absolute; left:${tPos}%; border-color:${tpB.color};">${tpB.emoji}</div>
+              <div title="${nameA} (${tpA.code})" class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 ${zA}" style="position:absolute; left:${uPos}%; border-color:${tpA.color};">${tpA.emoji}</div>
             </div>
             <div class="col-span-3 text-right text-[11px] sm:text-xs text-[#1F3A2B] font-semibold truncate">${ax.rightLabel}</div>
           </div>
         `;
       }).join('');
+
+      document.getElementById('stage-compare-bars').innerHTML = legendHtml + barsHtml;
 
       comparePanel.classList.remove('hidden');
     }
