@@ -1856,7 +1856,7 @@
       return (d || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
     }
 
-    // Pairing ketat lintas divisi (memprioritaskan divisi dengan anggota terbanyak terlebih dahulu)
+    // Prioritas lintas divisi, dengan fallback pairing untuk peserta yang divisinya kosong/sama saat cek prototipe
     function buildCrossDivisionPairs(records) {
       const shuffled = [...records];
       for (let i = shuffled.length - 1; i > 0; i--) {
@@ -1864,7 +1864,6 @@
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
 
-      // Kelompokkan berdasarkan divisi asli peserta
       const byDiv = new Map();
       shuffled.forEach(person => {
         const key = normalizeDiv(person.division) || '__tanpa_divisi__';
@@ -1874,7 +1873,6 @@
 
       const pairs = [];
       while (true) {
-        // Ambil divisi yang masih punya anggota, urutkan dari jumlah terbanyak
         const activeDivs = [...byDiv.entries()]
           .filter(([, list]) => list.length > 0)
           .sort((a, b) => b[1].length - a[1].length);
@@ -1882,7 +1880,6 @@
         if (activeDivs.length < 2) break;
 
         const [divAKey, listA] = activeDivs[0];
-        // Pilih divisi lawan berbeda (acak di antara divisi terbesar berikutnya agar tetap variatif)
         const otherDivs = activeDivs.slice(1);
         const topCount = otherDivs[0][1].length;
         const candidateDivs = otherDivs.filter(([, list]) => list.length >= Math.max(1, topCount - 1));
@@ -1893,8 +1890,16 @@
         pairs.push({ a, b, diffDiv: divAKey !== normalizeDiv(b.division) });
       }
 
-      const unpaired = [...byDiv.values()].flat();
-      return { pairs, unpaired };
+      const remaining = [...byDiv.values()].flat();
+      while (remaining.length >= 2) {
+        const a = remaining.pop();
+        const b = remaining.pop();
+        const divA = normalizeDiv(a.division);
+        const divB = normalizeDiv(b.division);
+        pairs.push({ a, b, diffDiv: Boolean(divA && divB && divA !== divB) });
+      }
+
+      return { pairs, unpaired: remaining };
     }
 
     function generateRandomPairs(silent = false) {
@@ -1902,7 +1907,7 @@
         pairingList = [];
         spotlightPairIndex = null;
         renderPairingBubbles();
-        if (!silent) alert('Butuh minimal 2 peserta aktif yang sudah memilih divisi untuk membuat pairing.');
+        if (!silent) alert('Butuh minimal 2 peserta aktif untuk membuat pairing.');
         return;
       }
 
@@ -1922,11 +1927,12 @@
       document.getElementById('btn-open-spotlight').classList.add('hidden');
 
       const subEl = document.getElementById('pairing-subtitle');
+      const crossCount = pairs.filter(p => p.diffDiv).length;
       if (unpaired.length) {
         const names = unpaired.map(u => `${firstNameOf(u)} (${u.division || '-'})`).join(', ');
-        subEl.textContent = `Pairing lintas divisi realtime • Sisa belum berpasangan (divisi sama/ganjil): ${names}`;
+        subEl.textContent = `Mode cek prototipe: ${pairs.length} pair aktif (${crossCount} lintas divisi) • Sisa ganjil: ${names}`;
       } else {
-        subEl.textContent = `Semua ${pairingList.length} pair berhasil dipasangkan LINTAS DIVISI • Klik "Pilih 1 Bubble Acak" untuk maju!`;
+        subEl.textContent = `Mode cek prototipe: ${pairs.length} pair aktif (${crossCount} lintas divisi) • Klik "Pilih 1 Bubble Acak" untuk maju!`;
       }
 
       renderPairingBubbles();
@@ -2000,7 +2006,6 @@
     function pickRandomSpotlightBubble() {
       if (isSpinningSpotlight || !pairingList.length) return;
 
-      // Utamakan bubble yang belum dibuka; jika semua sudah dibuka, izinkan semua bubble terpilih lagi
       const unrevealedIndices = pairingList
         .map((p, idx) => (!revealedPairIds.has(p.id) ? idx : -1))
         .filter(idx => idx !== -1);
