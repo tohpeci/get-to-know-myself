@@ -1304,79 +1304,96 @@
       const statusEl = document.getElementById('submit-status');
       statusEl.textContent = 'Menyimpan hasil ke database...';
 
-      const res = calculateDISC();
-      const payload = {
-        full_name: participant.name,
-        division: participant.division,
-        email: participant.email,
-        primary_letter: res.primary,
-        full_type: res.fullType,
-        type_title: res.typeTitle,
-        animal_name: res.animalName,
-        score_d: res.rawPoints.D,
-        score_i: res.rawPoints.I,
-        score_s: res.rawPoints.S,
-        score_c: res.rawPoints.C,
-        pct_d: res.pct.D,
-        pct_i: res.pct.I,
-        pct_s: res.pct.S,
-        pct_c: res.pct.C,
-        raw_answers: answers,
-        is_test: false
-      };
-
-      lastDbError = '';
-      const { data, error } = await insertDiscWithRetry(payload, 2);
-
-      let savedId;
-      let isLocalOnly = false;
-
-      if (!error && data && data.id) {
-        savedId = data.id;
-        await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
-        const savedRecord = { ...data, result_url: buildResultLink(data.id) };
-        const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
-        localList.push(savedRecord);
-        localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
-      } else {
-        isLocalOnly = true;
-        savedId = 'local-' + Date.now();
-        lastDbError = error?.message || 'Gagal simpan ke Supabase';
-        const fallbackRecord = {
-          id: savedId,
-          created_at: new Date().toISOString(),
-          result_url: buildResultLink(savedId),
-          sync_error: lastDbError,
-          ...payload
+      try {
+        const res = calculateDISC();
+        const payload = {
+          full_name: participant.name,
+          division: participant.division,
+          email: participant.email,
+          primary_letter: res.primary,
+          full_type: res.fullType,
+          type_title: res.typeTitle,
+          animal_name: res.animalName,
+          score_d: res.rawPoints.D,
+          score_i: res.rawPoints.I,
+          score_s: res.rawPoints.S,
+          score_c: res.rawPoints.C,
+          pct_d: res.pct.D,
+          pct_i: res.pct.I,
+          pct_s: res.pct.S,
+          pct_c: res.pct.C,
+          raw_answers: answers,
+          is_test: false
         };
-        saveUnsyncedRecord(fallbackRecord);
+
+        lastDbError = '';
+        const { data, error } = await insertDiscWithRetry(payload, 2);
+
+        let savedId;
+        let isLocalOnly = false;
+
+        if (!error && data && data.id) {
+          savedId = data.id;
+          const targetUrl = buildResultLink(savedId);
+
+          // Non-blocking background update so mobile never gets stuck
+          try {
+            sb.from('disc_results')
+              .update({ result_url: targetUrl })
+              .eq('id', data.id)
+              .then(() => {});
+          } catch (_) {}
+
+          const savedRecord = { ...data, result_url: targetUrl };
+          const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
+          localList.push(savedRecord);
+          localStorage.setItem('gos_disc_backup', JSON.stringify(localList));
+        } else {
+          isLocalOnly = true;
+          savedId = 'local-' + Date.now();
+          lastDbError = error?.message || 'Gagal simpan ke Supabase';
+          const fallbackRecord = {
+            id: savedId,
+            created_at: new Date().toISOString(),
+            result_url: buildResultLink(savedId),
+            sync_error: lastDbError,
+            ...payload
+          };
+          saveUnsyncedRecord(fallbackRecord);
+        }
+
+        latestSavedId = savedId;
+        latestSavedIsLocal = isLocalOnly;
+
+        const tp = TYPES_16[res.fullType] || TYPES_16[res.primary] || TYPES_16.SC;
+        document.getElementById('popup-greeting').textContent = `${participant.name} • ${participant.division}`;
+        document.getElementById('popup-result-title').textContent = `${tp.code}: ${tp.title}`;
+        document.getElementById('popup-animal-label').textContent = `Maskot: ${tp.animal}`;
+
+        const syncBadge = document.getElementById('popup-sync-badge');
+        if (isLocalOnly) {
+          syncBadge.className = 'text-[11px] font-bold text-amber-800 mb-5';
+          syncBadge.textContent = `⚠️ Belum masuk panitia (${lastDbError}) — bisa kirim ulang di halaman hasil`;
+        } else {
+          syncBadge.className = 'text-[11px] font-bold text-emerald-700 mb-5';
+          syncBadge.textContent = '✓ Tersimpan ke database panitia';
+        }
+
+        const animalBox = document.getElementById('popup-animal-box');
+        animalBox.innerHTML = `<span class="animal-friendly">${tp.emoji}</span>`;
+        animalBox.style.backgroundColor = tp.bg;
+        animalBox.style.borderColor = tp.color;
+
+        document.getElementById('popup-modal').classList.remove('hidden');
+      } catch (err) {
+        lastDbError = err?.message || 'Terjadi kendala saat menyimpan';
+        statusEl.textContent = `Gagal: ${lastDbError}`;
+      } finally {
+        isSubmitting = false;
+        if (statusEl.textContent === 'Menyimpan hasil ke database...') {
+          statusEl.textContent = '';
+        }
       }
-
-      latestSavedId = savedId;
-      latestSavedIsLocal = isLocalOnly;
-
-      const tp = TYPES_16[res.fullType] || TYPES_16[res.primary] || TYPES_16.SC;
-      document.getElementById('popup-greeting').textContent = `${participant.name} • ${participant.division}`;
-      document.getElementById('popup-result-title').textContent = `${tp.code}: ${tp.title}`;
-      document.getElementById('popup-animal-label').textContent = `Maskot: ${tp.animal}`;
-
-      const syncBadge = document.getElementById('popup-sync-badge');
-      if (isLocalOnly) {
-        syncBadge.className = 'text-[11px] font-bold text-amber-800 mb-5';
-        syncBadge.textContent = `⚠️ Belum masuk panitia (${lastDbError}) — bisa kirim ulang di halaman hasil`;
-      } else {
-        syncBadge.className = 'text-[11px] font-bold text-emerald-700 mb-5';
-        syncBadge.textContent = '✓ Tersimpan ke database panitia';
-      }
-
-      const animalBox = document.getElementById('popup-animal-box');
-      animalBox.innerHTML = `<span class="animal-friendly">${tp.emoji}</span>`;
-      animalBox.style.backgroundColor = tp.bg;
-      animalBox.style.borderColor = tp.color;
-
-      document.getElementById('popup-modal').classList.remove('hidden');
-      isSubmitting = false;
-      statusEl.textContent = '';
     }
 
     function handlePopupBackdrop(event) {
@@ -1430,7 +1447,9 @@
 
       const { data, error } = await insertDiscWithRetry(payload, 2);
       if (!error && data && data.id) {
-        await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
+        try {
+          sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).then(() => {});
+        } catch (_) {}
         removeUnsyncedRecord(activeResultUser.id);
         latestSavedId = data.id;
         latestSavedIsLocal = false;
