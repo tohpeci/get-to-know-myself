@@ -305,6 +305,9 @@
             class="w-full py-3.5 px-6 rounded-2xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 font-bold text-sm shadow-md transition active:scale-[0.99]">
             Mulai Sekarang →
           </button>
+          <p class="text-center text-[11px] font-semibold tracking-wide text-[#4F685A] pt-0.5">
+            #ItsNot AboutYou
+          </p>
         </form>
       </div>
     </section>
@@ -395,7 +398,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi & cara kerja paling mirip:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -516,7 +519,10 @@
     <section id="view-admin" class="hidden space-y-6">
       <div id="admin-toolbar" class="jungle-card rounded-3xl p-6 shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="px-2.5 py-1 rounded-full bg-[#143628] text-amber-100 text-[11px] font-bold">PANEL PANITIA</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-[#143628] text-amber-100 text-[11px] font-bold">PANEL PANITIA</span>
+            <span class="text-[11px] font-semibold tracking-wide text-[#4F685A]">#ItsNot AboutYou</span>
+          </div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E] mt-1">Rekap Peserta DISCover You!</h2>
           <p class="text-xs text-[#4F685A]">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
         </div>
@@ -534,7 +540,7 @@
         <div class="inline-flex rounded-2xl bg-[#FCFDF9] p-1.5 border border-[#C6DAC9] shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#143628] text-amber-50 transition cursor-pointer">
-            📋 Rekap & Grouping
+            📋 Rekap &amp; Grouping
           </button>
           <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold text-[#4F685A] hover:bg-[#EDF4EA] transition cursor-pointer">
@@ -609,7 +615,7 @@
                   <th class="py-3 px-2">Divisi</th>
                   <th class="py-3 px-2">Email</th>
                   <th class="py-3 px-2">Huruf</th>
-                  <th class="py-3 px-2">Tipe & Maskot</th>
+                  <th class="py-3 px-2">Tipe &amp; Maskot</th>
                   <th class="py-3 px-2">Skor (%)</th>
                   <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
                 </tr>
@@ -1174,7 +1180,6 @@
         const { data, error } = await sb.from('disc_results').insert([payload]).select().single();
         if (!error && data) {
           savedId = data.id;
-          // Jika kolom result_url berupa kolom biasa (bukan GENERATED ALWAYS), update otomatis
           await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
         } else if (error) {
           lastDbError = error.message || 'Gagal simpan ke Supabase';
@@ -1412,9 +1417,9 @@
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
             <span>« Strongly</span>
-            <span>< Leaning</span>
+            <span>&lt; Leaning</span>
             <span class="bg-[#E5F1E5] text-[#1F5137] rounded-t-lg py-1">Balanced</span>
-            <span>Leaning ></span>
+            <span>Leaning &gt;</span>
             <span>Strongly »</span>
           </div>
           <div class="col-span-3"></div>
@@ -1938,8 +1943,8 @@
             <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA} • ${tpA.code}</textPath>
           </text>
 
-          <text x="86" y="132" text-anchor="middle" dominant-baseline="central" font-size="44">${tpA.emoji}</text>
-          <text x="174" y="132" text-anchor="middle" dominant-baseline="central" font-size="44">${tpB.emoji}</text>
+          <text x="130" y="84" text-anchor="middle" dominant-baseline="central" font-size="38">${tpA.emoji}</text>
+          <text x="130" y="176" text-anchor="middle" dominant-baseline="central" font-size="38">${tpB.emoji}</text>
 
           <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5"
                 paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
@@ -2001,7 +2006,7 @@
         <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-[#143628] text-amber-50 text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
           <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
           <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
-          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme & cara kerja paling mirip.</div>
+          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
         </div>
       `;
     }
