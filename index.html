@@ -1911,12 +1911,13 @@
       }
 
       const afterCutoff = applyCutoffFilter(rawRecords);
-      const seenKeys = new Set();
+      // Tampilkan semua submission termasuk yang email-nya sama (dedup hanya per r.id)
+      const seenIds = new Set();
       adminRecords = afterCutoff.filter(r => {
-        const key = (r.email || r.full_name || r.id || '').toString().trim().toLowerCase();
+        const key = String(r.id ?? '');
         if (!key) return true;
-        if (seenKeys.has(key)) return false;
-        seenKeys.add(key);
+        if (seenIds.has(key)) return false;
+        seenIds.add(key);
         return true;
       });
 
