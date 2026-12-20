@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DISCover You! — GOS Jungle Edition</title>
+  <title>DISCover You! — GOS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,12 +12,11 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --jungle-bg: #F1F5EE;
+      --jungle-bg: #EAF1E7;
       --jungle-surface: #FCFDF9;
       --jungle-canopy: #143628;
       --jungle-moss: #2F6F4E;
       --jungle-leaf: #4D8B63;
-      --jungle-sand: #E6DEC8;
       --jungle-border: #CFE0D2;
       --jungle-ink: #132A1E;
       --jungle-muted: #4F685A;
@@ -26,10 +25,43 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: var(--jungle-bg);
       background-image:
-        radial-gradient(circle at 8% 12%, rgba(77, 139, 99, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 92% 18%, rgba(20, 54, 40, 0.10) 0%, transparent 44%),
-        radial-gradient(circle at 52% 96%, rgba(217, 155, 67, 0.12) 0%, transparent 48%);
+        radial-gradient(circle at 10% 10%, rgba(47, 111, 78, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 90% 14%, rgba(20, 54, 40, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 95%, rgba(198, 146, 58, 0.16) 0%, transparent 52%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%232F6F4E' stroke-opacity='0.09' stroke-width='2'%3E%3Cpath d='M35 195 C30 135, 65 95, 118 75 C95 125, 82 162, 35 195 Z'/%3E%3Cpath d='M185 185 C155 140, 145 92, 165 40 C192 85, 206 132, 185 185 Z'/%3E%3Cpath d='M15 65 C55 58, 86 72, 106 102 C68 106, 38 96, 15 65 Z'/%3E%3C/g%3E%3C/svg%3E");
       color: var(--jungle-ink);
+      position: relative;
+      overflow-x: hidden;
+    }
+    .jungle-ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .jungle-canopy-glow {
+      position: absolute;
+      inset-x: -10%;
+      top: -60px;
+      height: 220px;
+      background: radial-gradient(ellipse at center, rgba(20, 54, 40, 0.14) 0%, rgba(47, 111, 78, 0.06) 55%, transparent 75%);
+      filter: blur(18px);
+    }
+    .jungle-mascot-float {
+      position: absolute;
+      font-size: clamp(1.75rem, 3vw, 2.6rem);
+      opacity: 0.22;
+      filter: saturate(0.85);
+      animation: mascotDrift var(--m-dur, 12s) ease-in-out var(--m-delay, 0s) infinite;
+    }
+    @keyframes mascotDrift {
+      0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+      50% { transform: translate(var(--m-x, 10px), var(--m-y, -14px)) rotate(5deg); }
+    }
+    header, main {
+      position: relative;
+      z-index: 10;
     }
     .jungle-card {
       background-color: var(--jungle-surface);
@@ -162,6 +194,19 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Ambient Jungle Mascots Background -->
+  <div class="jungle-ambient-layer" aria-hidden="true">
+    <div class="jungle-canopy-glow"></div>
+    <span class="jungle-mascot-float" style="top:12%; left:4%; --m-dur:13s; --m-delay:0s; --m-x:12px; --m-y:-12px;">🦁</span>
+    <span class="jungle-mascot-float" style="top:24%; right:5%; --m-dur:15s; --m-delay:1.5s; --m-x:-14px; --m-y:10px;">🦉</span>
+    <span class="jungle-mascot-float" style="top:52%; left:3%; --m-dur:14s; --m-delay:2.8s; --m-x:10px; --m-y:-16px;">🦫</span>
+    <span class="jungle-mascot-float" style="top:64%; right:4%; --m-dur:12s; --m-delay:0.8s; --m-x:-12px; --m-y:-10px;">🦊</span>
+    <span class="jungle-mascot-float" style="bottom:12%; left:8%; --m-dur:16s; --m-delay:3.2s; --m-x:14px; --m-y:-8px;">🦙</span>
+    <span class="jungle-mascot-float" style="bottom:16%; right:9%; --m-dur:13.5s; --m-delay:2s; --m-x:-10px; --m-y:-14px;">🐻</span>
+    <span class="jungle-mascot-float" style="top:38%; left:13%; --m-dur:17s; --m-delay:4s; --m-x:8px; --m-y:12px;">🦅</span>
+    <span class="jungle-mascot-float" style="top:80%; right:22%; --m-dur:14.5s; --m-delay:1.2s; --m-x:12px; --m-y:-12px;">🐿️</span>
+  </div>
+
   <header class="w-full bg-[#F5F9F2]/90 backdrop-blur border-b border-[#C6DAC9] sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
@@ -170,8 +215,8 @@
           <span style="display:none;" class="text-amber-200 font-extrabold italic tracking-wider text-sm">GOS</span>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#132A1E]">DISCover You! <span class="text-[11px] font-bold text-[#2F6F4E]">🌿 Jungle</span></h1>
-          <p class="text-[11px] text-[#4F685A] hidden sm:block">Quick Check-in • Raker Edition</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#132A1E]">DISCover You!</h1>
+          <p class="text-[11px] text-[#4F685A] hidden sm:block">Quick Check-in</p>
         </div>
       </div>
       <div id="header-badge" class="text-xs font-semibold text-[#4F685A]"></div>
@@ -193,7 +238,7 @@
           Let's take the test and discover yourself further!
         </p>
         <p class="text-sm text-[#4F685A] leading-relaxed mb-6">
-          Kenali gaya kerja, kekuatan utama, dan ritme keseharianmu bareng tim. Nggak ada jawaban benar atau salah—pilih aja yang paling sesuai sama dirimu.
+          Nggak ada jawaban benar atau salah—pilih aja yang paling sesuai sama dirimu
         </p>
 
         <div class="bg-[#EDF4EA] rounded-2xl p-4 sm:p-5 border border-[#C6DAC9] mb-6 space-y-3">
@@ -233,21 +278,21 @@
             <select id="input-division" required
               class="w-full px-4 py-3 rounded-xl border border-[#B8D0BC] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2F6F4E]">
               <option value="" disabled selected>Pilih divisi...</option>
-              <option value="Finance">Finance</option>
-              <option value="Operations">Operations</option>
-              <option value="Community">Community</option>
-              <option value="Creative">Creative</option>
-              <option value="Graphic Designer">Graphic Designer</option>
-              <option value="Business Development">Business Development</option>
-              <option value="Legal">Legal</option>
-              <option value="Sponsor">Sponsor</option>
-              <option value="HRGA">HRGA</option>
-              <option value="Expansion">Expansion</option>
               <option value="Apparel">Apparel</option>
-              <option value="Govrel">Govrel</option>
-              <option value="Tech Support">Tech Support</option>
+              <option value="Business Development">Business Development</option>
               <option value="C-Level">C-Level</option>
               <option value="CEO Officer">CEO Officer</option>
+              <option value="Community">Community</option>
+              <option value="Creative">Creative</option>
+              <option value="Expansion">Expansion</option>
+              <option value="Finance">Finance</option>
+              <option value="Govrel">Govrel</option>
+              <option value="Graphic Designer">Graphic Designer</option>
+              <option value="HRGA">HRGA</option>
+              <option value="Legal">Legal</option>
+              <option value="Operations">Operations</option>
+              <option value="Sponsor">Sponsor</option>
+              <option value="Tech Support">Tech Support</option>
             </select>
           </div>
           <div>
@@ -471,7 +516,7 @@
     <section id="view-admin" class="hidden space-y-6">
       <div id="admin-toolbar" class="jungle-card rounded-3xl p-6 shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="px-2.5 py-1 rounded-full bg-[#143628] text-amber-100 text-[11px] font-bold">PANEL PANITIA • JUNGLE</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#143628] text-amber-100 text-[11px] font-bold">PANEL PANITIA</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E] mt-1">Rekap Peserta DISCover You!</h2>
           <p class="text-xs text-[#4F685A]">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
         </div>
@@ -580,7 +625,7 @@
         <div class="rounded-3xl p-5 sm:p-6 border border-[#B8D4BC] shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
              style="background: linear-gradient(135deg, #DCECE0 0%, #F4F7EB 55%, #E7F2EF 100%);">
           <div>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Random Pairing Bubbles 🌴</h3>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Random Pairing Bubbles</h3>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1875,8 +1920,8 @@
           <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5">
             <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA} • ${tpA.code}</textPath>
           </text>
-          <text x="86" y="132" text-anchor="middle" dominant-baseline="central" font-size="40">${tpA.emoji}</text>
-          <text x="174" y="132" text-anchor="middle" dominant-baseline="central" font-size="40">${tpB.emoji}</text>
+          <text x="86" y="132" text-anchor="middle" dominant-baseline="central" font-size="44">${tpA.emoji}</text>
+          <text x="174" y="132" text-anchor="middle" dominant-baseline="central" font-size="44">${tpB.emoji}</text>
           <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5">
             <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${nameB} • ${tpB.code}</textPath>
           </text>
@@ -2051,13 +2096,13 @@
 
       if (!stageRevealed) {
         comparePanel.classList.add('hidden');
+        revealBtn.classList.remove('hidden');
         revealBtn.disabled = isDrumRolling;
         revealBtn.textContent = isDrumRolling ? '🥁' : '✦';
         return;
       }
 
-      revealBtn.disabled = false;
-      revealBtn.textContent = '✓';
+      revealBtn.classList.add('hidden');
 
       const specA = computeUserSpectrum(a, tpA);
       const specB = computeUserSpectrum(b, tpB);
