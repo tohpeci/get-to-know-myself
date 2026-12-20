@@ -39,6 +39,14 @@
     .animate-pop {
       animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @keyframes bubbleMorphIn {
+      0% { transform: scale(0.55) rotate(-6deg); opacity: 0; filter: blur(4px); }
+      65% { transform: scale(1.04) rotate(1deg); opacity: 1; filter: blur(0px); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
+    }
+    .bubble-morph-in {
+      animation: bubbleMorphIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     @keyframes floatBubble {
       0% { transform: translate(0px, 0px) scale(1); }
       33% { transform: translate(var(--drift-x, 8px), var(--drift-y, -12px)) scale(1.03); }
@@ -59,11 +67,11 @@
     /* Animasi interaksi maskot */
     @keyframes hugLeft {
       0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
-      45%, 65% { transform: translateX(24px) rotate(10deg) scale(1.1); }
+      45%, 65% { transform: translateX(22px) rotate(10deg) scale(1.1); }
     }
     @keyframes hugRight {
       0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
-      45%, 65% { transform: translateX(-24px) rotate(-10deg) scale(1.1); }
+      45%, 65% { transform: translateX(-22px) rotate(-10deg) scale(1.1); }
     }
     @keyframes balanceLeft {
       0%, 100% { transform: translateY(4px) rotate(-4deg); }
@@ -75,16 +83,16 @@
     }
     @keyframes relayLeft {
       0%, 100% { transform: translateX(0) scale(1); }
-      50% { transform: translateX(14px) scale(1.08); }
+      50% { transform: translateX(12px) scale(1.08); }
     }
     @keyframes relayRight {
       0%, 100% { transform: translateX(0) scale(1); }
-      50% { transform: translateX(-14px) scale(1.08); }
+      50% { transform: translateX(-12px) scale(1.08); }
     }
     @keyframes sparkPulse {
-      0%, 35% { transform: scale(0.6) rotate(0deg); opacity: 0.35; }
-      60% { transform: scale(1.25) rotate(90deg); opacity: 1; }
-      100% { transform: scale(0.75) rotate(180deg); opacity: 0.5; }
+      0%, 35% { transform: scale(0.65) rotate(0deg); opacity: 0.4; }
+      60% { transform: scale(1.22) rotate(90deg); opacity: 1; }
+      100% { transform: scale(0.8) rotate(180deg); opacity: 0.55; }
     }
     .anim-hug-l { display: inline-block; animation: hugLeft 2.2s ease-in-out infinite; }
     .anim-hug-r { display: inline-block; animation: hugRight 2.2s ease-in-out infinite; }
@@ -449,6 +457,10 @@
           <p class="text-xs text-slate-500">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-toggle-bgm" onclick="toggleAdminBGM()"
+            class="px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold cursor-pointer">
+            🎵 BGM: Off
+          </button>
           <button type="button" onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50">↻ Refresh Data</button>
           <button type="button" onclick="exportXLSX()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ Export Excel (.XLSX)</button>
         </div>
@@ -549,13 +561,7 @@
         <div class="rounded-3xl p-5 sm:p-6 border border-indigo-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
              style="background: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 50%, #ECFEFF 100%);">
           <div>
-            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
-              Cross-Division • 2-2 Pairing
-            </span>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Random Pairing Bubbles</h3>
-            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Diprioritaskan beda divisi. Klik bubble untuk lihat nama melengkung, lalu klik ✦ untuk drum roll 3 detik &amp; pecah konfeti.
-            </p>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Random Pairing Bubbles</h3>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -582,7 +588,7 @@
 
   </main>
 
-  <!-- MODAL STAGE: CURVED NAMES -> CLICK ✦ FOR 3s DRUM ROLL & CONFETTI -> REVEAL -->
+  <!-- MODAL STAGE: 1 LINGKARAN (ATAS-BAWAH) + TOMBOL ✦ DI TENGAH -> DRUM ROLL 3s -> REVEAL -->
   <div id="pairing-stage-modal" onclick="handlePairingBackdrop(event)"
        class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div id="pairing-stage-card"
@@ -594,37 +600,29 @@
         ✕
       </button>
 
-      <!-- KONTEN UTAMA STAGE -->
       <div id="stage-main-content" class="relative z-20">
-        <!-- SAMPING KANAN - KIRI -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-2">
-          <div id="stage-left-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
-
-          <div class="flex flex-col items-center gap-2 z-10 shrink-0">
-            <button type="button" id="btn-reveal-compare" onclick="startDrumRollAndReveal()" aria-label="Drum Roll & Buka Perbandingan DISC"
-              class="w-16 h-16 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-2xl font-extrabold shadow-xl ring-4 ring-white flex items-center justify-center transition active:scale-95 cursor-pointer">
-              ✦
-            </button>
-            <div id="stage-div-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border"></div>
-          </div>
-
-          <div id="stage-right-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
+        <!-- 1 LINGKARAN UTAMA + TOMBOL ✦ DI TENGAH -->
+        <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto mt-2 flex items-center justify-center">
+          <div id="stage-single-circle-wrap" class="w-full h-full bubble-morph-in"></div>
+          <button type="button" id="btn-reveal-compare" onclick="startDrumRollAndReveal()" aria-label="Drum Roll & Buka Perbandingan DISC"
+            class="absolute z-20 w-16 h-16 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-2xl font-extrabold shadow-xl ring-4 ring-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+            ✦
+          </button>
         </div>
 
-        <!-- OVERLAY DRUM ROLL 3 DETIK (MUNCUL SAAT TOMBOL ✦ DIKLIK) -->
-        <div id="stage-drum-overlay" class="hidden mt-6 py-7 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center text-center shadow-inner">
-          <div id="drum-balloon" class="w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-3">
+        <!-- OVERLAY DRUM ROLL 3 DETIK (TANPA TEKS SIAP-SIAP PECAH) -->
+        <div id="stage-drum-overlay" class="hidden mt-6 py-6 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center text-center shadow-inner">
+          <div id="drum-balloon" class="w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-2">
             <span class="text-3xl">🥁</span>
           </div>
           <p id="drum-countdown" class="text-2xl font-extrabold tracking-wider tabnums">3</p>
-          <p class="text-xs text-slate-300 mt-0.5">Drum roll... siap-siap pecah!</p>
         </div>
 
-        <!-- PANEL HASIL: GAUGE MERAH SOFT -> HIJAU + INTERAKSI MASKOT + 2 KARTU KOLABORASI -->
+        <!-- PANEL HASIL -->
         <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5 animate-pop">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <!-- GAUGE METER PERSENTASE (MERAH SOFT -> HIJAU, TANPA HATI) -->
-            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-slate-50 border border-slate-200/80 flex flex-col items-center"></div>
+            <!-- GAUGE + HOVER INFO -->
+            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-slate-50 border border-slate-200/80 flex flex-col items-center relative group"></div>
 
             <!-- ANIMASI INTERAKSI MASKOT KONTEKSTUAL -->
             <div id="stage-dyn-box" class="md:col-span-7 rounded-2xl p-4 bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center"></div>
@@ -810,9 +808,14 @@
     let isDrumRolling = false;
     let drumInterval = null;
 
+    // Admin BGM State (Web Audio API)
+    let bgmEnabled = false;
+    let bgmCtx = null;
+    let bgmTimer = null;
+
     const BUBBLE_PALETTES = [
-      { bg: '#D1FAE5', border: '#10B981', text: '#064E3B' },
       { bg: '#FEF3C7', border: '#F59E0B', text: '#78350F' },
+      { bg: '#D1FAE5', border: '#10B981', text: '#064E3B' },
       { bg: '#E0F2FE', border: '#0EA5E9', text: '#0C4A6E' },
       { bg: '#EDE9FE', border: '#8B5CF6', text: '#4C1D95' },
       { bg: '#FFE4E6', border: '#F43F5E', text: '#881337' },
@@ -827,8 +830,68 @@
     ];
 
     // =========================================================
-    // 5. ROUTING
+    // 5. ROUTING & BGM KHUSUS ADMIN
     // =========================================================
+    function stopAdminBGM() {
+      bgmEnabled = false;
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      if (bgmCtx) {
+        try { bgmCtx.close(); } catch (_) {}
+        bgmCtx = null;
+      }
+      const btn = document.getElementById('btn-toggle-bgm');
+      if (btn) btn.textContent = '🎵 BGM: Off';
+    }
+
+    function toggleAdminBGM() {
+      if (bgmEnabled) {
+        stopAdminBGM();
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        bgmCtx = new AudioCtx();
+        bgmEnabled = true;
+        const btn = document.getElementById('btn-toggle-bgm');
+        if (btn) btn.textContent = '🎵 BGM: On';
+
+        // Chord progression ambient lembut (C maj7 -> A min7 -> F maj7 -> G6)
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 349.23],
+          [196.00, 246.94, 293.66, 329.63]
+        ];
+        let step = 0;
+
+        const playChord = () => {
+          if (!bgmEnabled || !bgmCtx) return;
+          const now = bgmCtx.currentTime;
+          const chord = chords[step % chords.length];
+          chord.forEach((freq, idx) => {
+            const osc = bgmCtx.createOscillator();
+            const gain = bgmCtx.createGain();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.016, now + 0.45);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+            osc.connect(gain);
+            gain.connect(bgmCtx.destination);
+            osc.start(now);
+            osc.stop(now + 3.2);
+          });
+          step++;
+        };
+
+        playChord();
+        bgmTimer = setInterval(playChord, 3000);
+      } catch (_) {
+        stopAdminBGM();
+      }
+    }
+
     function handleRoute() {
       const hash = window.location.hash || '';
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
@@ -837,16 +900,19 @@
         document.getElementById('view-admin').classList.remove('hidden');
         document.getElementById('header-badge').textContent = 'Panel Panitia';
         loadAdminData();
-      } else if (hash.startsWith('#result')) {
-        document.body.classList.remove('present-mode');
-        document.getElementById('view-result').classList.remove('hidden');
-        const params = new URLSearchParams(hash.split('?')[1] || '');
-        const id = params.get('id');
-        loadResultPage(id);
       } else {
-        document.body.classList.remove('present-mode');
-        document.getElementById('view-intro').classList.remove('hidden');
-        document.getElementById('header-badge').textContent = '25 Pertanyaan';
+        stopAdminBGM();
+        if (hash.startsWith('#result')) {
+          document.body.classList.remove('present-mode');
+          document.getElementById('view-result').classList.remove('hidden');
+          const params = new URLSearchParams(hash.split('?')[1] || '');
+          const id = params.get('id');
+          loadResultPage(id);
+        } else {
+          document.body.classList.remove('present-mode');
+          document.getElementById('view-intro').classList.remove('hidden');
+          document.getElementById('header-badge').textContent = '25 Pertanyaan';
+        }
       }
     }
     window.addEventListener('hashchange', handleRoute);
@@ -1652,7 +1718,7 @@
     }
 
     // =========================================================
-    // 11. RANDOM PAIRING: BEDA DIVISI + CURVED NAMES + 3s DRUM ROLL
+    // 11. RANDOM PAIRING: 1 LINGKARAN + TRANSISI + DRUM ROLL 3s
     // =========================================================
     function normalizeDiv(d) {
       return (d || '').toString().trim().toLowerCase();
@@ -1688,8 +1754,7 @@
         pairs.push({ a, b, diffDiv });
       }
 
-      const solo = remaining.length === 1 ? remaining[0] : null;
-      return { pairs, solo };
+      return { pairs };
     }
 
     function generateRandomPairs(silent = false) {
@@ -1700,13 +1765,12 @@
         return;
       }
 
-      const { pairs, solo } = buildCrossDivisionPairs(adminRecords);
+      const { pairs } = buildCrossDivisionPairs(adminRecords);
       pairingList = pairs.map((p, idx) => ({
         id: `pair-${idx + 1}`,
         number: idx + 1,
         members: [p.a, p.b],
         diffDiv: p.diffDiv,
-        solo: idx === pairs.length - 1 ? solo : null,
         palette: BUBBLE_PALETTES[idx % BUBBLE_PALETTES.length],
         sizeClass: BUBBLE_SIZES[(idx * 3 + Math.floor(Math.random() * BUBBLE_SIZES.length)) % BUBBLE_SIZES.length]
       }));
@@ -1797,6 +1861,13 @@
 
       document.getElementById('stage-drum-overlay').classList.add('hidden');
       document.getElementById('pairing-stage-modal').classList.remove('hidden');
+
+      // Transisi morph saat balon diklik (tidak langsung snap)
+      const wrap = document.getElementById('stage-single-circle-wrap');
+      wrap.classList.remove('bubble-morph-in');
+      void wrap.offsetWidth;
+      wrap.classList.add('bubble-morph-in');
+
       renderPairingStage();
     }
 
@@ -1822,55 +1893,53 @@
       return TYPES_16[user.full_type] || TYPES_16[grp] || TYPES_16.SC;
     }
 
-    function buildCurvedCircleSVG(person, tp, palette, revealed, side) {
-      const stroke = revealed ? tp.color : palette.border;
-      const fill = revealed ? tp.bg : palette.bg;
-      const displayName = (person.full_name || '').toUpperCase();
-      const firstName = ((person.full_name || '').split(' ')[0] || '').toUpperCase();
-      const pathId = `arc-${side}-${activePairIndex}-${revealed ? 'open' : 'closed'}`;
+    // 1 lingkaran saja: nama di atas melengkung, nama di bawah melengkung, tombol ✦ di tengah
+    function buildSinglePairCircleSVG(a, b, tpA, tpB, palette, revealed) {
+      const nameA = ((a.full_name || '').split(' ')[0] || a.full_name || '').toUpperCase();
+      const nameB = ((b.full_name || '').split(' ')[0] || b.full_name || '').toUpperCase();
+      const stroke = revealed ? '#0F172A' : palette.border;
+      const fill = palette.bg;
+      const pathId = `single-arc-${activePairIndex}-${revealed ? 'open' : 'closed'}`;
 
       if (!revealed) {
-        // Nama melengkung mengikuti sisi atas & bawah lingkaran (seperti referensi amel / abby)
-        const topText = displayName.length > 16 ? firstName : displayName;
-        const botText = (person.division || '').toUpperCase();
-        const fontSize = topText.length > 12 ? 12 : 14;
         return `
-          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
+          <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-md">
             <defs>
-              <path id="${pathId}-top" d="M 34,112 A 76,76 0 0,1 186,112" />
-              <path id="${pathId}-bot" d="M 38,118 A 72,72 0 0,0 182,118" />
+              <path id="${pathId}-top" d="M 36,130 A 94,94 0 0,1 224,130" />
+              <path id="${pathId}-bot" d="M 40,136 A 90,90 0 0,0 220,136" />
             </defs>
-            <circle cx="110" cy="110" r="98" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-            <text font-size="${fontSize}" font-weight="800" fill="#0F172A" letter-spacing="2.5">
-              <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${topText}</textPath>
+            <circle cx="130" cy="130" r="118" fill="${fill}" stroke="${stroke}" stroke-width="6" />
+            <text font-size="18" font-weight="800" fill="#0F172A" letter-spacing="4">
+              <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA}</textPath>
             </text>
-            <text font-size="11" font-weight="700" fill="#475569" letter-spacing="2">
-              <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${botText}</textPath>
+            <text font-size="18" font-weight="800" fill="#0F172A" letter-spacing="4">
+              <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${nameB}</textPath>
             </text>
           </svg>
         `;
       }
 
       return `
-        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
+        <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-md">
           <defs>
-            <path id="${pathId}-top" d="M 34,112 A 76,76 0 0,1 186,112" />
-            <path id="${pathId}-bot" d="M 38,118 A 72,72 0 0,0 182,118" />
+            <path id="${pathId}-top" d="M 36,130 A 94,94 0 0,1 224,130" />
+            <path id="${pathId}-bot" d="M 40,136 A 90,90 0 0,0 220,136" />
           </defs>
-          <circle cx="110" cy="110" r="98" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-          <text font-size="14" font-weight="800" fill="#0F172A" letter-spacing="2.2">
-            <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${firstName}</textPath>
+          <circle cx="130" cy="130" r="118" fill="${fill}" stroke="${stroke}" stroke-width="6" />
+          <text font-size="15" font-weight="800" fill="#0F172A" letter-spacing="2.5">
+            <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA} • ${tpA.code}</textPath>
           </text>
-          <text x="110" y="112" text-anchor="middle" dominant-baseline="central" font-size="50">${tp.emoji}</text>
-          <text font-size="11.5" font-weight="800" fill="${tp.color}" letter-spacing="1.6">
-            <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${tp.code} • ${tp.animal}</textPath>
+          <text x="86" y="132" text-anchor="middle" dominant-baseline="central" font-size="40">${tpA.emoji}</text>
+          <text x="174" y="132" text-anchor="middle" dominant-baseline="central" font-size="40">${tpB.emoji}</text>
+          <text font-size="15" font-weight="800" fill="#0F172A" letter-spacing="2.5">
+            <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${nameB} • ${tpB.code}</textPath>
           </text>
         </svg>
       `;
     }
 
-    // Gauge merah soft -> amber -> hijau (tanpa emot love)
-    function buildSoftRedToGreenGaugeSVG(pct) {
+    // Gauge merah soft -> hijau + hover info singkat
+    function buildSoftRedToGreenGaugeSVG(pct, qA, qB) {
       const clamped = Math.max(0, Math.min(100, pct));
       const angleDeg = -180 + (clamped / 100) * 180;
       const rad = (angleDeg * Math.PI) / 180;
@@ -1879,12 +1948,12 @@
       const ny = cy + rNeedle * Math.sin(rad);
 
       const segments = [
-        { from: 180, to: 150, color: '#FECDD3' }, // merah soft
-        { from: 150, to: 120, color: '#FDA4AF' }, // rose soft
-        { from: 120, to: 90,  color: '#FDE68A' }, // kuning soft
-        { from: 90,  to: 60,  color: '#BEF264' }, // lime soft
-        { from: 60,  to: 30,  color: '#6EE7B7' }, // emerald soft
-        { from: 30,  to: 0,   color: '#10B981' }  // hijau match
+        { from: 180, to: 150, color: '#FECDD3' },
+        { from: 150, to: 120, color: '#FDA4AF' },
+        { from: 120, to: 90,  color: '#FDE68A' },
+        { from: 90,  to: 60,  color: '#BEF264' },
+        { from: 60,  to: 30,  color: '#6EE7B7' },
+        { from: 30,  to: 0,   color: '#10B981' }
       ];
 
       const polar = (deg, r) => {
@@ -1901,6 +1970,9 @@
       }).join('');
 
       const labelColor = clamped >= 65 ? '#047857' : clamped >= 40 ? '#B45309' : '#BE123C';
+      const note = qA === qB
+        ? 'Skor tinggi = gaya kerja mirip (cepat nyambung).'
+        : 'Skor lebih rendah = gaya kontras (sering saling melengkapi, mis. C & D).';
 
       return `
         <svg viewBox="0 0 260 144" class="w-full max-w-[245px] overflow-visible">
@@ -1908,9 +1980,13 @@
           <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#475569" stroke-width="7" stroke-linecap="round" />
           <circle cx="${cx}" cy="${cy}" r="11" fill="#0F172A" />
         </svg>
-        <div class="text-center -mt-1">
+        <div class="text-center -mt-1 flex items-center gap-1.5">
           <span class="text-xl font-extrabold tabnums" style="color:${labelColor}">${clamped}%</span>
-          <span class="text-[11px] font-bold text-slate-500 ml-1">Match</span>
+          <span class="text-[11px] font-bold text-slate-500">Match</span>
+          <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center cursor-help">i</span>
+        </div>
+        <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-64 p-2.5 rounded-xl bg-slate-900 text-white text-[11px] leading-snug shadow-xl z-40 pointer-events-none">
+          ${note}
         </div>
       `;
     }
@@ -2001,15 +2077,13 @@
       const tpA = getUserProfileMeta(a);
       const tpB = getUserProfileMeta(b);
 
-      document.getElementById('stage-left-wrap').innerHTML = buildCurvedCircleSVG(a, tpA, pair.palette, stageRevealed, 'left');
-      document.getElementById('stage-right-wrap').innerHTML = buildCurvedCircleSVG(b, tpB, pair.palette, stageRevealed, 'right');
+      document.getElementById('stage-single-circle-wrap').innerHTML =
+        buildSinglePairCircleSVG(a, b, tpA, tpB, pair.palette, stageRevealed);
 
-      const divBadge = document.getElementById('stage-div-badge');
       const comparePanel = document.getElementById('stage-compare-panel');
       const revealBtn = document.getElementById('btn-reveal-compare');
 
       if (!stageRevealed) {
-        divBadge.classList.add('hidden');
         comparePanel.classList.add('hidden');
         revealBtn.disabled = isDrumRolling;
         revealBtn.textContent = isDrumRolling ? '🥁' : '✦';
@@ -2018,11 +2092,6 @@
 
       revealBtn.disabled = false;
       revealBtn.textContent = '✓';
-      divBadge.textContent = pair.diffDiv ? 'Beda Divisi ✓' : 'Sama Divisi';
-      divBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
-        pair.diffDiv ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
-      }`;
-      divBadge.classList.remove('hidden');
 
       const specA = computeUserSpectrum(a, tpA);
       const specB = computeUserSpectrum(b, tpB);
@@ -2034,10 +2103,9 @@
       });
       const similarity = Math.max(18, Math.min(96, Math.round(100 - totalDiff / 7)));
 
-      document.getElementById('stage-gauge-box').innerHTML = buildSoftRedToGreenGaugeSVG(similarity);
+      document.getElementById('stage-gauge-box').innerHTML = buildSoftRedToGreenGaugeSVG(similarity, tpA.q, tpB.q);
 
       const dyn = getPairDynamics(tpA, tpB);
-      const soloNote = pair.solo ? ` (Wildcard terpisah: ${pair.solo.full_name}.)` : '';
 
       document.getElementById('stage-dyn-box').innerHTML = `
         <div class="relative flex items-center justify-center h-20 w-full">
@@ -2050,7 +2118,7 @@
       `;
 
       document.getElementById('stage-compliment-quote').textContent = dyn.complimentQuote;
-      document.getElementById('stage-compliment-detail').textContent = dyn.complimentDetail + soloNote;
+      document.getElementById('stage-compliment-detail').textContent = dyn.complimentDetail;
       document.getElementById('stage-needs-quote').textContent = dyn.needsQuote;
       document.getElementById('stage-needs-detail').textContent = dyn.needsDetail;
 
@@ -2078,7 +2146,6 @@
       comparePanel.classList.remove('hidden');
     }
 
-    // Drum roll 3 detik baru jalan saat tombol ✦ diklik
     function startDrumRollAndReveal() {
       if (activePairIndex === null || isDrumRolling) return;
       const pair = pairingList[activePairIndex];
@@ -2097,7 +2164,7 @@
       const balloon = document.getElementById('drum-balloon');
       const countdown = document.getElementById('drum-countdown');
 
-      balloon.className = 'w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-3';
+      balloon.className = 'w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-2';
       balloon.style.background = pair.palette.bg;
       balloon.style.borderColor = pair.palette.border;
       countdown.textContent = '3';
