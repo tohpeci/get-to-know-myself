@@ -56,12 +56,58 @@
       display: inline-block;
       animation: friendlyHug 2.4s ease-in-out infinite;
     }
-    @keyframes arrowPulse {
-      0%, 100% { transform: translateX(0); opacity: 0.85; }
-      50% { transform: translateX(3px); opacity: 1; }
+    @keyframes hugLeft {
+      0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+      45%, 65% { transform: translateX(26px) rotate(12deg) scale(1.12); }
     }
-    .arrow-pulse {
-      animation: arrowPulse 1.6s ease-in-out infinite;
+    @keyframes hugRight {
+      0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+      45%, 65% { transform: translateX(-26px) rotate(-12deg) scale(1.12); }
+    }
+    @keyframes heartPop {
+      0%, 35% { transform: translateY(6px) scale(0.4); opacity: 0; }
+      55% { transform: translateY(-10px) scale(1.25); opacity: 1; }
+      100% { transform: translateY(-22px) scale(0.9); opacity: 0; }
+    }
+    .hug-left {
+      display: inline-block;
+      animation: hugLeft 2.2s ease-in-out infinite;
+    }
+    .hug-right {
+      display: inline-block;
+      animation: hugRight 2.2s ease-in-out infinite;
+    }
+    .heart-pop {
+      display: inline-block;
+      animation: heartPop 2.2s ease-in-out infinite;
+    }
+    @keyframes drumShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.04); }
+      20% { transform: translate(-5px, 2px) rotate(-3deg) scale(1.08); }
+      40% { transform: translate(5px, -3px) rotate(3deg) scale(1.1); }
+      60% { transform: translate(-4px, -2px) rotate(-2deg) scale(1.09); }
+      80% { transform: translate(4px, 2px) rotate(2deg) scale(1.12); }
+    }
+    .drum-roll {
+      animation: drumShake 0.16s linear infinite;
+    }
+    @keyframes balloonPop {
+      0% { transform: scale(1.12); opacity: 1; }
+      60% { transform: scale(1.48); opacity: 0.7; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+    .balloon-pop {
+      animation: balloonPop 0.28s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx, 0px), var(--ty, 140px)) rotate(var(--rot, 360deg)) scale(0.6); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiFall var(--dur, 1.1s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     body.present-mode header {
       display: none;
@@ -111,7 +157,6 @@
           Kenali gaya kerja, kekuatan utama, dan ritme keseharianmu bareng tim. Nggak ada jawaban benar atau salah—pilih aja yang paling sesuai sama dirimu.
         </p>
 
-        <!-- PANDUAN MENGISI DI HALAMAN PERTAMA -->
         <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 mb-6 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Panduan Mengisi</p>
@@ -180,7 +225,7 @@
       </div>
     </section>
 
-    <!-- VIEW 2: 25 QUESTIONS QUIZ (AUTO-ADVANCE) -->
+    <!-- VIEW 2: 25 QUESTIONS QUIZ -->
     <section id="view-quiz" class="hidden max-w-xl mx-auto">
       <div class="mb-5">
         <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-2 tabnums">
@@ -396,7 +441,6 @@
         </div>
       </div>
 
-      <!-- SUB-NAV PANEL PANITIA -->
       <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200/80 shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
@@ -419,7 +463,6 @@
         ⚠️ Supabase belum terhubung atau tabel belum terbaca. Data yang tampil saat ini hanya tersimpan lokal di browser ini.
       </div>
 
-      <!-- TAB A: REKAP & GROUPING -->
       <div id="admin-panel-rekap" class="space-y-6">
         <div id="admin-stats-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
           <button type="button" onclick="filterAdmin('ALL')" id="card-stat-all"
@@ -488,17 +531,17 @@
         </div>
       </div>
 
-      <!-- TAB B: RANDOM PAIRING FLOATING BUBBLES (POLOS, BEDA UKURAN, BERGERAK) -->
+      <!-- TAB B: RANDOM PAIRING FLOATING BUBBLES -->
       <div id="admin-panel-pairing" class="hidden space-y-5">
         <div class="rounded-3xl p-5 sm:p-6 border border-indigo-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
              style="background: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 50%, #ECFEFF 100%);">
           <div>
             <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
-              Stage Presenter • 2-2 Pairing
+              Cross-Division • 2-2 Pairing
             </span>
             <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Random Pairing Bubbles</h3>
             <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Klik gelembung mana saja untuk membuka pasangan kanan-kiri.
+              Diprioritaskan beda divisi. Klik gelembung untuk drum roll, balon pecah, dan konfeti.
             </p>
           </div>
 
@@ -526,56 +569,71 @@
 
   </main>
 
-  <!-- MODAL STAGE: KIRI - TOMBOL BULAT TENGAH - KANAN + CURVED TEXT + ARROW DIAGRAM + COMPLIMENT -->
+  <!-- MODAL STAGE: DRUM ROLL + CONFETTI + ARC GAUGE + HUGGING MASCOTS + COMPLIMENT -->
   <div id="pairing-stage-modal" onclick="handlePairingBackdrop(event)"
        class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-[2rem] max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto">
+    <div id="pairing-stage-card"
+         class="bg-white rounded-[2rem] max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto overflow-hidden">
+      <div id="stage-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-30"></div>
+
       <button type="button" onclick="closePairingStage()" aria-label="Tutup"
-        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-extrabold flex items-center justify-center cursor-pointer">
+        class="absolute top-5 right-5 z-40 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-extrabold flex items-center justify-center cursor-pointer">
         ✕
       </button>
 
-      <!-- SAMPING KANAN - KIRI -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-2">
-        <!-- KIRI -->
-        <div id="stage-left-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
-
-        <!-- TOMBOL TENGAH (TANPA TEKS REVEAL) -->
-        <div class="flex flex-col items-center gap-2 z-10 shrink-0">
-          <button type="button" id="btn-reveal-compare" onclick="revealPairComparison()" aria-label="Buka Perbandingan DISC"
-            class="w-16 h-16 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-2xl font-extrabold shadow-xl ring-4 ring-white flex items-center justify-center transition active:scale-95 cursor-pointer">
-            ✦
-          </button>
-          <div id="stage-match-pill" class="hidden px-3 py-1 rounded-full text-[11px] font-extrabold border"></div>
+      <!-- FASE DRUM ROLL / BALON PECAH -->
+      <div id="stage-drum-overlay" class="hidden py-14 flex flex-col items-center justify-center text-center relative z-20">
+        <div id="drum-balloon" class="w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll">
+          <span class="text-4xl mb-1">🥁</span>
+          <span id="drum-countdown" class="text-xs font-extrabold uppercase tracking-widest text-slate-700">ROLLING...</span>
         </div>
-
-        <!-- KANAN -->
-        <div id="stage-right-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
       </div>
 
-      <!-- PANEL HASIL: ARROW DIAGRAM + COMPLIMENT + COMPARING BAR -->
-      <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5 animate-pop">
-        <!-- DIAGRAM PANAH -->
-        <div id="stage-arrow-diagram" class="rounded-2xl p-4 bg-slate-50 border border-slate-200/80"></div>
+      <!-- KONTEN UTAMA STAGE -->
+      <div id="stage-main-content" class="relative z-20">
+        <!-- SAMPING KANAN - KIRI -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-2">
+          <div id="stage-left-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
 
-        <!-- KARTU COMPLIMENT (KAYA QUOTES DI RESULT PESERTA) -->
-        <div class="rounded-2xl p-4 sm:p-5 border border-indigo-200/80"
-             style="background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 55%, #FFFBEB 100%);">
-          <div class="flex items-center gap-2 mb-1.5">
-            <span class="text-lg"><span class="animal-friendly">🤝</span></span>
-            <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
-              How They Compliment Each Other
-            </span>
+          <div class="flex flex-col items-center gap-2 z-10 shrink-0">
+            <button type="button" id="btn-reveal-compare" onclick="revealPairComparison()" aria-label="Buka Perbandingan DISC"
+              class="w-16 h-16 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-2xl font-extrabold shadow-xl ring-4 ring-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+              ✦
+            </button>
+            <div id="stage-div-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border"></div>
           </div>
-          <p id="stage-compliment-quote" class="text-sm sm:text-base font-extrabold text-slate-900 mb-1"></p>
-          <p id="stage-compliment-detail" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+
+          <div id="stage-right-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
         </div>
 
-        <!-- COMPARING BAR -->
-        <div id="stage-compare-bars" class="space-y-2"></div>
+        <!-- PANEL HASIL: ARC GAUGE + HUGGING MASCOTS + COMPLIMENT + BARS -->
+        <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5 animate-pop">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- GAUGE METER PERSENTASE (ARC + JARUM + HATI) -->
+            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-rose-50/50 border border-rose-100 flex flex-col items-center"></div>
+
+            <!-- ANIMASI MASKOT SALING BERPELUKAN -->
+            <div id="stage-hug-box" class="md:col-span-7 rounded-2xl p-4 bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center"></div>
+          </div>
+
+          <!-- KARTU COMPLIMENT -->
+          <div class="rounded-2xl p-4 sm:p-5 border border-indigo-200/80"
+               style="background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 55%, #FFFBEB 100%);">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                How They Compliment Each Other
+              </span>
+            </div>
+            <p id="stage-compliment-quote" class="text-sm sm:text-base font-extrabold text-slate-900 mb-1"></p>
+            <p id="stage-compliment-detail" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- COMPARING BAR -->
+          <div id="stage-compare-bars" class="space-y-2"></div>
+        </div>
       </div>
 
-      <div class="mt-6 flex items-center justify-between gap-3">
+      <div class="mt-6 flex items-center justify-between gap-3 relative z-20">
         <button type="button" onclick="stepPairingStage(-1)"
           class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
           ←
@@ -634,7 +692,7 @@
     }
 
     // =========================================================
-    // 2. DATA 25 PERTANYAAN ("GUE BANGET" & "BUKAN GUE BANGET")
+    // 2. DATA 25 PERTANYAAN
     // =========================================================
     const QUESTIONS = [
       { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
@@ -719,11 +777,12 @@
     let compareMode = 'closest';
     let selectedTraitIdx = null;
 
-    // Pairing Bubbles State (2-2 only, plain bubbles, varied sizes)
+    // Pairing Bubbles State
     let pairingList = [];
     let revealedPairIds = new Set();
     let activePairIndex = null;
     let stageRevealed = false;
+    let drumTimer = null;
 
     const BUBBLE_PALETTES = [
       { bg: '#FFE4E6', border: '#FB7185', text: '#881337' },
@@ -1027,7 +1086,7 @@
     }
 
     // =========================================================
-    // 9. HALAMAN HASIL INTERAKTIF + RANKING CLOSEST & ACROSS
+    // 9. HALAMAN HASIL INTERAKTIF
     // =========================================================
     async function loadResultPage(id) {
       let visibleRows = [];
@@ -1153,12 +1212,8 @@
         </svg>
       `;
 
-      const titleEl = document.getElementById('res-title');
-      titleEl.textContent = `${profile.code}: ${profile.title}`;
-      titleEl.style.color = '#0F172A';
-
-      const traitsEl = document.getElementById('res-traits');
-      traitsEl.innerHTML = profile.traits.map(tr =>
+      document.getElementById('res-title').textContent = `${profile.code}: ${profile.title}`;
+      document.getElementById('res-traits').innerHTML = profile.traits.map(tr =>
         `<span class="px-3 py-1 rounded-full text-xs font-bold" style="background:${profile.bg}; color:${profile.color}">${tr}</span>`
       ).join('');
       document.getElementById('res-description').textContent = profile.desc;
@@ -1193,17 +1248,8 @@
 
       const idx = Math.max(0, WHEEL_ORDER.indexOf(profile.code));
       const acrossIdx = (idx + 8) % 16;
-      const acrossCodes = [
-        WHEEL_ORDER[acrossIdx],
-        WHEEL_ORDER[(acrossIdx + 1) % 16],
-        WHEEL_ORDER[(acrossIdx + 15) % 16]
-      ];
-      const closestCodes = [
-        profile.code,
-        WHEEL_ORDER[(idx + 1) % 16],
-        WHEEL_ORDER[(idx + 15) % 16]
-      ];
-
+      const acrossCodes = [WHEEL_ORDER[acrossIdx], WHEEL_ORDER[(acrossIdx + 1) % 16], WHEEL_ORDER[(acrossIdx + 15) % 16]];
+      const closestCodes = [profile.code, WHEEL_ORDER[(idx + 1) % 16], WHEEL_ORDER[(idx + 15) % 16]];
       const others = allRows.filter(r => String(r.id) !== String(user.id) && !r.is_test);
 
       const closestPeople = others
@@ -1256,7 +1302,6 @@
 
     function renderPersonalitySpectrum(profile, userSpec) {
       const container = document.getElementById('personality-spectrum-list');
-
       const headerHtml = `
         <div class="hidden sm:grid grid-cols-12 items-center text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pb-1">
           <div class="col-span-3"></div>
@@ -1275,56 +1320,35 @@
         const pos = userSpec[idx];
         const isLeftDominant = pos < 44;
         const isRightDominant = pos > 56;
-
         let segLeft = 50, segWidth = 0;
-        if (pos < 50) {
-          segLeft = pos;
-          segWidth = 50 - pos;
-        } else if (pos > 50) {
-          segLeft = 50;
-          segWidth = pos - 50;
-        }
+        if (pos < 50) { segLeft = pos; segWidth = 50 - pos; }
+        else if (pos > 50) { segLeft = 50; segWidth = pos - 50; }
 
         const isSelected = selectedTraitIdx === idx;
-        const stance = pos < 42
-          ? `Condong kuat ke <strong>${axis.leftLabel}</strong>`
-          : pos > 58
-            ? `Condong kuat ke <strong>${axis.rightLabel}</strong>`
-            : `Cukup <strong>Balanced</strong> di antara <strong>${axis.leftLabel}</strong> dan <strong>${axis.rightLabel}</strong>`;
+        const stance = pos < 42 ? `Condong kuat ke <strong>${axis.leftLabel}</strong>` : pos > 58 ? `Condong kuat ke <strong>${axis.rightLabel}</strong>` : `Cukup <strong>Balanced</strong>`;
         const note = pos <= 50 ? axis.descLeft : axis.descRight;
 
-        const inlineDetailHtml = isSelected
-          ? `
-            <div class="mt-2 mx-1 p-4 rounded-2xl bg-sky-50/90 border border-sky-200/90 text-xs sm:text-sm text-slate-700 animate-pop">
-              <p class="font-bold text-slate-900 mb-1">${axis.leftLabel} vs. ${axis.rightLabel} — ${stance}</p>
-              <p>${note}</p>
-            </div>
-          `
-          : '';
+        const inlineDetailHtml = isSelected ? `
+          <div class="mt-2 mx-1 p-4 rounded-2xl bg-sky-50/90 border border-sky-200/90 text-xs sm:text-sm text-slate-700 animate-pop">
+            <p class="font-bold text-slate-900 mb-1">${axis.leftLabel} vs. ${axis.rightLabel} — ${stance}</p>
+            <p>${note}</p>
+          </div>
+        ` : '';
 
         return `
           <div>
             <div onclick="toggleTraitDetail(${idx})"
               class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-2 px-2 rounded-2xl cursor-pointer transition ${isSelected ? 'bg-sky-50/90 ring-1 ring-sky-200' : 'hover:bg-slate-50/90'}">
-              <div class="col-span-3 sm:col-span-3 text-xs sm:text-sm truncate ${isLeftDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">
-                ${axis.leftLabel}
-              </div>
-
-              <div class="col-span-6 sm:col-span-6 relative h-9 flex items-center">
+              <div class="col-span-3 text-xs sm:text-sm truncate ${isLeftDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">${axis.leftLabel}</div>
+              <div class="col-span-6 relative h-9 flex items-center">
                 <div class="absolute inset-y-0 left-[40%] w-[20%] bg-slate-100/90 border-x border-dashed border-slate-200 pointer-events-none"></div>
                 <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
-                  <div class="h-full rounded-full transition-all duration-300"
-                    style="left:${segLeft}%; width:${segWidth}%; position:absolute; background:#7EB8C9;"></div>
+                  <div class="h-full rounded-full transition-all duration-300" style="left:${segLeft}%; width:${segWidth}%; position:absolute; background:#7EB8C9;"></div>
                 </div>
                 <div class="w-8 h-8 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-base transition-all duration-300 -translate-x-1/2 z-10 ${!isLeftDominant && !isRightDominant ? 'border-slate-300' : 'border-sky-400'}"
-                  style="left:${pos}%; position:absolute;">
-                  ${profile.emoji}
-                </div>
+                  style="left:${pos}%; position:absolute;">${profile.emoji}</div>
               </div>
-
-              <div class="col-span-3 sm:col-span-3 text-right text-xs sm:text-sm truncate ${isRightDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">
-                ${axis.rightLabel}
-              </div>
+              <div class="col-span-3 text-right text-xs sm:text-sm truncate ${isRightDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">${axis.rightLabel}</div>
             </div>
             ${inlineDetailHtml}
           </div>
@@ -1351,13 +1375,9 @@
     function setCompareMode(mode) {
       compareMode = mode;
       const idx = Math.max(0, WHEEL_ORDER.indexOf(userOwnCode));
-      if (mode === 'closest') {
-        comparedCode = WHEEL_ORDER[(idx + 1) % 16];
-      } else if (mode === 'across') {
-        comparedCode = WHEEL_ORDER[(idx + 8) % 16];
-      } else {
-        comparedCode = userOwnCode;
-      }
+      if (mode === 'closest') comparedCode = WHEEL_ORDER[(idx + 1) % 16];
+      else if (mode === 'across') comparedCode = WHEEL_ORDER[(idx + 8) % 16];
+      else comparedCode = userOwnCode;
       updateCompareSection();
     }
 
@@ -1367,18 +1387,15 @@
       const ownSpec = computeUserSpectrum(activeResultUser || {}, ownTp);
       const targetSpec = targetTp.spectrum;
 
-      const modes = [
+      [
         { id: 'btn-mode-closest', key: 'closest' },
         { id: 'btn-mode-across', key: 'across' },
         { id: 'btn-mode-self', key: 'self' }
-      ];
-      modes.forEach(m => {
+      ].forEach(m => {
         const el = document.getElementById(m.id);
         const active = compareMode === m.key;
         el.className = `px-4 py-2 rounded-full text-xs font-extrabold transition border cursor-pointer ${
-          active
-            ? 'bg-sky-700 text-white border-sky-700 shadow-sm'
-            : 'bg-white text-sky-800 border-sky-200 hover:bg-sky-50'
+          active ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white text-sky-800 border-sky-200 hover:bg-sky-50'
         }`;
       });
 
@@ -1398,50 +1415,33 @@
       if (comparedCode === userOwnCode) {
         badgeEl.textContent = 'YOUR TYPE';
         titleEl.innerHTML = `<span style="color:${ownTp.color}">${ownTp.code}:</span> ${ownTp.title}`;
-        const topAxis = SPECTRUM_AXES[maxIdx];
-        const topSide = ownSpec[maxIdx] < 50 ? topAxis.leftLabel.toLowerCase() : topAxis.rightLabel.toLowerCase();
-        summaryEl.innerHTML = `Ini adalah posisi utama profil kamu sendiri (<strong>${ownTp.animal}</strong>), dengan kecenderungan paling menonjol pada <strong>${topSide}</strong>.`;
+        summaryEl.innerHTML = `Ini adalah posisi utama profil kamu sendiri (<strong>${ownTp.animal}</strong>).`;
       } else {
         const idxOwn = Math.max(0, WHEEL_ORDER.indexOf(userOwnCode));
         const idxTarget = Math.max(0, WHEEL_ORDER.indexOf(comparedCode));
         const steps = Math.min(Math.abs(idxOwn - idxTarget), 16 - Math.abs(idxOwn - idxTarget));
-        const isOpposite = steps >= 6;
-
-        badgeEl.textContent = isOpposite ? 'ACROSS FROM YOU' : 'CLOSEST TO YOU';
+        badgeEl.textContent = steps >= 6 ? 'ACROSS FROM YOU' : 'CLOSEST TO YOU';
         titleEl.innerHTML = `<span style="color:${targetTp.color}">${targetTp.code}:</span> ${targetTp.title}`;
-
         const diffAxis = SPECTRUM_AXES[maxIdx];
         const sameAxis = SPECTRUM_AXES[minIdx];
-        const targetSide = targetSpec[maxIdx] < 50 ? diffAxis.leftLabel.toLowerCase() : diffAxis.rightLabel.toLowerCase();
-        const ownSide = ownSpec[maxIdx] < 50 ? diffAxis.leftLabel.toLowerCase() : diffAxis.rightLabel.toLowerCase();
-
-        if (isOpposite) {
-          summaryEl.innerHTML = `Paling bertolak belakang pada <strong>${diffAxis.leftLabel.toLowerCase()} vs. ${diffAxis.rightLabel.toLowerCase()}</strong>: mereka cenderung lebih <strong>${targetSide}</strong>, sedangkan kamu lebih <strong>${ownSide}</strong>.`;
-        } else {
-          summaryEl.innerHTML = `Paling selaras di <strong>${sameAxis.leftLabel.toLowerCase()} vs. ${sameAxis.rightLabel.toLowerCase()}</strong>, sementara perbedaan utamanya ada pada <strong>${diffAxis.leftLabel.toLowerCase()} vs. ${diffAxis.rightLabel.toLowerCase()}</strong> (mereka lebih <strong>${targetSide}</strong>, kamu lebih <strong>${ownSide}</strong>).`;
-        }
+        summaryEl.innerHTML = `Paling selaras di <strong>${sameAxis.leftLabel} vs. ${sameAxis.rightLabel}</strong>, dan paling kontras di <strong>${diffAxis.leftLabel} vs. ${diffAxis.rightLabel}</strong>.`;
       }
 
-      const chartEl = document.getElementById('compare-spectrum-chart');
-      chartEl.innerHTML = SPECTRUM_AXES.map((ax, i) => {
+      document.getElementById('compare-spectrum-chart').innerHTML = SPECTRUM_AXES.map((ax, i) => {
         const uPos = ownSpec[i];
         const tPos = targetSpec[i];
         const leftConn = Math.min(uPos, tPos);
         const widthConn = Math.abs(uPos - tPos);
-        const isBiggestGap = i === maxIdx && comparedCode !== userOwnCode;
-
         return `
-          <div class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-xl ${isBiggestGap ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
+          <div class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-xl ${i === maxIdx && comparedCode !== userOwnCode ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
             <div class="col-span-3 text-xs sm:text-sm text-slate-500 font-medium truncate">${ax.leftLabel}</div>
             <div class="col-span-6 relative h-8 flex items-center">
               <div class="absolute inset-y-1 left-1/2 w-px bg-slate-200 pointer-events-none"></div>
               <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
                 ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:${targetTp.color}; opacity:0.65;"></div>` : ''}
               </div>
-              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10"
-                style="position:absolute; left:${tPos}%; background:${targetTp.color};" title="${targetTp.code}: ${tPos}"></div>
-              <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20"
-                style="position:absolute; left:${uPos}%; border-color:${ownTp.color};" title="${ownTp.code}: ${uPos}">${ownTp.emoji}</div>
+              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10" style="position:absolute; left:${tPos}%; background:${targetTp.color};"></div>
+              <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20" style="position:absolute; left:${uPos}%; border-color:${ownTp.color};">${ownTp.emoji}</div>
             </div>
             <div class="col-span-3 text-right text-xs sm:text-sm text-slate-600 font-semibold truncate">${ax.rightLabel}</div>
           </div>
@@ -1456,83 +1456,37 @@
       const size = 280, cx = size / 2, cy = size / 2, outerR = 128, innerR = 46, sliceAngle = (2 * Math.PI) / 16;
       const ownTp = TYPES_16[ownCode] || TYPES_16.SC;
       const targetTp = TYPES_16[targetCode] || ownTp;
-
       let paths = '';
       WHEEL_ORDER.forEach((code, i) => {
         const tp = TYPES_16[code];
         const isOwn = code === ownCode, isTarget = code === targetCode;
         const startAngle = i * sliceAngle - Math.PI / 2 - sliceAngle / 2;
         const endAngle = startAngle + sliceAngle;
-
         const x1 = cx + outerR * Math.cos(startAngle), y1 = cy + outerR * Math.sin(startAngle);
         const x2 = cx + outerR * Math.cos(endAngle), y2 = cy + outerR * Math.sin(endAngle);
         const x3 = cx + innerR * Math.cos(endAngle), y3 = cy + innerR * Math.sin(endAngle);
         const x4 = cx + innerR * Math.cos(startAngle), y4 = cy + innerR * Math.sin(startAngle);
         const midAngle = (startAngle + endAngle) / 2;
         const lx = cx + 96 * Math.cos(midAngle), ly = cy + 96 * Math.sin(midAngle);
-
         const d = `M ${x1} ${y1} A ${outerR} ${outerR} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${innerR} ${innerR} 0 0 0 ${x4} ${y4} Z`;
-        const fillOpacity = isTarget ? '0.45' : isOwn ? '0.28' : '0.14';
-        const strokeColor = isTarget ? targetTp.color : isOwn ? ownTp.color : '#FFFFFF';
-        const strokeWidth = isTarget ? '3' : isOwn ? '2' : '1.5';
-
         paths += `
-          <g class="cursor-pointer transition-opacity hover:opacity-90" onclick="selectWheelSlice('${code}')">
-            <path d="${d}" fill="${tp.color}" fill-opacity="${fillOpacity}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+          <g class="cursor-pointer" onclick="selectWheelSlice('${code}')">
+            <path d="${d}" fill="${tp.color}" fill-opacity="${isTarget ? '0.45' : isOwn ? '0.28' : '0.14'}" stroke="${isTarget ? targetTp.color : isOwn ? ownTp.color : '#FFFFFF'}" stroke-width="${isTarget ? '3' : isOwn ? '2' : '1.5'}" />
             <text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="${isTarget || isOwn ? '800' : '600'}" fill="${isTarget ? targetTp.color : '#475569'}">${code}</text>
           </g>
         `;
       });
-
-      const ownIdx = Math.max(0, WHEEL_ORDER.indexOf(ownCode));
-      const targetIdx = Math.max(0, WHEEL_ORDER.indexOf(targetCode));
-      const ownAngle = ownIdx * sliceAngle - Math.PI / 2;
-      const targetAngle = targetIdx * sliceAngle - Math.PI / 2;
-
-      const ownX = cx + 74 * Math.cos(ownAngle), ownY = cy + 74 * Math.sin(ownAngle);
-      const targetInnerX = cx + 62 * Math.cos(targetAngle), targetInnerY = cy + 62 * Math.sin(targetAngle);
-      const targetAvatarX = cx + 108 * Math.cos(targetAngle), targetAvatarY = cy + 108 * Math.sin(targetAngle);
-
-      const connectorLine = ownCode !== targetCode
-        ? `<line x1="${targetInnerX}" y1="${targetInnerY}" x2="${targetAvatarX}" y2="${targetAvatarY}" stroke="${targetTp.color}" stroke-width="2" stroke-dasharray="3 2" />`
-        : '';
-
-      const targetMarkers = ownCode !== targetCode ? `
-        ${connectorLine}
-        <circle cx="${targetInnerX}" cy="${targetInnerY}" r="5" fill="${targetTp.color}" stroke="#FFFFFF" stroke-width="1.5" />
-        <g transform="translate(${targetAvatarX - 15}, ${targetAvatarY - 15})">
-          <circle cx="15" cy="15" r="15" fill="#FFFFFF" stroke="${targetTp.color}" stroke-width="2" />
-          <text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="16">${targetTp.emoji}</text>
-        </g>
-      ` : '';
-
-      const ownMarker = `
-        <g transform="translate(${ownX - 15}, ${ownY - 15})">
-          <circle cx="15" cy="15" r="15" fill="#FFFFFF" stroke="${ownTp.color}" stroke-width="2" />
-          <text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="16">${ownTp.emoji}</text>
-        </g>
-      `;
-
-      document.getElementById('wheel-container').innerHTML = `
-        <svg viewBox="0 0 ${size} ${size}" class="w-full h-full">${paths}${ownMarker}${targetMarkers}</svg>
-      `;
+      document.getElementById('wheel-container').innerHTML = `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full">${paths}</svg>`;
     }
 
     function selectWheelSlice(code) {
       comparedCode = code;
-      if (code === userOwnCode) {
-        compareMode = 'self';
-      } else {
-        const idxOwn = Math.max(0, WHEEL_ORDER.indexOf(userOwnCode));
-        const idxTarget = Math.max(0, WHEEL_ORDER.indexOf(code));
-        const steps = Math.min(Math.abs(idxOwn - idxTarget), 16 - Math.abs(idxOwn - idxTarget));
-        compareMode = steps >= 6 ? 'across' : 'closest';
-      }
+      compareMode = code === userOwnCode ? 'self' : 'closest';
       updateCompareSection();
     }
 
     // =========================================================
-    // 10. ADMIN DASHBOARD, KLIK CARD D/I/S/C & EXPORT EXCEL (.XLSX)
+    // 10. ADMIN DASHBOARD & EXPORT EXCEL
     // =========================================================
     const GROUP_META = {
       D: { label: 'Kelompok D (Dominance)', panel: 'border-rose-300 bg-rose-50/40', badge: 'bg-rose-100 text-rose-800 border-rose-200', chip: 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200', ring: 'ring-4 ring-rose-200 border-rose-500' },
@@ -1544,31 +1498,19 @@
     function switchAdminTab(tab) {
       adminActiveTab = tab;
       const isPairing = tab === 'pairing';
-
       document.getElementById('admin-panel-rekap').classList.toggle('hidden', isPairing);
       document.getElementById('admin-panel-pairing').classList.toggle('hidden', !isPairing);
       document.getElementById('btn-toggle-present').classList.toggle('hidden', !isPairing);
-
-      const tabRekap = document.getElementById('admin-tab-rekap');
-      const tabPairing = document.getElementById('admin-tab-pairing');
-      tabRekap.className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${!isPairing ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
-      tabPairing.className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${isPairing ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
-
-      if (!isPairing) {
-        document.body.classList.remove('present-mode');
-      } else if (!pairingList.length && adminRecords.length >= 2) {
-        generateRandomPairs(true);
-      } else {
-        renderPairingBubbles();
-      }
+      document.getElementById('admin-tab-rekap').className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${!isPairing ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
+      document.getElementById('admin-tab-pairing').className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${isPairing ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
+      if (!isPairing) document.body.classList.remove('present-mode');
+      else if (!pairingList.length && adminRecords.length >= 2) generateRandomPairs(true);
+      else renderPairingBubbles();
     }
 
     function togglePresentMode() {
       document.body.classList.toggle('present-mode');
-      const btn = document.getElementById('btn-toggle-present');
-      btn.textContent = document.body.classList.contains('present-mode')
-        ? '✕ Keluar Mode Presentasi'
-        : '🎬 Mode Presentasi Layar';
+      document.getElementById('btn-toggle-present').textContent = document.body.classList.contains('present-mode') ? '✕ Keluar Mode Presentasi' : '🎬 Mode Presentasi Layar';
     }
 
     async function loadAdminData() {
@@ -1576,20 +1518,9 @@
       let loadedFromDb = false;
 
       if (sb) {
-        const { data, error } = await sb
-          .from('disc_results')
-          .select('*')
-          .eq('is_test', false)
-          .order('created_at', { ascending: false });
-
-        if (!error && data) {
-          adminRecords = data;
-          loadedFromDb = true;
-        } else if (error) {
-          lastDbError = error.message;
-        }
-      } else {
-        lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di index.html.';
+        const { data, error } = await sb.from('disc_results').select('*').eq('is_test', false).order('created_at', { ascending: false });
+        if (!error && data) { adminRecords = data; loadedFromDb = true; }
+        else if (error) lastDbError = error.message;
       }
 
       if (!loadedFromDb) {
@@ -1611,42 +1542,25 @@
 
     function updateAdminCards() {
       document.getElementById('stat-total').textContent = adminRecords.length;
-
       ['D', 'I', 'S', 'C'].forEach(letter => {
         const members = adminRecords.filter(r => resolvePrimaryGroup(r) === letter);
         document.getElementById(`stat-${letter.toLowerCase()}`).textContent = members.length;
-
-        const previewEl = document.getElementById(`preview-${letter.toLowerCase()}`);
-        previewEl.textContent = members.length
+        document.getElementById(`preview-${letter.toLowerCase()}`).textContent = members.length
           ? members.map(m => (m.full_name || '').split(' ')[0]).filter(Boolean).join(', ')
           : 'Belum ada anggota';
-
         const cardEl = document.getElementById(`card-stat-${letter.toLowerCase()}`);
         const arrowEl = document.getElementById(`arrow-${letter.toLowerCase()}`);
-        const isActive = currentFilter === letter;
-
         cardEl.classList.remove('ring-4', 'ring-rose-200', 'ring-amber-200', 'ring-emerald-200', 'ring-sky-200', 'border-rose-500', 'border-amber-500', 'border-emerald-500', 'border-sky-500');
-        if (isActive) {
+        if (currentFilter === letter) {
           cardEl.classList.add(...GROUP_META[letter].ring.split(' '));
           arrowEl.textContent = '▴';
         } else {
           arrowEl.textContent = '▾';
         }
       });
-
-      const allCard = document.getElementById('card-stat-all');
-      if (currentFilter === 'ALL') {
-        allCard.classList.add('border-slate-900');
-        allCard.classList.remove('border-slate-200');
-      } else {
-        allCard.classList.remove('border-slate-900');
-        allCard.classList.add('border-slate-200');
-      }
     }
 
-    function toggleGroupCard(letter) {
-      filterAdmin(currentFilter === letter ? 'ALL' : letter);
-    }
+    function toggleGroupCard(letter) { filterAdmin(currentFilter === letter ? 'ALL' : letter); }
 
     function filterAdmin(letter) {
       currentFilter = letter;
@@ -1666,51 +1580,14 @@
         rosterEl.innerHTML = '';
         return;
       }
-
       const meta = GROUP_META[currentFilter];
-      const namesList = filtered.map(r => r.full_name).filter(Boolean);
-
-      const chipsHtml = filtered.length
-        ? filtered.map(r => {
-            const grp = resolvePrimaryGroup(r);
-            const tp = TYPES_16[r.full_type] || TYPES_16[grp] || { emoji: '✨', code: grp };
-            return `
-              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}">
-                <span class="text-base">${tp.emoji}</span>
-                <span>${r.full_name}</span>
-                ${r.division ? `<span class="text-[10px] font-semibold text-slate-400">• ${r.division}</span>` : ''}
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-extrabold text-slate-600">${r.full_type || grp}</span>
-              </a>
-            `;
-          }).join('')
-        : '<span class="text-xs text-slate-400 italic">Belum ada peserta di kelompok ini.</span>';
-
+      const chipsHtml = filtered.map(r => {
+        const grp = resolvePrimaryGroup(r);
+        const tp = TYPES_16[r.full_type] || TYPES_16[grp] || { emoji: '✨', code: grp };
+        return `<a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}"><span>${tp.emoji}</span><span>${r.full_name}</span></a>`;
+      }).join('');
       rosterEl.className = `p-5 rounded-3xl border-2 shadow-sm ${meta.panel}`;
-      rosterEl.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${meta.badge}">${meta.label}</span>
-            <span class="text-xs font-bold text-slate-600">${filtered.length} anggota</span>
-          </div>
-          <div class="flex items-center gap-2">
-            ${namesList.length ? `
-              <button type="button" onclick="copyGroupNames(this)" data-names="${encodeURIComponent(namesList.join(', '))}"
-                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Salin Daftar Nama</button>
-            ` : ''}
-            <button type="button" onclick="filterAdmin('ALL')"
-              class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold">Tutup ✕</button>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">${chipsHtml}</div>
-      `;
-    }
-
-    function copyGroupNames(btn) {
-      navigator.clipboard.writeText(decodeURIComponent(btn.dataset.names || ''));
-      const old = btn.textContent;
-      btn.textContent = 'Nama Tersalin ✓';
-      setTimeout(() => { btn.textContent = old; }, 1500);
+      rosterEl.innerHTML = `<div class="flex flex-wrap gap-2">${chipsHtml}</div>`;
     }
 
     function renderAdminTable() {
@@ -1718,28 +1595,15 @@
       const filtered = adminRecords.filter(r => {
         const grp = resolvePrimaryGroup(r);
         const matchLetter = currentFilter === 'ALL' || grp === currentFilter;
-        const matchText =
-          (r.full_name || '').toLowerCase().includes(q) ||
-          (r.division || '').toLowerCase().includes(q) ||
-          (r.email || '').toLowerCase().includes(q);
+        const matchText = (r.full_name || '').toLowerCase().includes(q) || (r.division || '').toLowerCase().includes(q) || (r.email || '').toLowerCase().includes(q);
         return matchLetter && matchText;
       });
-
       renderGroupRoster(filtered);
-
-      const badgeColor = {
-        D: 'bg-rose-100 text-rose-700',
-        I: 'bg-amber-100 text-amber-700',
-        S: 'bg-emerald-100 text-emerald-700',
-        C: 'bg-sky-100 text-sky-700'
-      };
-
       const tbody = document.getElementById('admin-tbody');
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data peserta.</td></tr>';
         return;
       }
-
       tbody.innerHTML = filtered.map(r => {
         const grp = resolvePrimaryGroup(r);
         const tp = TYPES_16[r.full_type] || TYPES_16[grp] || TYPES_16.SC;
@@ -1749,12 +1613,12 @@
             <td class="py-3 px-2 font-bold text-slate-800">${r.full_name}</td>
             <td class="py-3 px-2 text-slate-600 font-medium">${r.division || '-'}</td>
             <td class="py-3 px-2 text-slate-500">${r.email}</td>
-            <td class="py-3 px-2"><span class="px-2.5 py-0.5 rounded-full font-extrabold ${badgeColor[grp] || 'bg-slate-100 text-slate-700'}">${grp}</span></td>
-            <td class="py-3 px-2 font-semibold text-slate-700">${tp.emoji} ${r.full_type || tp.code} — ${tp.title} (${tp.animal})</td>
+            <td class="py-3 px-2 font-extrabold">${grp}</td>
+            <td class="py-3 px-2 font-semibold text-slate-700">${tp.emoji} ${r.full_type || tp.code} — ${tp.title}</td>
             <td class="py-3 px-2 tabnums text-slate-500">D:${r.pct_d}% I:${r.pct_i}% S:${r.pct_s}% C:${r.pct_c}%</td>
             <td class="py-3 px-2 text-right space-x-1">
-              <button type="button" onclick="copyResultLink('${resultUrl}', this)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-700">Salin Link</button>
-              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 inline-block">Buka</a>
+              <button type="button" onclick="copyResultLink('${resultUrl}', this)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">Salin Link</button>
+              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 font-bold inline-block">Buka</a>
             </td>
           </tr>
         `;
@@ -1762,8 +1626,47 @@
     }
 
     // =========================================================
-    // 11. RANDOM PAIRING FLOATING BUBBLES (POLOS, BEDA UKURAN, KANAN-KIRI)
+    // 11. RANDOM PAIRING: BEDA DIVISI + DRUM ROLL + CONFETTI + GAUGE + HUG
     // =========================================================
+    function normalizeDiv(d) {
+      return (d || '').toString().trim().toLowerCase();
+    }
+
+    function buildCrossDivisionPairs(records) {
+      const remaining = [...records];
+      for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+      }
+
+      const pairs = [];
+      while (remaining.length >= 2) {
+        const a = remaining.shift();
+        const divA = normalizeDiv(a.division);
+
+        // Cari kandidat dengan divisi berbeda (prioritas yang divisinya paling banyak)
+        let bestIdx = -1;
+        let bestScore = -1;
+        for (let i = 0; i < remaining.length; i++) {
+          const divB = normalizeDiv(remaining[i].division);
+          if (divA && divB && divA !== divB) {
+            const sameDivCount = remaining.filter(x => normalizeDiv(x.division) === divB).length;
+            if (sameDivCount > bestScore) {
+              bestScore = sameDivCount;
+              bestIdx = i;
+            }
+          }
+        }
+
+        const b = bestIdx !== -1 ? remaining.splice(bestIdx, 1)[0] : remaining.shift();
+        const diffDiv = !!(normalizeDiv(a.division) && normalizeDiv(b.division) && normalizeDiv(a.division) !== normalizeDiv(b.division));
+        pairs.push({ a, b, diffDiv });
+      }
+
+      const solo = remaining.length === 1 ? remaining[0] : null;
+      return { pairs, solo };
+    }
+
     function generateRandomPairs(silent = false) {
       if (adminRecords.length < 2) {
         pairingList = [];
@@ -1772,29 +1675,17 @@
         return;
       }
 
-      const pool = [...adminRecords];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
+      const { pairs, solo } = buildCrossDivisionPairs(adminRecords);
+      pairingList = pairs.map((p, idx) => ({
+        id: `pair-${idx + 1}`,
+        number: idx + 1,
+        members: [p.a, p.b],
+        diffDiv: p.diffDiv,
+        solo: idx === pairs.length - 1 ? solo : null,
+        palette: BUBBLE_PALETTES[idx % BUBBLE_PALETTES.length],
+        sizeClass: BUBBLE_SIZES[(idx * 3 + Math.floor(Math.random() * BUBBLE_SIZES.length)) % BUBBLE_SIZES.length]
+      }));
 
-      const pairs = [];
-      for (let i = 0; i < pool.length - 1; i += 2) {
-        pairs.push({
-          id: `pair-${pairs.length + 1}`,
-          number: pairs.length + 1,
-          members: [pool[i], pool[i + 1]],
-          solo: null,
-          palette: BUBBLE_PALETTES[pairs.length % BUBBLE_PALETTES.length],
-          sizeClass: BUBBLE_SIZES[(pairs.length * 3 + Math.floor(Math.random() * BUBBLE_SIZES.length)) % BUBBLE_SIZES.length]
-        });
-      }
-
-      if (pool.length % 2 === 1 && pairs.length > 0) {
-        pairs[pairs.length - 1].solo = pool[pool.length - 1];
-      }
-
-      pairingList = pairs;
       revealedPairIds = new Set();
       activePairIndex = null;
       renderPairingBubbles();
@@ -1811,13 +1702,7 @@
       counter.textContent = `${pairingList.length} pair • ${revealedPairIds.size} dibuka`;
 
       if (!pairingList.length) {
-        canvas.innerHTML = `
-          <div class="text-center py-12 space-y-2">
-            <div class="text-4xl"><span class="animal-friendly">🤝</span></div>
-            <p class="text-sm font-extrabold text-slate-700">Belum ada pairing aktif</p>
-            <p class="text-xs text-slate-500">Klik <strong>Acak Pairing</strong> untuk menyusun gelembung dari peserta yang sudah submit.</p>
-          </div>
-        `;
+        canvas.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">Belum ada pairing aktif.</div>`;
         return;
       }
 
@@ -1837,15 +1722,103 @@
       }).join('');
     }
 
+    function playDrumRollSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        for (let i = 0; i < 10; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(110 + (i % 3) * 18, now + i * 0.08);
+          gain.gain.setValueAtTime(0.08, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.075);
+        }
+      } catch (_) {}
+    }
+
+    function spawnConfettiBurst() {
+      const layer = document.getElementById('stage-confetti-layer');
+      const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+      const pieces = Array.from({ length: 34 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.35;
+        const dist = 90 + Math.random() * 190;
+        const tx = Math.round(Math.cos(angle) * dist) + 'px';
+        const ty = Math.round(Math.sin(angle) * dist + 70) + 'px';
+        const rot = Math.round((Math.random() - 0.5) * 720) + 'deg';
+        const dur = (0.85 + Math.random() * 0.55).toFixed(2) + 's';
+        const color = colors[i % colors.length];
+        const w = 8 + Math.round(Math.random() * 7);
+        const h = 6 + Math.round(Math.random() * 8);
+        return `<span class="confetti-piece" style="left:50%; top:38%; width:${w}px; height:${h}px; background:${color}; --tx:${tx}; --ty:${ty}; --rot:${rot}; --dur:${dur};"></span>`;
+      });
+      layer.innerHTML = pieces.join('');
+      setTimeout(() => { layer.innerHTML = ''; }, 1500);
+    }
+
     function openPairingStage(index) {
       if (!pairingList[index]) return;
+      if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
       activePairIndex = index;
-      stageRevealed = revealedPairIds.has(pairingList[index].id);
-      renderPairingStage();
+      const pair = pairingList[index];
+      const alreadyOpen = revealedPairIds.has(pair.id);
+
       document.getElementById('pairing-stage-modal').classList.remove('hidden');
+
+      if (alreadyOpen) {
+        stageRevealed = true;
+        document.getElementById('stage-drum-overlay').classList.add('hidden');
+        document.getElementById('stage-main-content').classList.remove('hidden');
+        renderPairingStage();
+        return;
+      }
+
+      // Drum roll waiting animation sebelum balon pecah + konfeti
+      stageRevealed = false;
+      const drumOverlay = document.getElementById('stage-drum-overlay');
+      const mainContent = document.getElementById('stage-main-content');
+      const balloon = document.getElementById('drum-balloon');
+      const countdown = document.getElementById('drum-countdown');
+
+      balloon.className = 'w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll';
+      balloon.style.background = pair.palette.bg;
+      balloon.style.borderColor = pair.palette.border;
+      countdown.textContent = '3';
+
+      mainContent.classList.add('hidden');
+      drumOverlay.classList.remove('hidden');
+      playDrumRollSound();
+
+      let tick = 3;
+      drumTimer = setInterval(() => {
+        tick -= 1;
+        if (tick > 0) {
+          countdown.textContent = String(tick);
+        } else {
+          clearInterval(drumTimer);
+          drumTimer = null;
+          countdown.textContent = 'POP!';
+          balloon.classList.remove('drum-roll');
+          balloon.classList.add('balloon-pop');
+          spawnConfettiBurst();
+
+          setTimeout(() => {
+            drumOverlay.classList.add('hidden');
+            mainContent.classList.remove('hidden');
+            renderPairingStage();
+          }, 260);
+        }
+      }, 320);
     }
 
     function closePairingStage() {
+      if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
       document.getElementById('pairing-stage-modal').classList.add('hidden');
       activePairIndex = null;
     }
@@ -1865,12 +1838,6 @@
       return TYPES_16[user.full_type] || TYPES_16[grp] || TYPES_16.SC;
     }
 
-    function friendlyBondIcon(tpA, tpB) {
-      if (tpA.code === tpB.code) return '🫂';
-      if (tpA.q === tpB.q) return '🤝';
-      return '🫶';
-    }
-
     function buildCurvedCircleSVG(person, tp, palette, revealed, side) {
       const stroke = revealed ? tp.color : palette.border;
       const fill = revealed ? tp.bg : palette.bg;
@@ -1881,13 +1848,12 @@
         return `
           <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
             <circle cx="110" cy="110" r="98" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-            <text x="110" y="106" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="800" fill="#0F172A">${person.full_name}</text>
-            <text x="110" y="132" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#475569">${person.division || ''}</text>
+            <text x="110" y="102" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="800" fill="#0F172A">${person.full_name}</text>
+            <text x="110" y="130" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#475569">${person.division || ''}</text>
           </svg>
         `;
       }
 
-      const bond = friendlyBondIcon(tp, tp);
       return `
         <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
           <defs>
@@ -1898,12 +1864,65 @@
           <text font-size="16" font-weight="800" fill="#0F172A" letter-spacing="2">
             <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${firstName}</textPath>
           </text>
-          <text x="110" y="108" text-anchor="middle" dominant-baseline="central" font-size="44">${tp.emoji}</text>
-          <text x="164" y="146" text-anchor="middle" dominant-baseline="central" font-size="22">${bond}</text>
+          <text x="110" y="110" text-anchor="middle" dominant-baseline="central" font-size="48">${tp.emoji}</text>
           <text font-size="12" font-weight="800" fill="${tp.color}" letter-spacing="1.5">
             <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${tp.code} • ${tp.animal}</textPath>
           </text>
         </svg>
+      `;
+    }
+
+    function buildArcGaugeSVG(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      // Sudut jarum dari -180 deg (kiri) ke 0 deg (kanan)
+      const angleDeg = -180 + (clamped / 100) * 180;
+      const rad = (angleDeg * Math.PI) / 180;
+      const cx = 130, cy = 122, rNeedle = 76;
+      const nx = cx + rNeedle * Math.cos(rad);
+      const ny = cy + rNeedle * Math.sin(rad);
+
+      const segments = [
+        { from: 180, to: 157.5, color: '#F5D0D5' },
+        { from: 157.5, to: 135, color: '#F4B4BD' },
+        { from: 135, to: 112.5, color: '#F194A0' },
+        { from: 112.5, to: 90, color: '#EB7181' },
+        { from: 90, to: 67.5, color: '#E35366' },
+        { from: 67.5, to: 45, color: '#D9384E' },
+        { from: 45, to: 22.5, color: '#C82339' },
+        { from: 22.5, to: 0, color: '#B3152A' }
+      ];
+
+      const polar = (deg, r) => {
+        const a = (deg * Math.PI) / 180;
+        return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+      };
+
+      const arcPaths = segments.map(s => {
+        const [x1, y1] = polar(s.from, 96);
+        const [x2, y2] = polar(s.to, 96);
+        const [x3, y3] = polar(s.to, 50);
+        const [x4, y4] = polar(s.from, 50);
+        return `<path d="M ${x1} ${y1} A 96 96 0 0 1 ${x2} ${y2} L ${x3} ${y3} A 50 50 0 0 0 ${x4} ${y4} Z" fill="${s.color}" />`;
+      }).join('');
+
+      const hearts = segments.map((s, idx) => {
+        const mid = (s.from + s.to) / 2;
+        const [hx, hy] = polar(mid, 112);
+        const size = 9 + idx * 0.8;
+        return `<text x="${hx}" y="${hy}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${s.color}">♥</text>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 260 152" class="w-full max-w-[250px] overflow-visible">
+          ${arcPaths}
+          ${hearts}
+          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#64748B" stroke-width="7" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="11" fill="#334155" />
+        </svg>
+        <div class="text-center -mt-1">
+          <span class="text-xl font-extrabold text-rose-700 tabnums">${clamped}%</span>
+          <span class="text-[11px] font-bold text-slate-500 ml-1">Match</span>
+        </div>
       `;
     }
 
@@ -1919,22 +1938,26 @@
       document.getElementById('stage-left-wrap').innerHTML = buildCurvedCircleSVG(a, tpA, pair.palette, stageRevealed, 'left');
       document.getElementById('stage-right-wrap').innerHTML = buildCurvedCircleSVG(b, tpB, pair.palette, stageRevealed, 'right');
 
-      const matchPill = document.getElementById('stage-match-pill');
+      const divBadge = document.getElementById('stage-div-badge');
       const comparePanel = document.getElementById('stage-compare-panel');
       const revealBtn = document.getElementById('btn-reveal-compare');
 
       if (!stageRevealed) {
-        matchPill.classList.add('hidden');
+        divBadge.classList.add('hidden');
         comparePanel.classList.add('hidden');
         revealBtn.textContent = '✦';
         return;
       }
 
       revealBtn.textContent = '✓';
+      divBadge.textContent = pair.diffDiv ? 'Beda Divisi ✓' : 'Sama Divisi';
+      divBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+        pair.diffDiv ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+      }`;
+      divBadge.classList.remove('hidden');
 
       const specA = computeUserSpectrum(a, tpA);
       const specB = computeUserSpectrum(b, tpB);
-
       let maxDiff = -1, maxIdx = 0, minDiff = 999, minIdx = 0, totalDiff = 0;
       SPECTRUM_AXES.forEach((ax, i) => {
         const diff = Math.abs(specA[i] - specB[i]);
@@ -1944,41 +1967,21 @@
       });
       const similarity = Math.max(15, Math.min(98, Math.round(100 - totalDiff / 7)));
 
-      matchPill.textContent = `${similarity}%`;
-      matchPill.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold border bg-sky-50 text-sky-800 border-sky-200';
-      matchPill.classList.remove('hidden');
+      document.getElementById('stage-gauge-box').innerHTML = buildArcGaugeSVG(similarity);
 
-      const bondIcon = friendlyBondIcon(tpA, tpB);
-      const arrowLabel = similarity >= 72 ? 'SYNC' : similarity <= 45 ? 'BALANCE' : 'BRIDGE';
-      document.getElementById('stage-arrow-diagram').innerHTML = `
-        <div class="flex items-center justify-between gap-2 sm:gap-4">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-11 h-11 rounded-full bg-white border-2 flex items-center justify-center text-2xl shrink-0 shadow-xs" style="border-color:${tpA.color}">${tpA.emoji}</span>
-            <div class="truncate">
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${a.full_name}</div>
-              <div class="text-[11px] font-bold" style="color:${tpA.color}">${tpA.code} • ${tpA.title}</div>
-            </div>
-          </div>
-
-          <div class="flex-1 flex flex-col items-center min-w-[110px]">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">${arrowLabel} • ${similarity}%</div>
-            <svg viewBox="0 0 220 34" class="w-full max-w-[220px] h-8 overflow-visible">
-              <line x1="12" y1="17" x2="208" y2="17" stroke="${tpA.color}" stroke-width="3" stroke-dasharray="5 4" />
-              <polygon points="18,11 6,17 18,23" fill="${tpA.color}" />
-              <polygon points="202,11 214,17 202,23" fill="${tpB.color}" />
-              <circle cx="110" cy="17" r="15" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" />
-              <text x="110" y="18" text-anchor="middle" dominant-baseline="central" font-size="15">${bondIcon}</text>
-            </svg>
-          </div>
-
-          <div class="flex items-center gap-2.5 min-w-0 text-right justify-end">
-            <div class="truncate">
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${b.full_name}</div>
-              <div class="text-[11px] font-bold" style="color:${tpB.color}">${tpB.code} • ${tpB.title}</div>
-            </div>
-            <span class="w-11 h-11 rounded-full bg-white border-2 flex items-center justify-center text-2xl shrink-0 shadow-xs" style="border-color:${tpB.color}">${tpB.emoji}</span>
-          </div>
+      // Animasi maskot saling berpelukan (misal Alpaka & Singa)
+      document.getElementById('stage-hug-box').innerHTML = `
+        <div class="relative flex items-center justify-center h-20 w-full">
+          <span class="hug-left text-5xl sm:text-6xl select-none">${tpA.emoji}</span>
+          <span class="heart-pop text-xl -mx-1 z-10 select-none">💗</span>
+          <span class="hug-right text-5xl sm:text-6xl select-none">${tpB.emoji}</span>
         </div>
+        <p class="text-xs font-extrabold text-slate-800 mt-1">
+          ${tpA.animal} × ${tpB.animal} saling merangkul
+        </p>
+        <p class="text-[11px] text-slate-500">
+          ${a.full_name} (${a.division || '-'}) ↔ ${b.full_name} (${b.division || '-'})
+        </p>
       `;
 
       const sameAxis = SPECTRUM_AXES[minIdx];
@@ -1995,20 +1998,16 @@
         const tPos = specB[i];
         const leftConn = Math.min(uPos, tPos);
         const widthConn = Math.abs(uPos - tPos);
-        const isGap = i === maxIdx;
-
         return `
-          <div class="grid grid-cols-12 items-center gap-2 py-1 px-2 rounded-xl ${isGap ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
+          <div class="grid grid-cols-12 items-center gap-2 py-1 px-2 rounded-xl ${i === maxIdx ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
             <div class="col-span-3 text-[11px] sm:text-xs text-slate-500 font-medium truncate">${ax.leftLabel}</div>
             <div class="col-span-6 relative h-7 flex items-center">
               <div class="absolute inset-y-1 left-1/2 w-px bg-slate-200 pointer-events-none"></div>
               <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
                 ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:${tpB.color}; opacity:0.65;"></div>` : ''}
               </div>
-              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10"
-                style="position:absolute; left:${tPos}%; background:${tpB.color};"></div>
-              <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20"
-                style="position:absolute; left:${uPos}%; border-color:${tpA.color};">${tpA.emoji}</div>
+              <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10" style="position:absolute; left:${tPos}%; background:${tpB.color};"></div>
+              <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20" style="position:absolute; left:${uPos}%; border-color:${tpA.color};">${tpA.emoji}</div>
             </div>
             <div class="col-span-3 text-right text-[11px] sm:text-xs text-slate-600 font-semibold truncate">${ax.rightLabel}</div>
           </div>
@@ -2025,6 +2024,7 @@
       revealedPairIds.add(pair.id);
       renderPairingBubbles();
       renderPairingStage();
+      spawnConfettiBurst();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -2042,11 +2042,9 @@
 
     function exportXLSX() {
       if (!adminRecords.length) return alert('Belum ada data untuk di-export.');
-
       const rows = adminRecords.map((r, idx) => {
         const grp = resolvePrimaryGroup(r);
         const tp = TYPES_16[r.full_type] || TYPES_16[grp] || {};
-        const resultLink = buildResultLink(r.id);
         return {
           'No': idx + 1,
           'Nama': r.full_name,
@@ -2060,16 +2058,10 @@
           'I (%)': Number(r.pct_i) || 0,
           'S (%)': Number(r.pct_s) || 0,
           'C (%)': Number(r.pct_c) || 0,
-          'Link Result': resultLink
+          'Link Result': buildResultLink(r.id)
         };
       });
-
       const worksheet = XLSX.utils.json_to_sheet(rows);
-      worksheet['!cols'] = [
-        { wch: 5 }, { wch: 24 }, { wch: 22 }, { wch: 28 }, { wch: 12 }, { wch: 15 },
-        { wch: 18 }, { wch: 18 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 68 }
-      ];
-
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap Peserta');
       XLSX.writeFile(workbook, `Rekap_GOS_${new Date().toISOString().slice(0, 10)}.xlsx`);
