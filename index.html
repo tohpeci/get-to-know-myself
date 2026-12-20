@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DISCover You! — GOS</title>
+  <title>DISCover You! — GOS Jungle Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -11,10 +11,29 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
+    :root {
+      --jungle-bg: #F1F5EE;
+      --jungle-surface: #FCFDF9;
+      --jungle-canopy: #143628;
+      --jungle-moss: #2F6F4E;
+      --jungle-leaf: #4D8B63;
+      --jungle-sand: #E6DEC8;
+      --jungle-border: #CFE0D2;
+      --jungle-ink: #132A1E;
+      --jungle-muted: #4F685A;
+    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #F8FAFC;
-      color: #0F172A;
+      background-color: var(--jungle-bg);
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(77, 139, 99, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 92% 18%, rgba(20, 54, 40, 0.10) 0%, transparent 44%),
+        radial-gradient(circle at 52% 96%, rgba(217, 155, 67, 0.12) 0%, transparent 48%);
+      color: var(--jungle-ink);
+    }
+    .jungle-card {
+      background-color: var(--jungle-surface);
+      border-color: var(--jungle-border);
     }
     .tabnums {
       font-variant-numeric: tabular-nums;
@@ -64,7 +83,6 @@
       display: inline-block;
       animation: friendlyHug 2.4s ease-in-out infinite;
     }
-    /* Animasi interaksi maskot */
     @keyframes hugLeft {
       0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
       45%, 65% { transform: translateX(22px) rotate(10deg) scale(1.1); }
@@ -144,19 +162,19 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <header class="w-full bg-white/90 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30">
+  <header class="w-full bg-[#F5F9F2]/90 backdrop-blur border-b border-[#C6DAC9] sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="bg-slate-900 px-3 py-1.5 rounded-xl flex items-center justify-center shadow-sm">
+        <div class="bg-[#143628] px-3 py-1.5 rounded-xl flex items-center justify-center shadow-sm">
           <img src="./logo-gos.png" alt="GOS" class="h-5 object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
-          <span style="display:none;" class="text-white font-extrabold italic tracking-wider text-sm">GOS</span>
+          <span style="display:none;" class="text-amber-200 font-extrabold italic tracking-wider text-sm">GOS</span>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">DISCover You!</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Quick Check-in</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#132A1E]">DISCover You! <span class="text-[11px] font-bold text-[#2F6F4E]">🌿 Jungle</span></h1>
+          <p class="text-[11px] text-[#4F685A] hidden sm:block">Quick Check-in • Raker Edition</p>
         </div>
       </div>
-      <div id="header-badge" class="text-xs font-semibold text-slate-500"></div>
+      <div id="header-badge" class="text-xs font-semibold text-[#4F685A]"></div>
     </div>
   </header>
 
@@ -164,56 +182,56 @@
 
     <!-- VIEW 1: LANDING / REGISTRATION + PANDUAN MENGISI -->
     <section id="view-intro" class="max-w-xl mx-auto">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold mb-4">
-          <span>✨ 25 Pertanyaan Singkat • ± 3 Menit • Hasil Langsung Keluar</span>
+      <div class="jungle-card rounded-3xl p-6 sm:p-8 shadow-sm border">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5F1E5] border border-[#B8D4BC] text-[#1F5137] text-xs font-bold mb-4">
+          <span>🌿 25 Pertanyaan Singkat • ± 3 Menit • Hasil Langsung Keluar</span>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#132A1E] leading-tight mb-2">
           DISCover You!
         </h2>
-        <p class="text-base font-semibold text-slate-800 mb-2">
+        <p class="text-base font-semibold text-[#234232] mb-2">
           Let's take the test and discover yourself further!
         </p>
-        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+        <p class="text-sm text-[#4F685A] leading-relaxed mb-6">
           Kenali gaya kerja, kekuatan utama, dan ritme keseharianmu bareng tim. Nggak ada jawaban benar atau salah—pilih aja yang paling sesuai sama dirimu.
         </p>
 
-        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 mb-6 space-y-3">
+        <div class="bg-[#EDF4EA] rounded-2xl p-4 sm:p-5 border border-[#C6DAC9] mb-6 space-y-3">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Panduan Mengisi</p>
-            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#1F5137]">Panduan Mengisi</p>
+            <span class="text-[11px] font-bold text-[#1F5137] bg-[#D5EAD8] border border-[#A8CEAE] px-2.5 py-0.5 rounded-full">
               2 Klik per Soal
             </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3">
+            <div class="bg-emerald-50/95 border border-emerald-200 rounded-xl p-3">
               <div class="font-extrabold text-emerald-800 mb-0.5">Klik ke-1 (Hijau) — Gue banget</div>
               <p class="text-emerald-900/75 leading-relaxed">Kata atau sikap yang paling menggambarkan dirimu saat bekerja.</p>
             </div>
-            <div class="bg-rose-50/90 border border-rose-200 rounded-xl p-3">
+            <div class="bg-rose-50/95 border border-rose-200 rounded-xl p-3">
               <div class="font-extrabold text-rose-800 mb-0.5">Klik ke-2 (Merah) — Bukan gue banget</div>
               <p class="text-rose-900/75 leading-relaxed">Kata atau sikap yang paling nggak sesuai dengan caramu.</p>
             </div>
           </div>
 
-          <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
-            <li>• <strong class="text-slate-800">Otomatis lanjut:</strong> Begitu 2 pilihan terisi di satu nomor, soal langsung pindah ke nomor berikutnya.</li>
-            <li>• <strong class="text-slate-800">Bisa diubah:</strong> Klik ulang opsi yang terpilih untuk membatalkannya sebelum pindah soal, atau klik <em>Soal Sebelumnya</em>.</li>
-            <li>• <strong class="text-slate-800">Hasil langsung muncul:</strong> Setelah soal ke-25 selesai, hasil tipe dan hewan maskotmu langsung keluar.</li>
+          <ul class="text-xs text-[#3C5647] space-y-1.5 pt-1">
+            <li>• <strong class="text-[#132A1E]">Otomatis lanjut:</strong> Begitu 2 pilihan terisi di satu nomor, soal langsung pindah ke nomor berikutnya.</li>
+            <li>• <strong class="text-[#132A1E]">Bisa diubah:</strong> Klik ulang opsi yang terpilih untuk membatalkannya sebelum pindah soal, atau klik <em>Soal Sebelumnya</em>.</li>
+            <li>• <strong class="text-[#132A1E]">Hasil langsung muncul:</strong> Setelah soal ke-25 selesai, hasil tipe dan hewan maskotmu langsung keluar.</li>
           </ul>
         </div>
 
         <form id="intro-form" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#3C5647] mb-1.5">Nama</label>
             <input type="text" id="input-name" required placeholder="Contoh: Amelia Fajar"
-              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              class="w-full px-4 py-3 rounded-xl border border-[#B8D0BC] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2F6F4E]" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Divisi</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#3C5647] mb-1.5">Divisi</label>
             <select id="input-division" required
-              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+              class="w-full px-4 py-3 rounded-xl border border-[#B8D0BC] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2F6F4E]">
               <option value="" disabled selected>Pilih divisi...</option>
               <option value="Finance">Finance</option>
               <option value="Operations">Operations</option>
@@ -233,13 +251,13 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Aktif</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#3C5647] mb-1.5">Email Aktif</label>
             <input type="email" id="input-email" required placeholder="nama@gmail.com"
-              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              class="w-full px-4 py-3 rounded-xl border border-[#B8D0BC] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2F6F4E]" />
           </div>
 
           <button type="submit"
-            class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
+            class="w-full py-3.5 px-6 rounded-2xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 font-bold text-sm shadow-md transition active:scale-[0.99]">
             Mulai Sekarang →
           </button>
         </form>
@@ -249,172 +267,173 @@
     <!-- VIEW 2: 25 QUESTIONS QUIZ -->
     <section id="view-quiz" class="hidden max-w-xl mx-auto">
       <div class="mb-5">
-        <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-2 tabnums">
+        <div class="flex justify-between items-center text-xs font-bold text-[#3C5647] mb-2 tabnums">
           <span id="q-counter">Pertanyaan 1 dari 25</span>
           <span id="q-percent">4%</span>
         </div>
-        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-          <div id="q-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 transition-all duration-300" style="width: 4%"></div>
+        <div class="w-full h-2.5 bg-[#D4E4D6] rounded-full overflow-hidden">
+          <div id="q-progress-bar" class="h-full bg-gradient-to-r from-[#2F6F4E] via-[#4D8B63] to-[#C6923A] transition-all duration-300" style="width: 4%"></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
-        <div class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold mb-3 tabnums" id="q-badge">
+      <div class="jungle-card rounded-3xl p-6 sm:p-8 shadow-sm border">
+        <div class="inline-block px-3 py-1 rounded-full bg-[#E5F1E5] text-[#1F5137] text-xs font-bold mb-3 tabnums" id="q-badge">
           Nomor 1
         </div>
-        <h3 id="q-scenario" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed mb-5"></h3>
+        <h3 id="q-scenario" class="text-base sm:text-lg font-semibold text-[#132A1E] leading-relaxed mb-5"></h3>
 
         <div class="flex flex-wrap gap-2 mb-4 text-xs font-bold">
-          <span id="status-most" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
+          <span id="status-most" class="px-3 py-1 rounded-full bg-[#EDF4EA] text-[#5B7366] border border-[#C6DAC9]">
             1. Gue banget: Belum dipilih
           </span>
-          <span id="status-least" class="px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200">
+          <span id="status-least" class="px-3 py-1 rounded-full bg-[#EDF4EA] text-[#5B7366] border border-[#C6DAC9]">
             2. Bukan gue banget: Belum dipilih
           </span>
         </div>
 
         <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
 
-        <p id="q-helper" class="text-xs text-slate-500 font-medium mb-4 text-center">
+        <p id="q-helper" class="text-xs text-[#4F685A] font-medium mb-4 text-center">
           Pilih 1 opsi hijau (gue banget) lalu 1 opsi merah (bukan gue banget).
         </p>
 
         <div class="flex items-center justify-between">
           <button type="button" id="btn-prev"
-            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none">
+            class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] text-[#1F5137] font-bold text-xs hover:bg-[#EDF4EA] disabled:opacity-40 disabled:pointer-events-none">
             ← Soal Sebelumnya
           </button>
-          <span id="submit-status" class="text-xs font-bold text-slate-500"></span>
+          <span id="submit-status" class="text-xs font-bold text-[#4F685A]"></span>
         </div>
       </div>
     </section>
 
     <!-- VIEW 4: INTERACTIVE RESULT REPORT -->
     <section id="view-result" class="hidden space-y-6">
-      <div class="rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-200/80 text-center"
-           style="background: linear-gradient(180deg, #E6F4F9 0%, #F4FAFC 55%, #FFFFFF 100%);">
+      <div class="rounded-3xl p-8 sm:p-10 shadow-sm border border-[#C6DAC9] text-center"
+           style="background: linear-gradient(180deg, #DCECE0 0%, #EFF6EE 55%, #FCFDF9 100%);">
         <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-5">
           <div id="hero-avatar-ring"
                class="w-full h-full rounded-full border-4 bg-amber-50 flex items-center justify-center text-6xl sm:text-7xl shadow-md overflow-hidden">
             <span class="animal-friendly">🦙</span>
           </div>
           <div id="hero-mini-donut"
-               class="w-11 h-11 rounded-full bg-white p-1 shadow-md border border-slate-200/80 absolute -bottom-1 -right-1 flex items-center justify-center">
+               class="w-11 h-11 rounded-full bg-white p-1 shadow-md border border-[#C6DAC9] absolute -bottom-1 -right-1 flex items-center justify-center">
           </div>
         </div>
 
-        <h2 id="res-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
+        <h2 id="res-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#132A1E] mb-2">
           SC: The Stabilizer
         </h2>
-        <p id="res-person-subtitle" class="text-xs sm:text-sm font-semibold text-slate-500 mb-4">
+        <p id="res-person-subtitle" class="text-xs sm:text-sm font-semibold text-[#4F685A] mb-4">
           Amelia Fajar • HRGA • Taken Dec 15, 2026
         </p>
 
         <div id="res-traits" class="flex flex-wrap justify-center gap-2 mb-4 max-w-xl mx-auto"></div>
-        <p id="res-description" class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"></p>
+        <p id="res-description" class="text-sm sm:text-base text-[#3C5647] leading-relaxed max-w-2xl mx-auto"></p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
-          <h3 class="text-base font-extrabold text-slate-900 mb-1">Komposisi Gaya Kerja</h3>
-          <p class="text-xs text-slate-500 mb-5">Persentase kecenderungan dari 4 dimensi utama</p>
+        <div class="lg:col-span-5 jungle-card rounded-3xl p-6 shadow-sm border">
+          <h3 class="text-base font-extrabold text-[#132A1E] mb-1">Komposisi Gaya Kerja</h3>
+          <p class="text-xs text-[#4F685A] mb-5">Persentase kecenderungan dari 4 dimensi utama</p>
           <div id="res-bars" class="space-y-4 tabnums"></div>
         </div>
 
-        <div class="lg:col-span-7 bg-gradient-to-br from-sky-50 via-amber-50/50 to-rose-50 rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="lg:col-span-7 rounded-3xl p-6 shadow-sm border border-[#C6DAC9] flex flex-col justify-between"
+             style="background: linear-gradient(135deg, #E5F1E5 0%, #F7F4E8 55%, #E7F2EF 100%);">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900 mb-1">Perbandingan dengan Rekan GOS</h3>
-            <p class="text-xs text-slate-600 mb-5">Klik rekan untuk melihat perbandingan aspeknya di bagian bawah</p>
+            <h3 class="text-base font-extrabold text-[#132A1E] mb-1">Perbandingan dengan Rekan GOS</h3>
+            <p class="text-xs text-[#3C5647] mb-5">Klik rekan untuk melihat perbandingan aspeknya di bagian bawah</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="bg-white/95 rounded-2xl p-4 border border-emerald-200 shadow-sm">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">Closest to You</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
-              <div class="bg-white/95 rounded-2xl p-4 border border-rose-200 shadow-sm">
+              <div class="bg-white/95 rounded-2xl p-4 border border-amber-200 shadow-sm">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">Across From You</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">Across From You</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Gaya berlawanan yang saling melengkapi:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Gaya berlawanan yang saling melengkapi:</p>
                 <div id="list-across" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
             </div>
           </div>
-          <p class="text-[11px] text-slate-400 mt-4">*Daftar rekan diperbarui otomatis saat semakin banyak peserta selesai mengisi.</p>
+          <p class="text-[11px] text-[#5B7366] mt-4">*Daftar rekan diperbarui otomatis saat semakin banyak peserta selesai mengisi.</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-rose-50/70 rounded-3xl p-6 border border-rose-200/80">
+        <div class="bg-rose-50/75 rounded-3xl p-6 border border-rose-200/80">
           <div class="flex items-center gap-2.5 mb-3">
-            <span class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center text-sm font-bold">★</span>
-            <h4 class="font-extrabold text-slate-900">Strengths</h4>
+            <span class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center text-sm font-bold">★</span>
+            <h4 class="font-extrabold text-[#132A1E]">Strengths</h4>
           </div>
-          <ul id="res-strengths" class="space-y-2 text-sm text-slate-700 list-disc pl-4"></ul>
+          <ul id="res-strengths" class="space-y-2 text-sm text-[#2B4336] list-disc pl-4"></ul>
         </div>
 
-        <div class="bg-amber-50/70 rounded-3xl p-6 border border-amber-200/80">
+        <div class="bg-amber-50/80 rounded-3xl p-6 border border-amber-200/80">
           <div class="flex items-center gap-2.5 mb-3">
-            <span class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold">!</span>
-            <h4 class="font-extrabold text-slate-900">Blind Spots / Weaknesses</h4>
+            <span class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center text-sm font-bold">!</span>
+            <h4 class="font-extrabold text-[#132A1E]">Blind Spots / Weaknesses</h4>
           </div>
-          <ul id="res-weaknesses" class="space-y-2 text-sm text-slate-700 list-disc pl-4"></ul>
+          <ul id="res-weaknesses" class="space-y-2 text-sm text-[#2B4336] list-disc pl-4"></ul>
         </div>
 
-        <div class="bg-emerald-50/70 rounded-3xl p-6 border border-emerald-200/80">
+        <div class="bg-emerald-50/80 rounded-3xl p-6 border border-emerald-200/80">
           <div class="flex items-center gap-2.5 mb-3">
-            <span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-bold">♥</span>
-            <h4 class="font-extrabold text-slate-900">Value to the Team</h4>
+            <span class="w-8 h-8 rounded-full bg-[#2F6F4E] text-white flex items-center justify-center text-sm font-bold">♥</span>
+            <h4 class="font-extrabold text-[#132A1E]">Value to the Team</h4>
           </div>
-          <p id="res-value" class="text-sm text-slate-700 leading-relaxed"></p>
+          <p id="res-value" class="text-sm text-[#2B4336] leading-relaxed"></p>
         </div>
       </div>
 
-      <div class="rounded-3xl p-6 sm:p-8 border border-indigo-200/80 shadow-sm relative overflow-hidden"
-           style="background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 50%, #FFFBEB 100%);">
+      <div class="rounded-3xl p-6 sm:p-8 border border-[#B8D4BC] shadow-sm relative overflow-hidden"
+           style="background: linear-gradient(135deg, #E2EFE3 0%, #F4F7EB 55%, #FDF6E2 100%);">
         <div class="flex flex-col sm:flex-row sm:items-start gap-4">
           <div id="res-quote-emoji"
-               class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-indigo-100 flex items-center justify-center text-2xl shrink-0">
-            <span class="animal-friendly">✨</span>
+               class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-[#C6DAC9] flex items-center justify-center text-2xl shrink-0">
+            <span class="animal-friendly">🌿</span>
           </div>
           <div class="flex-1">
             <div class="flex items-center gap-2 mb-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#143628] text-amber-100 text-[10px] font-extrabold uppercase tracking-wider">
                 A Little Note For You
               </span>
-              <span id="res-quote-recipient" class="text-xs font-bold text-indigo-900/70"></span>
+              <span id="res-quote-recipient" class="text-xs font-bold text-[#2F6F4E]"></span>
             </div>
-            <blockquote id="res-quote-text" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-2.5"></blockquote>
-            <p id="res-quote-message" class="text-sm text-slate-700 leading-relaxed"></p>
+            <blockquote id="res-quote-text" class="text-base sm:text-lg font-extrabold text-[#132A1E] leading-snug mb-2.5"></blockquote>
+            <p id="res-quote-message" class="text-sm text-[#3C5647] leading-relaxed"></p>
           </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div class="jungle-card rounded-3xl p-6 sm:p-8 shadow-sm border">
         <div class="flex items-center gap-3 mb-2">
-          <h3 id="traits-section-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-700 whitespace-nowrap">
+          <h3 id="traits-section-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#2F6F4E] whitespace-nowrap">
             PERSONALITY TRAITS
           </h3>
-          <div class="h-px bg-sky-200 flex-1"></div>
+          <div class="h-px bg-[#C6DAC9] flex-1"></div>
         </div>
-        <p class="text-xs sm:text-sm text-slate-500 mb-6">
+        <p class="text-xs sm:text-sm text-[#4F685A] mb-6">
           Posisi kamu di 7 spektrum karakter utama. Klik baris mana pun untuk melihat maknanya tepat di bawah aspek tersebut.
         </p>
         <div id="personality-spectrum-list" class="space-y-3"></div>
       </div>
 
-      <div id="compare-section" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div id="compare-section" class="jungle-card rounded-3xl p-6 sm:p-8 shadow-sm border">
         <div class="flex items-center gap-3 mb-2">
-          <h3 id="compare-section-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-700 whitespace-nowrap">
+          <h3 id="compare-section-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#2F6F4E] whitespace-nowrap">
             YOUR TYPE VS. THE 15 OTHER TYPES
           </h3>
-          <div class="h-px bg-sky-200 flex-1"></div>
+          <div class="h-px bg-[#C6DAC9] flex-1"></div>
         </div>
-        <p class="text-xs sm:text-sm text-slate-500 mb-6">
+        <p class="text-xs sm:text-sm text-[#4F685A] mb-6">
           Klik tipe lain di roda atau tombol di bawah untuk membandingkan aspek yang bikin mirip maupun bertolak belakang.
         </p>
 
@@ -432,16 +451,16 @@
           </div>
 
           <div class="lg:col-span-7">
-            <div id="compare-badge-label" class="text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">CLOSEST TO YOU</div>
-            <h4 id="compare-target-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">CS: The Archivist</h4>
-            <p id="compare-diff-summary" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+            <div id="compare-badge-label" class="text-xs font-extrabold uppercase tracking-wider text-[#2F6F4E] mb-1">CLOSEST TO YOU</div>
+            <h4 id="compare-target-title" class="text-2xl sm:text-3xl font-extrabold text-[#132A1E] mb-2">CS: The Archivist</h4>
+            <p id="compare-diff-summary" class="text-sm text-[#3C5647] leading-relaxed mb-6"></p>
             <div id="compare-spectrum-chart" class="space-y-2.5 mb-5"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#DCE8DD] text-xs text-[#4F685A]">
               <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full inline-block" id="compare-dot-legend" style="background:#0284C7"></span>
+                <span class="w-3 h-3 rounded-full inline-block" id="compare-dot-legend" style="background:#2F6F4E"></span>
                 <span id="compare-legend-text">Titik tipe pembanding vs. avatar tipe kamu</span>
               </div>
-              <span class="font-semibold text-slate-400">Kartu Strengths/Blind Spots/Value tetap milikmu</span>
+              <span class="font-semibold text-[#688172]">Kartu Strengths/Blind Spots/Value tetap milikmu</span>
             </div>
           </div>
         </div>
@@ -450,36 +469,36 @@
 
     <!-- VIEW 5: ADMIN / PANITIA DASHBOARD (/#admin) -->
     <section id="view-admin" class="hidden space-y-6">
-      <div id="admin-toolbar" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div id="admin-toolbar" class="jungle-card rounded-3xl p-6 shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">PANEL PANITIA</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rekap Peserta DISCover You!</h2>
-          <p class="text-xs text-slate-500">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
+          <span class="px-2.5 py-1 rounded-full bg-[#143628] text-amber-100 text-[11px] font-bold">PANEL PANITIA • JUNGLE</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E] mt-1">Rekap Peserta DISCover You!</h2>
+          <p class="text-xs text-[#4F685A]">Klik card kelompok D / I / S / C untuk melihat daftar nama anggotanya, atau export langsung ke Excel (.XLSX).</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btn-toggle-bgm" onclick="toggleAdminBGM()"
-            class="px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold cursor-pointer">
+            class="px-4 py-2.5 rounded-xl border border-[#B8D4BC] bg-[#E5F1E5] hover:bg-[#D5EAD8] text-[#143628] text-xs font-bold cursor-pointer">
             🎵 BGM: Off
           </button>
-          <button type="button" onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-50">↻ Refresh Data</button>
-          <button type="button" onclick="exportXLSX()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ Export Excel (.XLSX)</button>
+          <button type="button" onclick="loadAdminData()" class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] bg-white text-xs font-bold hover:bg-[#EDF4EA]">↻ Refresh Data</button>
+          <button type="button" onclick="exportXLSX()" class="px-4 py-2.5 rounded-xl bg-[#2F6F4E] hover:bg-[#24583D] text-white text-xs font-bold shadow-sm">⬇ Export Excel (.XLSX)</button>
         </div>
       </div>
 
       <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200/80 shadow-2xs">
+        <div class="inline-flex rounded-2xl bg-[#FCFDF9] p-1.5 border border-[#C6DAC9] shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
-            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer">
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#143628] text-amber-50 transition cursor-pointer">
             📋 Rekap &amp; Grouping
           </button>
           <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
-            class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-50 transition cursor-pointer">
-            🫧 Random Pairing Bubbles
+            class="px-4 py-2 rounded-xl text-xs font-extrabold text-[#4F685A] hover:bg-[#EDF4EA] transition cursor-pointer">
+            🌿 Random Pairing Bubbles
           </button>
         </div>
 
         <button type="button" id="btn-toggle-present" onclick="togglePresentMode()"
-          class="hidden px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-extrabold transition cursor-pointer">
+          class="hidden px-4 py-2 rounded-xl border border-[#B8D4BC] bg-[#E5F1E5] hover:bg-[#D5EAD8] text-[#143628] text-xs font-extrabold transition cursor-pointer">
           🎬 Mode Presentasi Layar
         </button>
       </div>
@@ -491,56 +510,56 @@
       <div id="admin-panel-rekap" class="space-y-6">
         <div id="admin-stats-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 tabnums">
           <button type="button" onclick="filterAdmin('ALL')" id="card-stat-all"
-            class="text-left bg-white hover:bg-slate-50 p-4 rounded-2xl border-2 border-slate-900 transition cursor-pointer">
-            <p class="text-xs font-bold text-slate-400">Total Peserta</p>
-            <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-            <p class="text-[11px] font-semibold text-slate-400 mt-1">Tampilkan semua</p>
+            class="text-left bg-[#FCFDF9] hover:bg-[#EDF4EA] p-4 rounded-2xl border-2 border-[#143628] transition cursor-pointer">
+            <p class="text-xs font-bold text-[#5B7366]">Total Peserta</p>
+            <p id="stat-total" class="text-2xl font-extrabold text-[#132A1E] mt-1">0</p>
+            <p class="text-[11px] font-semibold text-[#5B7366] mt-1">Tampilkan semua</p>
           </button>
           <button type="button" onclick="toggleGroupCard('D')" id="card-stat-d"
-            class="text-left bg-rose-50 hover:bg-rose-100/70 p-4 rounded-2xl border-2 border-rose-200 transition cursor-pointer">
-            <div class="flex items-center justify-between"><p class="text-xs font-bold text-rose-600">Kelompok D</p><span id="arrow-d" class="text-xs font-extrabold text-rose-500">▾</span></div>
-            <p id="stat-d" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+            class="text-left bg-rose-50/80 hover:bg-rose-100/70 p-4 rounded-2xl border-2 border-rose-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-rose-700">Kelompok D</p><span id="arrow-d" class="text-xs font-extrabold text-rose-500">▾</span></div>
+            <p id="stat-d" class="text-2xl font-extrabold text-rose-800 mt-1">0</p>
             <p id="preview-d" class="text-[11px] font-semibold text-rose-700/80 truncate mt-1">Klik untuk lihat nama</p>
           </button>
           <button type="button" onclick="toggleGroupCard('I')" id="card-stat-i"
-            class="text-left bg-amber-50 hover:bg-amber-100/70 p-4 rounded-2xl border-2 border-amber-200 transition cursor-pointer">
-            <div class="flex items-center justify-between"><p class="text-xs font-bold text-amber-600">Kelompok I</p><span id="arrow-i" class="text-xs font-extrabold text-amber-500">▾</span></div>
-            <p id="stat-i" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+            class="text-left bg-amber-50/80 hover:bg-amber-100/70 p-4 rounded-2xl border-2 border-amber-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-amber-700">Kelompok I</p><span id="arrow-i" class="text-xs font-extrabold text-amber-500">▾</span></div>
+            <p id="stat-i" class="text-2xl font-extrabold text-amber-800 mt-1">0</p>
             <p id="preview-i" class="text-[11px] font-semibold text-amber-700/80 truncate mt-1">Klik untuk lihat nama</p>
           </button>
           <button type="button" onclick="toggleGroupCard('S')" id="card-stat-s"
-            class="text-left bg-emerald-50 hover:bg-emerald-100/70 p-4 rounded-2xl border-2 border-emerald-200 transition cursor-pointer">
-            <div class="flex items-center justify-between"><p class="text-xs font-bold text-emerald-600">Kelompok S</p><span id="arrow-s" class="text-xs font-extrabold text-emerald-500">▾</span></div>
-            <p id="stat-s" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            class="text-left bg-emerald-50/80 hover:bg-emerald-100/70 p-4 rounded-2xl border-2 border-emerald-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-emerald-700">Kelompok S</p><span id="arrow-s" class="text-xs font-extrabold text-emerald-500">▾</span></div>
+            <p id="stat-s" class="text-2xl font-extrabold text-emerald-800 mt-1">0</p>
             <p id="preview-s" class="text-[11px] font-semibold text-emerald-700/80 truncate mt-1">Klik untuk lihat nama</p>
           </button>
           <button type="button" onclick="toggleGroupCard('C')" id="card-stat-c"
-            class="text-left bg-sky-50 hover:bg-sky-100/70 p-4 rounded-2xl border-2 border-sky-200 transition cursor-pointer">
-            <div class="flex items-center justify-between"><p class="text-xs font-bold text-sky-600">Kelompok C</p><span id="arrow-c" class="text-xs font-extrabold text-sky-500">▾</span></div>
-            <p id="stat-c" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
-            <p id="preview-c" class="text-[11px] font-semibold text-sky-700/80 truncate mt-1">Klik untuk lihat nama</p>
+            class="text-left bg-teal-50/80 hover:bg-teal-100/70 p-4 rounded-2xl border-2 border-teal-200 transition cursor-pointer">
+            <div class="flex items-center justify-between"><p class="text-xs font-bold text-teal-700">Kelompok C</p><span id="arrow-c" class="text-xs font-extrabold text-teal-500">▾</span></div>
+            <p id="stat-c" class="text-2xl font-extrabold text-teal-800 mt-1">0</p>
+            <p id="preview-c" class="text-[11px] font-semibold text-teal-700/80 truncate mt-1">Klik untuk lihat nama</p>
           </button>
         </div>
 
         <div id="admin-group-roster" class="hidden p-5 rounded-3xl border-2 bg-white shadow-sm"></div>
 
-        <div id="admin-table-card" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
+        <div id="admin-table-card" class="jungle-card rounded-3xl p-6 shadow-sm border">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div class="flex flex-wrap gap-1.5" id="admin-filters">
-              <button type="button" onclick="filterAdmin('ALL')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-filter="ALL">Semua</button>
-              <button type="button" onclick="filterAdmin('D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="D">Tipe D</button>
-              <button type="button" onclick="filterAdmin('I')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="I">Tipe I</button>
-              <button type="button" onclick="filterAdmin('S')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="S">Tipe S</button>
-              <button type="button" onclick="filterAdmin('C')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600" data-filter="C">Tipe C</button>
+              <button type="button" onclick="filterAdmin('ALL')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#143628] text-amber-50" data-filter="ALL">Semua</button>
+              <button type="button" onclick="filterAdmin('D')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EDF4EA] text-[#3C5647]" data-filter="D">Tipe D</button>
+              <button type="button" onclick="filterAdmin('I')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EDF4EA] text-[#3C5647]" data-filter="I">Tipe I</button>
+              <button type="button" onclick="filterAdmin('S')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EDF4EA] text-[#3C5647]" data-filter="S">Tipe S</button>
+              <button type="button" onclick="filterAdmin('C')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EDF4EA] text-[#3C5647]" data-filter="C">Tipe C</button>
             </div>
             <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama, divisi, atau email..."
-              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              class="px-3.5 py-2 rounded-xl border border-[#B8D0BC] bg-white text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#2F6F4E]" />
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                <tr class="border-b border-[#D4E4D6] text-[#5B7366] uppercase">
                   <th class="py-3 px-2">Nama</th>
                   <th class="py-3 px-2">Divisi</th>
                   <th class="py-3 px-2">Email</th>
@@ -550,7 +569,7 @@
                   <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
                 </tr>
               </thead>
-              <tbody id="admin-tbody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="admin-tbody" class="divide-y divide-[#E9F1E8]"></tbody>
             </table>
           </div>
         </div>
@@ -558,111 +577,103 @@
 
       <!-- TAB B: RANDOM PAIRING FLOATING BUBBLES -->
       <div id="admin-panel-pairing" class="hidden space-y-5">
-        <div class="rounded-3xl p-5 sm:p-6 border border-indigo-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-             style="background: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 50%, #ECFEFF 100%);">
+        <div class="rounded-3xl p-5 sm:p-6 border border-[#B8D4BC] shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+             style="background: linear-gradient(135deg, #DCECE0 0%, #F4F7EB 55%, #E7F2EF 100%);">
           <div>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Random Pairing Bubbles</h3>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Random Pairing Bubbles 🌴</h3>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <span id="pairing-counter-pill" class="px-3 py-1.5 rounded-xl bg-white/90 border border-slate-200 text-xs font-extrabold text-slate-700 tabnums">
+            <span id="pairing-counter-pill" class="px-3 py-1.5 rounded-xl bg-white/90 border border-[#C6DAC9] text-xs font-extrabold text-[#1F5137] tabnums">
               0 pair • 0 dibuka
             </span>
             <button type="button" onclick="generateRandomPairs(false)"
-              class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+              class="px-4 py-2.5 rounded-xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 text-xs font-extrabold shadow-sm transition cursor-pointer">
               🎲 Acak Pairing
             </button>
             <button type="button" onclick="resetRevealedPairs()"
-              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
+              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#EDF4EA] border border-[#B8D0BC] text-[#1F5137] text-xs font-bold transition cursor-pointer">
               Reset
             </button>
           </div>
         </div>
 
         <div id="pairing-bubbles-canvas"
-             class="min-h-[460px] rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-4 overflow-hidden"
-             style="background: radial-gradient(circle at 18% 20%, #E0F2FE 0%, transparent 45%), radial-gradient(circle at 82% 28%, #FCE7F3 0%, transparent 45%), radial-gradient(circle at 52% 92%, #FEF3C7 0%, transparent 50%), #F8FAFC;">
+             class="min-h-[460px] rounded-3xl p-5 sm:p-7 border border-[#B8D4BC] shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-4 overflow-hidden"
+             style="background: radial-gradient(circle at 16% 18%, rgba(77, 139, 99, 0.22) 0%, transparent 45%), radial-gradient(circle at 84% 26%, rgba(20, 54, 40, 0.16) 0%, transparent 45%), radial-gradient(circle at 52% 92%, rgba(217, 155, 67, 0.18) 0%, transparent 50%), #EAF2E7;">
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL STAGE: 1 LINGKARAN (ATAS-BAWAH) + TOMBOL ✦ DI TENGAH -> DRUM ROLL 3s -> REVEAL -->
+  <!-- MODAL STAGE -->
   <div id="pairing-stage-modal" onclick="handlePairingBackdrop(event)"
-       class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+       class="hidden fixed inset-0 z-50 bg-[#0D2118]/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div id="pairing-stage-card"
-         class="bg-white rounded-[2rem] max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop relative my-auto overflow-hidden">
+         class="bg-[#FCFDF9] rounded-[2rem] max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-[#C6DAC9] animate-pop relative my-auto overflow-hidden">
       <div id="stage-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-30"></div>
 
       <button type="button" onclick="closePairingStage()" aria-label="Tutup"
-        class="absolute top-5 right-5 z-40 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-extrabold flex items-center justify-center cursor-pointer">
+        class="absolute top-5 right-5 z-40 w-9 h-9 rounded-full bg-[#E5F1E5] hover:bg-[#D5EAD8] text-[#143628] text-sm font-extrabold flex items-center justify-center cursor-pointer">
         ✕
       </button>
 
       <div id="stage-main-content" class="relative z-20">
-        <!-- 1 LINGKARAN UTAMA + TOMBOL ✦ DI TENGAH -->
         <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto mt-2 flex items-center justify-center">
           <div id="stage-single-circle-wrap" class="w-full h-full bubble-morph-in"></div>
           <button type="button" id="btn-reveal-compare" onclick="startDrumRollAndReveal()" aria-label="Drum Roll & Buka Perbandingan DISC"
-            class="absolute z-20 w-16 h-16 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-2xl font-extrabold shadow-xl ring-4 ring-white flex items-center justify-center transition active:scale-95 cursor-pointer">
+            class="absolute z-20 w-16 h-16 rounded-full bg-[#143628] hover:bg-[#2F6F4E] text-amber-100 text-2xl font-extrabold shadow-xl ring-4 ring-[#FCFDF9] flex items-center justify-center transition active:scale-95 cursor-pointer">
             ✦
           </button>
         </div>
 
-        <!-- OVERLAY DRUM ROLL 3 DETIK (TANPA TEKS SIAP-SIAP PECAH) -->
-        <div id="stage-drum-overlay" class="hidden mt-6 py-6 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center text-center shadow-inner">
+        <div id="stage-drum-overlay" class="hidden mt-6 py-6 rounded-2xl bg-[#143628] text-amber-50 flex flex-col items-center justify-center text-center shadow-inner">
           <div id="drum-balloon" class="w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-2">
             <span class="text-3xl">🥁</span>
           </div>
           <p id="drum-countdown" class="text-2xl font-extrabold tracking-wider tabnums">3</p>
         </div>
 
-        <!-- PANEL HASIL -->
-        <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5 animate-pop">
+        <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-[#D4E4D6] space-y-5 animate-pop">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <!-- GAUGE + HOVER INFO -->
-            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-slate-50 border border-slate-200/80 flex flex-col items-center relative group"></div>
-
-            <!-- ANIMASI INTERAKSI MASKOT KONTEKSTUAL -->
-            <div id="stage-dyn-box" class="md:col-span-7 rounded-2xl p-4 bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center"></div>
+            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-[#F3F8F2] border border-[#C6DAC9] flex flex-col items-center relative group"></div>
+            <div id="stage-dyn-box" class="md:col-span-7 rounded-2xl p-4 bg-[#F3F8F2] border border-[#C6DAC9] flex flex-col items-center justify-center"></div>
           </div>
 
-          <!-- 2 KARTU: COMPLIMENT & WHAT THEY NEED FROM EACH OTHER -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="rounded-2xl p-4 sm:p-5 border border-emerald-200/80 bg-emerald-50/60">
+            <div class="rounded-2xl p-4 sm:p-5 border border-emerald-200/90 bg-emerald-50/75">
               <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#2F6F4E] text-white text-[10px] font-extrabold uppercase tracking-wider">
                   How They Compliment Each Other
                 </span>
               </div>
-              <p id="stage-compliment-quote" class="text-sm font-extrabold text-slate-900 mb-1"></p>
-              <p id="stage-compliment-detail" class="text-xs text-slate-700 leading-relaxed"></p>
+              <p id="stage-compliment-quote" class="text-sm font-extrabold text-[#132A1E] mb-1"></p>
+              <p id="stage-compliment-detail" class="text-xs text-[#2B4336] leading-relaxed"></p>
             </div>
 
-            <div class="rounded-2xl p-4 sm:p-5 border border-amber-200/80 bg-amber-50/60">
+            <div class="rounded-2xl p-4 sm:p-5 border border-amber-200/90 bg-amber-50/80">
               <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-700 text-white text-[10px] font-extrabold uppercase tracking-wider">
                   What They Need From Each Other
                 </span>
               </div>
-              <p id="stage-needs-quote" class="text-sm font-extrabold text-slate-900 mb-1"></p>
-              <p id="stage-needs-detail" class="text-xs text-slate-700 leading-relaxed"></p>
+              <p id="stage-needs-quote" class="text-sm font-extrabold text-[#132A1E] mb-1"></p>
+              <p id="stage-needs-detail" class="text-xs text-[#2B4336] leading-relaxed"></p>
             </div>
           </div>
 
-          <!-- COMPARING BAR -->
           <div id="stage-compare-bars" class="space-y-2"></div>
         </div>
       </div>
 
       <div class="mt-6 flex items-center justify-between gap-3 relative z-20">
         <button type="button" onclick="stepPairingStage(-1)"
-          class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          class="px-4 py-2.5 rounded-xl border border-[#B8D0BC] text-xs font-bold text-[#1F5137] hover:bg-[#EDF4EA] cursor-pointer">
           ←
         </button>
         <button type="button" onclick="stepPairingStage(1)"
-          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
+          class="px-4 py-2.5 rounded-xl bg-[#2F6F4E] hover:bg-[#24583D] text-white text-xs font-extrabold cursor-pointer">
           →
         </button>
       </div>
@@ -670,27 +681,24 @@
   </div>
 
   <!-- POP-UP REVEAL HASIL LANGSUNG SETELAH SUBMIT -->
-  <div id="popup-modal" onclick="handlePopupBackdrop(event)" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-slate-100 animate-pop relative">
+  <div id="popup-modal" onclick="handlePopupBackdrop(event)" class="hidden fixed inset-0 z-50 bg-[#0D2118]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FCFDF9] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-[#C6DAC9] animate-pop relative">
       <button type="button" onclick="openRevealedResult()" aria-label="Tutup"
-        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-extrabold flex items-center justify-center">✕</button>
-      <div class="text-xs font-extrabold uppercase tracking-widest text-sky-700 mb-1">Hasilmu Sudah Keluar!</div>
-      <p id="popup-greeting" class="text-xs font-semibold text-slate-500 mb-3">Untuk Kamu</p>
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#E5F1E5] hover:bg-[#D5EAD8] text-[#143628] text-xs font-extrabold flex items-center justify-center">✕</button>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-[#2F6F4E] mb-1">Hasilmu Sudah Keluar!</div>
+      <p id="popup-greeting" class="text-xs font-semibold text-[#4F685A] mb-3">Untuk Kamu</p>
       <div id="popup-animal-box" class="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center text-6xl shadow-md border-2 mb-4 bg-amber-50 border-amber-200">
         <span class="animal-friendly">🦙</span>
       </div>
-      <h3 id="popup-result-title" class="text-2xl font-extrabold text-slate-900 mb-1">SC: The Stabilizer</h3>
-      <p id="popup-animal-label" class="text-xs font-bold text-slate-600 mb-6">Maskot: Alpaka</p>
-      <button type="button" onclick="openRevealedResult()" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+      <h3 id="popup-result-title" class="text-2xl font-extrabold text-[#132A1E] mb-1">SC: The Stabilizer</h3>
+      <p id="popup-animal-label" class="text-xs font-bold text-[#4F685A] mb-6">Maskot: Alpaka</p>
+      <button type="button" onclick="openRevealedResult()" class="w-full py-3.5 rounded-2xl bg-[#143628] hover:bg-[#1E4D39] text-amber-50 font-bold text-sm shadow-md transition">
         Lihat Hasil Lebih Detail →
       </button>
     </div>
   </div>
 
   <script>
-    // =========================================================
-    // 1. CREDENTIALS SUPABASE & BASE URL DEPLOYMENT
-    // =========================================================
     const SUPABASE_URL = 'https://abkehzvxmmjzhfvsuide.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_WD2vk3KJC1RZT3SOlc3r0A_8xm2pbs1';
     const DEPLOY_BASE_URL = 'https://get-to-know-myself.vercel.app';
@@ -706,6 +714,12 @@
       return `${origin}/#result?id=${encodeURIComponent(id)}`;
     }
 
+    function firstNameOf(user) {
+      const raw = (user?.full_name || '').trim();
+      if (!raw) return 'Peserta';
+      return raw.split(/\s+/)[0];
+    }
+
     function resolvePrimaryGroup(user) {
       const explicit = (user.primary_letter || '').toString().trim().toUpperCase();
       if (['D', 'I', 'S', 'C'].includes(explicit)) return explicit;
@@ -714,9 +728,6 @@
       return 'S';
     }
 
-    // =========================================================
-    // 2. DATA 25 PERTANYAAN
-    // =========================================================
     const QUESTIONS = [
       { scenario: 'Di tengah obrolan tim, gaya merespons mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Tegas', d: 'D' }, { t: 'Ceria', d: 'I' }, { t: 'Tenang', d: 'S' }, { t: 'Teliti', d: 'C' } ] },
       { scenario: 'Saat masuk ke proyek baru, sikap mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Akrab', d: 'I' }, { t: 'Langsung gerak', d: 'D' }, { t: 'Rapi', d: 'C' }, { t: 'Sabar', d: 'S' } ] },
@@ -745,9 +756,6 @@
       { scenario: 'Secara keseluruhan dalam bekerja bareng tim, sifat mana yang <strong>gue banget</strong> dan mana yang <strong>bukan gue banget</strong>?', opts: [ { t: 'Berani', d: 'D' }, { t: 'Teliti', d: 'C' }, { t: 'Hangat', d: 'I' }, { t: 'Setia', d: 'S' } ] }
     ];
 
-    // =========================================================
-    // 3. 16 TIPE KOMBINASI + MASKOT + 7 SPEKTRUM
-    // =========================================================
     const WHEEL_ORDER = ['D', 'DI', 'ID', 'I', 'IS', 'SI', 'S', 'SC', 'CS', 'C', 'CD', 'DC', 'DS', 'SD', 'IC', 'CI'];
 
     const SPECTRUM_AXES = [
@@ -779,9 +787,6 @@
       CS: { code: 'CS', title: 'The Archivist', animal: 'Landak', emoji: '🦔', color: '#0284C7', bg: '#E0F2FE', q: 'C', traits: ['Teratur', 'Berhati-hati', 'Konsisten'], desc: 'Sistematis, disiplin pada prosedur, dan tekun menjaga keteraturan dokumentasi maupun alur kerja.', strengths: ['Sangat rapi & terorganisir', 'Konsisten menjaga kepatuhan alur', 'Minim kesalahan teknis'], weaknesses: ['Kurang nyaman dengan instruksi ambigu', 'Butuh kejelasan sebelum mulai'], value: 'Memastikan seluruh sistem, dokumen, dan jadwal tim tertata rapi tanpa ada yang tercecer.', quote: '“Kerapian dan kedisiplinanmu memastikan tidak ada satu pun hal penting yang tercecer.”', encouragement: 'Ketekunanmu merawat keteraturan sistem bikin tim tenang.', spectrum: [88, 76, 84, 18, 22, 46, 30] }
     };
 
-    // =========================================================
-    // 4. STATE APLIKASI
-    // =========================================================
     let participant = { name: '', division: '', email: '' };
     let currentQ = 0;
     let answers = Array.from({ length: QUESTIONS.length }, () => ({ most: null, least: null }));
@@ -800,7 +805,6 @@
     let compareMode = 'closest';
     let selectedTraitIdx = null;
 
-    // Pairing Bubbles State
     let pairingList = [];
     let revealedPairIds = new Set();
     let activePairIndex = null;
@@ -808,18 +812,17 @@
     let isDrumRolling = false;
     let drumInterval = null;
 
-    // Admin BGM State (Web Audio API)
     let bgmEnabled = false;
     let bgmCtx = null;
     let bgmTimer = null;
 
     const BUBBLE_PALETTES = [
-      { bg: '#FEF3C7', border: '#F59E0B', text: '#78350F' },
-      { bg: '#D1FAE5', border: '#10B981', text: '#064E3B' },
-      { bg: '#E0F2FE', border: '#0EA5E9', text: '#0C4A6E' },
-      { bg: '#EDE9FE', border: '#8B5CF6', text: '#4C1D95' },
-      { bg: '#FFE4E6', border: '#F43F5E', text: '#881337' },
-      { bg: '#FFEDD5', border: '#F97316', text: '#7C2D12' }
+      { bg: '#DCF2E1', border: '#2F6F4E', text: '#132A1E' },
+      { bg: '#F7E9C6', border: '#C6923A', text: '#4A3410' },
+      { bg: '#D6ECE8', border: '#2A7B76', text: '#103533' },
+      { bg: '#E6EFE0', border: '#5A8F5D', text: '#1E3A20' },
+      { bg: '#F5DDD4', border: '#C86D51', text: '#572213' },
+      { bg: '#E8E4D1', border: '#7C7A52', text: '#2E2D1A' }
     ];
 
     const BUBBLE_SIZES = [
@@ -829,9 +832,6 @@
       'w-32 h-32 sm:w-36 sm:h-36'
     ];
 
-    // =========================================================
-    // 5. ROUTING & BGM KHUSUS ADMIN
-    // =========================================================
     function stopAdminBGM() {
       bgmEnabled = false;
       if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
@@ -856,7 +856,6 @@
         const btn = document.getElementById('btn-toggle-bgm');
         if (btn) btn.textContent = '🎵 BGM: On';
 
-        // Groove upbeat 124 BPM (C - Am - F - G)
         const stepMs = Math.round((60 / 124 / 2) * 1000);
         const melody = [
           523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
@@ -940,9 +939,6 @@
     window.addEventListener('hashchange', handleRoute);
     window.addEventListener('DOMContentLoaded', handleRoute);
 
-    // =========================================================
-    // 6. MULAI TES & AUTO-ADVANCE
-    // =========================================================
     document.getElementById('intro-form').addEventListener('submit', (e) => {
       e.preventDefault();
       participant.name = document.getElementById('input-name').value.trim();
@@ -982,7 +978,7 @@
         elMost.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
       } else {
         elMost.textContent = '1. Gue banget: Belum dipilih';
-        elMost.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200';
+        elMost.className = 'px-3 py-1 rounded-full bg-[#EDF4EA] text-[#5B7366] border border-[#C6DAC9]';
       }
 
       if (leastOpt) {
@@ -990,7 +986,7 @@
         elLeast.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
       } else {
         elLeast.textContent = '2. Bukan gue banget: Belum dipilih';
-        elLeast.className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-400 border border-slate-200';
+        elLeast.className = 'px-3 py-1 rounded-full bg-[#EDF4EA] text-[#5B7366] border border-[#C6DAC9]';
       }
 
       const container = document.getElementById('q-options');
@@ -1001,16 +997,16 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `option-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 flex items-center justify-between gap-2 ${isMost ? 'option-most' : ''} ${isLeast ? 'option-least' : ''}`;
+        btn.className = `option-card text-left p-4 rounded-2xl border-2 border-[#C6DAC9] bg-white hover:border-[#4D8B63] flex items-center justify-between gap-2 ${isMost ? 'option-most' : ''} ${isLeast ? 'option-least' : ''}`;
 
-        let badgeHtml = '<span class="w-5 h-5 rounded-full border border-slate-300 inline-block shrink-0"></span>';
+        let badgeHtml = '<span class="w-5 h-5 rounded-full border border-[#B8D0BC] inline-block shrink-0"></span>';
         if (isMost) {
           badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">GUE BANGET</span>';
         } else if (isLeast) {
           badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shrink-0">BUKAN GUE BANGET</span>';
         }
 
-        btn.innerHTML = `<span class="font-bold text-sm text-slate-800">${opt.t}</span>${badgeHtml}`;
+        btn.innerHTML = `<span class="font-bold text-sm text-[#132A1E]">${opt.t}</span>${badgeHtml}`;
         btn.onclick = () => selectOption(opt.d);
         container.appendChild(btn);
       });
@@ -1035,17 +1031,11 @@
       }
 
       const ans = answers[currentQ];
-      if (ans.most === dim) {
-        ans.most = null;
-      } else if (ans.least === dim) {
-        ans.least = null;
-      } else if (!ans.most) {
-        ans.most = dim;
-      } else if (!ans.least) {
-        ans.least = dim;
-      } else {
-        ans.least = dim;
-      }
+      if (ans.most === dim) ans.most = null;
+      else if (ans.least === dim) ans.least = null;
+      else if (!ans.most) ans.most = dim;
+      else if (!ans.least) ans.least = dim;
+      else ans.least = dim;
 
       renderQuestion();
 
@@ -1069,9 +1059,6 @@
       }
     };
 
-    // =========================================================
-    // 7. PERHITUNGAN SKOR
-    // =========================================================
     function calculateDISC() {
       const mostCount = { D: 0, I: 0, S: 0, C: 0 };
       const leastCount = { D: 0, I: 0, S: 0, C: 0 };
@@ -1104,23 +1091,12 @@
       const primary = sorted[0];
       const secondary = sorted[1];
       const diff = pct[primary] - pct[secondary];
-
       const fullType = diff >= 14 ? primary : `${primary}${secondary}`;
       const profile = TYPES_16[fullType] || TYPES_16[primary];
 
-      return {
-        primary,
-        fullType: profile.code,
-        typeTitle: profile.title,
-        animalName: profile.animal,
-        rawPoints,
-        pct
-      };
+      return { primary, fullType: profile.code, typeTitle: profile.title, animalName: profile.animal, rawPoints, pct };
     }
 
-    // =========================================================
-    // 8. SUBMIT KE SUPABASE & REVEAL HASIL
-    // =========================================================
     async function submitAssessment() {
       isSubmitting = true;
       document.getElementById('submit-status').textContent = 'Menyiapkan hasilmu...';
@@ -1151,11 +1127,8 @@
 
       if (sb) {
         const { data, error } = await sb.from('disc_results').insert([payload]).select().single();
-        if (!error && data) {
-          savedId = data.id;
-        } else if (error) {
-          lastDbError = error.message || 'Gagal simpan ke Supabase';
-        }
+        if (!error && data) savedId = data.id;
+        else if (error) lastDbError = error.message || 'Gagal simpan ke Supabase';
       } else {
         lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di kode.';
       }
@@ -1184,42 +1157,26 @@
     }
 
     function handlePopupBackdrop(event) {
-      if (event.target.id === 'popup-modal') {
-        openRevealedResult();
-      }
+      if (event.target.id === 'popup-modal') openRevealedResult();
     }
 
     function openRevealedResult() {
       document.getElementById('popup-modal').classList.add('hidden');
       const targetHash = `#result?id=${encodeURIComponent(latestSavedId || '')}`;
-      if (window.location.hash === targetHash) {
-        handleRoute();
-      } else {
-        window.location.hash = targetHash;
-      }
+      if (window.location.hash === targetHash) handleRoute();
+      else window.location.hash = targetHash;
     }
 
-    // =========================================================
-    // 9. HALAMAN HASIL INTERAKTIF
-    // =========================================================
     async function loadResultPage(id) {
       let visibleRows = [];
       let targetUser = null;
 
       if (sb) {
-        const { data: activeData } = await sb
-          .from('disc_results')
-          .select('*')
-          .eq('is_test', false)
-          .order('created_at', { ascending: false });
+        const { data: activeData } = await sb.from('disc_results').select('*').eq('is_test', false).order('created_at', { ascending: false });
         if (activeData) visibleRows = activeData;
 
         if (id) {
-          const { data: singleData } = await sb
-            .from('disc_results')
-            .select('*')
-            .eq('id', id)
-            .maybeSingle();
+          const { data: singleData } = await sb.from('disc_results').select('*').eq('id', id).maybeSingle();
           if (singleData) targetUser = singleData;
         }
       }
@@ -1240,15 +1197,7 @@
         targetUser = localRows.find(r => String(r.id) === String(id)) || null;
       }
 
-      const sampleUser = {
-        id: 'sample',
-        full_name: 'Amelia Fajar',
-        division: 'HRGA',
-        primary_letter: 'S',
-        full_type: 'SC',
-        pct_d: 0, pct_i: 15, pct_s: 41, pct_c: 44
-      };
-
+      const sampleUser = { id: 'sample', full_name: 'Amelia Fajar', division: 'HRGA', primary_letter: 'S', full_type: 'SC', pct_d: 0, pct_i: 15, pct_s: 41, pct_c: 44 };
       const target = targetUser || visibleRows[0] || sampleUser;
       activeResultUser = target;
       activeResultRows = visibleRows;
@@ -1309,8 +1258,7 @@
         { v: sVal, color: '#10B981' },
         { v: cVal, color: '#3B82F6' }
       ];
-      const r = 13;
-      const circ = 2 * Math.PI * r;
+      const r = 13, circ = 2 * Math.PI * r;
       let donutOffset = 0;
       const donutCircles = segs.map(s => {
         const dash = (s.v / sumVal) * circ;
@@ -1341,10 +1289,10 @@
       document.getElementById('res-bars').innerHTML = barsData.map(b => `
         <div>
           <div class="flex justify-between text-xs font-bold mb-1">
-            <span class="text-slate-700">${b.label}</span>
+            <span class="text-[#132A1E]">${b.label}</span>
             <span style="color:${b.color}">${b.pct}%</span>
           </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="w-full h-2.5 bg-[#E4EFE4] rounded-full overflow-hidden">
             <div class="h-full rounded-full transition-all duration-500" style="width:${b.pct}%; background:${b.color}"></div>
           </div>
         </div>
@@ -1354,7 +1302,7 @@
       document.getElementById('res-weaknesses').innerHTML = profile.weaknesses.map(w => `<li>${w}</li>`).join('');
       document.getElementById('res-value').textContent = profile.value;
 
-      const firstNameProper = (user.full_name || 'Kamu').split(' ')[0];
+      const firstNameProper = firstNameOf(user);
       document.getElementById('res-quote-emoji').innerHTML = `<span class="animal-friendly">${profile.emoji}</span>`;
       document.getElementById('res-quote-recipient').textContent = `Untuk ${firstNameProper} (${profile.code} • ${profile.title})`;
       document.getElementById('res-quote-text').textContent = profile.quote;
@@ -1366,34 +1314,27 @@
       const closestCodes = [profile.code, WHEEL_ORDER[(idx + 1) % 16], WHEEL_ORDER[(idx + 15) % 16]];
       const others = allRows.filter(r => String(r.id) !== String(user.id) && !r.is_test);
 
-      const closestPeople = others
-        .filter(r => closestCodes.includes(r.full_type))
-        .sort((a, b) => dimensionDistance(user, a) - dimensionDistance(user, b))
-        .slice(0, 6);
-
-      const acrossPeople = others
-        .filter(r => acrossCodes.includes(r.full_type))
-        .sort((a, b) => dimensionDistance(user, b) - dimensionDistance(user, a))
-        .slice(0, 6);
+      const closestPeople = others.filter(r => closestCodes.includes(r.full_type)).sort((a, b) => dimensionDistance(user, a) - dimensionDistance(user, b)).slice(0, 6);
+      const acrossPeople = others.filter(r => acrossCodes.includes(r.full_type)).sort((a, b) => dimensionDistance(user, b) - dimensionDistance(user, a)).slice(0, 6);
 
       const renderMatchList = (list, fallbackCode, mode) => {
         if (!list.length) {
           const fb = TYPES_16[fallbackCode] || TYPES_16.CS;
-          return `<div class="text-xs text-slate-400 italic py-2">Belum ada rekan lain di irisan ini (Contoh tipe: ${fb.emoji} ${fb.code} — ${fb.title})</div>`;
+          return `<div class="text-xs text-[#5B7366] italic py-2">Belum ada rekan lain di irisan ini (Contoh tipe: ${fb.emoji} ${fb.code} — ${fb.title})</div>`;
         }
         return list.map(p => {
           const tp = TYPES_16[p.full_type] || TYPES_16[resolvePrimaryGroup(p)] || TYPES_16.SC;
           return `
             <button type="button" onclick="focusTypeFromPeer('${tp.code}', '${mode}')"
-              class="w-full text-left flex items-center justify-between bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-xl border border-slate-200/70 transition">
+              class="w-full text-left flex items-center justify-between bg-[#F4F8F3] hover:bg-[#E7F1E5] px-3 py-2 rounded-xl border border-[#C6DAC9] transition">
               <div class="flex items-center gap-2">
                 <span class="text-lg">${tp.emoji}</span>
                 <div>
-                  <p class="text-xs font-bold text-slate-800">${p.full_name}</p>
-                  <p class="text-[11px] text-slate-500">${tp.code} — ${tp.title}</p>
+                  <p class="text-xs font-bold text-[#132A1E]">${p.full_name}</p>
+                  <p class="text-[11px] text-[#4F685A]">${tp.code} — ${tp.title}</p>
                 </div>
               </div>
-              <span class="text-[10px] font-bold text-sky-700">Bandingkan →</span>
+              <span class="text-[10px] font-bold text-[#2F6F4E]">Bandingkan →</span>
             </button>
           `;
         }).join('');
@@ -1417,12 +1358,12 @@
     function renderPersonalitySpectrum(profile, userSpec) {
       const container = document.getElementById('personality-spectrum-list');
       const headerHtml = `
-        <div class="hidden sm:grid grid-cols-12 items-center text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pb-1">
+        <div class="hidden sm:grid grid-cols-12 items-center text-[10px] font-extrabold uppercase tracking-wider text-[#5B7366] pb-1">
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
             <span>« Strongly</span>
             <span>&lt; Leaning</span>
-            <span class="bg-slate-100 text-slate-600 rounded-t-lg py-1">Balanced</span>
+            <span class="bg-[#E5F1E5] text-[#1F5137] rounded-t-lg py-1">Balanced</span>
             <span>Leaning &gt;</span>
             <span>Strongly »</span>
           </div>
@@ -1443,8 +1384,8 @@
         const note = pos <= 50 ? axis.descLeft : axis.descRight;
 
         const inlineDetailHtml = isSelected ? `
-          <div class="mt-2 mx-1 p-4 rounded-2xl bg-sky-50/90 border border-sky-200/90 text-xs sm:text-sm text-slate-700 animate-pop">
-            <p class="font-bold text-slate-900 mb-1">${axis.leftLabel} vs. ${axis.rightLabel} — ${stance}</p>
+          <div class="mt-2 mx-1 p-4 rounded-2xl bg-[#E9F3E8] border border-[#B8D4BC] text-xs sm:text-sm text-[#1F3A2B] animate-pop">
+            <p class="font-bold text-[#132A1E] mb-1">${axis.leftLabel} vs. ${axis.rightLabel} — ${stance}</p>
             <p>${note}</p>
           </div>
         ` : '';
@@ -1452,17 +1393,17 @@
         return `
           <div>
             <div onclick="toggleTraitDetail(${idx})"
-              class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-2 px-2 rounded-2xl cursor-pointer transition ${isSelected ? 'bg-sky-50/90 ring-1 ring-sky-200' : 'hover:bg-slate-50/90'}">
-              <div class="col-span-3 text-xs sm:text-sm truncate ${isLeftDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">${axis.leftLabel}</div>
+              class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-2 px-2 rounded-2xl cursor-pointer transition ${isSelected ? 'bg-[#E9F3E8] ring-1 ring-[#A8CEAE]' : 'hover:bg-[#F1F7EF]'}">
+              <div class="col-span-3 text-xs sm:text-sm truncate ${isLeftDominant ? 'font-extrabold text-[#132A1E]' : 'font-medium text-[#6C8375]'}">${axis.leftLabel}</div>
               <div class="col-span-6 relative h-9 flex items-center">
-                <div class="absolute inset-y-0 left-[40%] w-[20%] bg-slate-100/90 border-x border-dashed border-slate-200 pointer-events-none"></div>
-                <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
-                  <div class="h-full rounded-full transition-all duration-300" style="left:${segLeft}%; width:${segWidth}%; position:absolute; background:#7EB8C9;"></div>
+                <div class="absolute inset-y-0 left-[40%] w-[20%] bg-[#EBF3E9] border-x border-dashed border-[#C6DAC9] pointer-events-none"></div>
+                <div class="w-full h-1 bg-[#D4E4D6] rounded-full relative">
+                  <div class="h-full rounded-full transition-all duration-300" style="left:${segLeft}%; width:${segWidth}%; position:absolute; background:#4D8B63;"></div>
                 </div>
-                <div class="w-8 h-8 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-base transition-all duration-300 -translate-x-1/2 z-10 ${!isLeftDominant && !isRightDominant ? 'border-slate-300' : 'border-sky-400'}"
+                <div class="w-8 h-8 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-base transition-all duration-300 -translate-x-1/2 z-10 ${!isLeftDominant && !isRightDominant ? 'border-[#A8CEAE]' : 'border-[#2F6F4E]'}"
                   style="left:${pos}%; position:absolute;">${profile.emoji}</div>
               </div>
-              <div class="col-span-3 text-right text-xs sm:text-sm truncate ${isRightDominant ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">${axis.rightLabel}</div>
+              <div class="col-span-3 text-right text-xs sm:text-sm truncate ${isRightDominant ? 'font-extrabold text-[#132A1E]' : 'font-medium text-[#6C8375]'}">${axis.rightLabel}</div>
             </div>
             ${inlineDetailHtml}
           </div>
@@ -1509,7 +1450,7 @@
         const el = document.getElementById(m.id);
         const active = compareMode === m.key;
         el.className = `px-4 py-2 rounded-full text-xs font-extrabold transition border cursor-pointer ${
-          active ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white text-sky-800 border-sky-200 hover:bg-sky-50'
+          active ? 'bg-[#143628] text-amber-50 border-[#143628] shadow-sm' : 'bg-white text-[#1F5137] border-[#B8D4BC] hover:bg-[#EDF4EA]'
         }`;
       });
 
@@ -1547,17 +1488,17 @@
         const leftConn = Math.min(uPos, tPos);
         const widthConn = Math.abs(uPos - tPos);
         return `
-          <div class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-xl ${i === maxIdx && comparedCode !== userOwnCode ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
-            <div class="col-span-3 text-xs sm:text-sm text-slate-500 font-medium truncate">${ax.leftLabel}</div>
+          <div class="grid grid-cols-12 items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-xl ${i === maxIdx && comparedCode !== userOwnCode ? 'bg-amber-50/90 ring-1 ring-amber-200/80' : ''}">
+            <div class="col-span-3 text-xs sm:text-sm text-[#4F685A] font-medium truncate">${ax.leftLabel}</div>
             <div class="col-span-6 relative h-8 flex items-center">
-              <div class="absolute inset-y-1 left-1/2 w-px bg-slate-200 pointer-events-none"></div>
-              <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
+              <div class="absolute inset-y-1 left-1/2 w-px bg-[#C6DAC9] pointer-events-none"></div>
+              <div class="w-full h-1 bg-[#D4E4D6] rounded-full relative">
                 ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:${targetTp.color}; opacity:0.65;"></div>` : ''}
               </div>
               <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10" style="position:absolute; left:${tPos}%; background:${targetTp.color};"></div>
               <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20" style="position:absolute; left:${uPos}%; border-color:${ownTp.color};">${ownTp.emoji}</div>
             </div>
-            <div class="col-span-3 text-right text-xs sm:text-sm text-slate-600 font-semibold truncate">${ax.rightLabel}</div>
+            <div class="col-span-3 text-right text-xs sm:text-sm text-[#1F3A2B] font-semibold truncate">${ax.rightLabel}</div>
           </div>
         `;
       }).join('');
@@ -1586,7 +1527,7 @@
         paths += `
           <g class="cursor-pointer" onclick="selectWheelSlice('${code}')">
             <path d="${d}" fill="${tp.color}" fill-opacity="${isTarget ? '0.45' : isOwn ? '0.28' : '0.14'}" stroke="${isTarget ? targetTp.color : isOwn ? ownTp.color : '#FFFFFF'}" stroke-width="${isTarget ? '3' : isOwn ? '2' : '1.5'}" />
-            <text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="${isTarget || isOwn ? '800' : '600'}" fill="${isTarget ? targetTp.color : '#475569'}">${code}</text>
+            <text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="${isTarget || isOwn ? '800' : '600'}" fill="${isTarget ? targetTp.color : '#1F3A2B'}">${code}</text>
           </g>
         `;
       });
@@ -1599,14 +1540,11 @@
       updateCompareSection();
     }
 
-    // =========================================================
-    // 10. ADMIN DASHBOARD & EXPORT EXCEL
-    // =========================================================
     const GROUP_META = {
-      D: { label: 'Kelompok D (Dominance)', panel: 'border-rose-300 bg-rose-50/40', badge: 'bg-rose-100 text-rose-800 border-rose-200', chip: 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200', ring: 'ring-4 ring-rose-200 border-rose-500' },
-      I: { label: 'Kelompok I (Influence)', panel: 'border-amber-300 bg-amber-50/40', badge: 'bg-amber-100 text-amber-800 border-amber-200', chip: 'bg-white hover:bg-amber-50 text-slate-800 border-amber-200', ring: 'ring-4 ring-amber-200 border-amber-500' },
-      S: { label: 'Kelompok S (Steadiness)', panel: 'border-emerald-300 bg-emerald-50/40', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', chip: 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200', ring: 'ring-4 ring-emerald-200 border-emerald-500' },
-      C: { label: 'Kelompok C (Conscientiousness)', panel: 'border-sky-300 bg-sky-50/40', badge: 'bg-sky-100 text-sky-800 border-sky-200', chip: 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200', ring: 'ring-4 ring-sky-200 border-sky-500' }
+      D: { label: 'Kelompok D (Dominance)', panel: 'border-rose-300 bg-rose-50/40', chip: 'bg-white hover:bg-rose-50 text-slate-800 border-rose-200', ring: 'ring-4 ring-rose-200 border-rose-500' },
+      I: { label: 'Kelompok I (Influence)', panel: 'border-amber-300 bg-amber-50/40', chip: 'bg-white hover:bg-amber-50 text-slate-800 border-amber-200', ring: 'ring-4 ring-amber-200 border-amber-500' },
+      S: { label: 'Kelompok S (Steadiness)', panel: 'border-emerald-300 bg-emerald-50/40', chip: 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200', ring: 'ring-4 ring-emerald-200 border-emerald-500' },
+      C: { label: 'Kelompok C (Conscientiousness)', panel: 'border-teal-300 bg-teal-50/40', chip: 'bg-white hover:bg-teal-50 text-slate-800 border-teal-200', ring: 'ring-4 ring-teal-200 border-teal-500' }
     };
 
     function switchAdminTab(tab) {
@@ -1615,8 +1553,8 @@
       document.getElementById('admin-panel-rekap').classList.toggle('hidden', isPairing);
       document.getElementById('admin-panel-pairing').classList.toggle('hidden', !isPairing);
       document.getElementById('btn-toggle-present').classList.toggle('hidden', !isPairing);
-      document.getElementById('admin-tab-rekap').className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${!isPairing ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
-      document.getElementById('admin-tab-pairing').className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${isPairing ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`;
+      document.getElementById('admin-tab-rekap').className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${!isPairing ? 'bg-[#143628] text-amber-50' : 'text-[#4F685A] hover:bg-[#EDF4EA]'}`;
+      document.getElementById('admin-tab-pairing').className = `px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${isPairing ? 'bg-[#2F6F4E] text-white' : 'text-[#4F685A] hover:bg-[#EDF4EA]'}`;
       if (!isPairing) document.body.classList.remove('present-mode');
       else if (!pairingList.length && adminRecords.length >= 2) generateRandomPairs(true);
       else renderPairingBubbles();
@@ -1660,11 +1598,11 @@
         const members = adminRecords.filter(r => resolvePrimaryGroup(r) === letter);
         document.getElementById(`stat-${letter.toLowerCase()}`).textContent = members.length;
         document.getElementById(`preview-${letter.toLowerCase()}`).textContent = members.length
-          ? members.map(m => (m.full_name || '').split(' ')[0]).filter(Boolean).join(', ')
+          ? members.map(m => firstNameOf(m)).filter(Boolean).join(', ')
           : 'Belum ada anggota';
         const cardEl = document.getElementById(`card-stat-${letter.toLowerCase()}`);
         const arrowEl = document.getElementById(`arrow-${letter.toLowerCase()}`);
-        cardEl.classList.remove('ring-4', 'ring-rose-200', 'ring-amber-200', 'ring-emerald-200', 'ring-sky-200', 'border-rose-500', 'border-amber-500', 'border-emerald-500', 'border-sky-500');
+        cardEl.classList.remove('ring-4', 'ring-rose-200', 'ring-amber-200', 'ring-emerald-200', 'ring-teal-200', 'border-rose-500', 'border-amber-500', 'border-emerald-500', 'border-teal-500');
         if (currentFilter === letter) {
           cardEl.classList.add(...GROUP_META[letter].ring.split(' '));
           arrowEl.textContent = '▴';
@@ -1680,8 +1618,8 @@
       currentFilter = letter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.className = btn.dataset.filter === letter
-          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
-          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#143628] text-amber-50'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EDF4EA] text-[#3C5647]';
       });
       updateAdminCards();
       renderAdminTable();
@@ -1697,7 +1635,7 @@
       const meta = GROUP_META[currentFilter];
       const chipsHtml = filtered.map(r => {
         const grp = resolvePrimaryGroup(r);
-        const tp = TYPES_16[r.full_type] || TYPES_16[grp] || { emoji: '✨', code: grp };
+        const tp = TYPES_16[r.full_type] || TYPES_16[grp] || { emoji: '🌿', code: grp };
         return `<a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold shadow-2xs transition ${meta.chip}"><span>${tp.emoji}</span><span>${r.full_name}</span></a>`;
       }).join('');
       rosterEl.className = `p-5 rounded-3xl border-2 shadow-sm ${meta.panel}`;
@@ -1715,7 +1653,7 @@
       renderGroupRoster(filtered);
       const tbody = document.getElementById('admin-tbody');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data peserta.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[#5B7366]">Belum ada data peserta.</td></tr>';
         return;
       }
       tbody.innerHTML = filtered.map(r => {
@@ -1723,28 +1661,23 @@
         const tp = TYPES_16[r.full_type] || TYPES_16[grp] || TYPES_16.SC;
         const resultUrl = buildResultLink(r.id);
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-2 font-bold text-slate-800">${r.full_name}</td>
-            <td class="py-3 px-2 text-slate-600 font-medium">${r.division || '-'}</td>
-            <td class="py-3 px-2 text-slate-500">${r.email}</td>
+          <tr class="hover:bg-[#F3F8F2]">
+            <td class="py-3 px-2 font-bold text-[#132A1E]">${r.full_name}</td>
+            <td class="py-3 px-2 text-[#3C5647] font-medium">${r.division || '-'}</td>
+            <td class="py-3 px-2 text-[#5B7366]">${r.email}</td>
             <td class="py-3 px-2 font-extrabold">${grp}</td>
-            <td class="py-3 px-2 font-semibold text-slate-700">${tp.emoji} ${r.full_type || tp.code} — ${tp.title}</td>
-            <td class="py-3 px-2 tabnums text-slate-500">D:${r.pct_d}% I:${r.pct_i}% S:${r.pct_s}% C:${r.pct_c}%</td>
+            <td class="py-3 px-2 font-semibold text-[#1F3A2B]">${tp.emoji} ${r.full_type || tp.code} — ${tp.title}</td>
+            <td class="py-3 px-2 tabnums text-[#5B7366]">D:${r.pct_d}% I:${r.pct_i}% S:${r.pct_s}% C:${r.pct_c}%</td>
             <td class="py-3 px-2 text-right space-x-1">
-              <button type="button" onclick="copyResultLink('${resultUrl}', this)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">Salin Link</button>
-              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 font-bold inline-block">Buka</a>
+              <button type="button" onclick="copyResultLink('${resultUrl}', this)" class="px-2.5 py-1 rounded-lg bg-[#143628] text-amber-50 font-bold">Salin Link</button>
+              <a href="#result?id=${encodeURIComponent(r.id)}" target="_blank" class="px-2.5 py-1 rounded-lg border border-[#B8D0BC] text-[#1F5137] font-bold inline-block">Buka</a>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // =========================================================
-    // 11. RANDOM PAIRING: 1 LINGKARAN + TRANSISI + DRUM ROLL 3s
-    // =========================================================
-    function normalizeDiv(d) {
-      return (d || '').toString().trim().toLowerCase();
-    }
+    function normalizeDiv(d) { return (d || '').toString().trim().toLowerCase(); }
 
     function buildCrossDivisionPairs(records) {
       const remaining = [...records];
@@ -1757,25 +1690,18 @@
       while (remaining.length >= 2) {
         const a = remaining.shift();
         const divA = normalizeDiv(a.division);
-
-        let bestIdx = -1;
-        let bestScore = -1;
+        let bestIdx = -1, bestScore = -1;
         for (let i = 0; i < remaining.length; i++) {
           const divB = normalizeDiv(remaining[i].division);
           if (divA && divB && divA !== divB) {
             const sameDivCount = remaining.filter(x => normalizeDiv(x.division) === divB).length;
-            if (sameDivCount > bestScore) {
-              bestScore = sameDivCount;
-              bestIdx = i;
-            }
+            if (sameDivCount > bestScore) { bestScore = sameDivCount; bestIdx = i; }
           }
         }
-
         const b = bestIdx !== -1 ? remaining.splice(bestIdx, 1)[0] : remaining.shift();
         const diffDiv = !!(normalizeDiv(a.division) && normalizeDiv(b.division) && normalizeDiv(a.division) !== normalizeDiv(b.division));
         pairs.push({ a, b, diffDiv });
       }
-
       return { pairs };
     }
 
@@ -1813,7 +1739,7 @@
       counter.textContent = `${pairingList.length} pair • ${revealedPairIds.size} dibuka`;
 
       if (!pairingList.length) {
-        canvas.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">Belum ada pairing aktif.</div>`;
+        canvas.innerHTML = `<div class="text-center py-12 text-xs text-[#4F685A]">Belum ada pairing aktif.</div>`;
         return;
       }
 
@@ -1827,7 +1753,7 @@
         return `
           <button type="button" onclick="openPairingStage(${idx})" aria-label="Buka Pair"
             class="bubble-float ${pair.sizeClass} rounded-full border-4 shadow-md hover:scale-105 transition-transform cursor-pointer"
-            style="background:${pair.palette.bg}; border-color:${isRevealed ? '#0F172A' : pair.palette.border}; --float-dur:${dur}s; --float-delay:${delay}s; --drift-x:${dx}; --drift-y:${dy};">
+            style="background:${pair.palette.bg}; border-color:${isRevealed ? '#143628' : pair.palette.border}; --float-dur:${dur}s; --float-delay:${delay}s; --drift-x:${dx}; --drift-y:${dy};">
           </button>
         `;
       }).join('');
@@ -1856,7 +1782,7 @@
 
     function spawnConfettiBurst() {
       const layer = document.getElementById('stage-confetti-layer');
-      const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+      const colors = ['#2F6F4E', '#C6923A', '#10B981', '#143628', '#84A98C', '#E09F3E'];
       const pieces = Array.from({ length: 38 }, (_, i) => {
         const angle = (Math.PI * 2 * i) / 38 + (Math.random() - 0.5) * 0.35;
         const dist = 95 + Math.random() * 200;
@@ -1915,9 +1841,9 @@
     }
 
     function buildSinglePairCircleSVG(a, b, tpA, tpB, palette, revealed) {
-      const nameA = ((a.full_name || '').split(' ')[0] || a.full_name || '').toUpperCase();
-      const nameB = ((b.full_name || '').split(' ')[0] || b.full_name || '').toUpperCase();
-      const stroke = revealed ? '#0F172A' : palette.border;
+      const nameA = firstNameOf(a).toUpperCase();
+      const nameB = firstNameOf(b).toUpperCase();
+      const stroke = revealed ? '#143628' : palette.border;
       const fill = palette.bg;
       const pathId = `single-arc-${activePairIndex}-${revealed ? 'open' : 'closed'}`;
 
@@ -1929,10 +1855,10 @@
               <path id="${pathId}-bot" d="M 40,136 A 90,90 0 0,0 220,136" />
             </defs>
             <circle cx="130" cy="130" r="118" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-            <text font-size="18" font-weight="800" fill="#0F172A" letter-spacing="4">
+            <text font-size="18" font-weight="800" fill="#132A1E" letter-spacing="4">
               <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA}</textPath>
             </text>
-            <text font-size="18" font-weight="800" fill="#0F172A" letter-spacing="4">
+            <text font-size="18" font-weight="800" fill="#132A1E" letter-spacing="4">
               <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${nameB}</textPath>
             </text>
           </svg>
@@ -1946,12 +1872,12 @@
             <path id="${pathId}-bot" d="M 40,136 A 90,90 0 0,0 220,136" />
           </defs>
           <circle cx="130" cy="130" r="118" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-          <text font-size="15" font-weight="800" fill="#0F172A" letter-spacing="2.5">
+          <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5">
             <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA} • ${tpA.code}</textPath>
           </text>
           <text x="86" y="132" text-anchor="middle" dominant-baseline="central" font-size="40">${tpA.emoji}</text>
           <text x="174" y="132" text-anchor="middle" dominant-baseline="central" font-size="40">${tpB.emoji}</text>
-          <text font-size="15" font-weight="800" fill="#0F172A" letter-spacing="2.5">
+          <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5">
             <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${nameB} • ${tpB.code}</textPath>
           </text>
         </svg>
@@ -1960,7 +1886,7 @@
 
     function getQualitativeMatchLabel(pct, qA, qB) {
       if (pct >= 65) return { tag: 'Same-Wave', pill: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
-      if (qA !== qB && pct < 55) return { tag: 'Complementary', pill: 'bg-sky-100 text-sky-800 border-sky-200' };
+      if (qA !== qB && pct < 55) return { tag: 'Complementary', pill: 'bg-teal-100 text-teal-800 border-teal-200' };
       return { tag: 'Balanced Blend', pill: 'bg-amber-100 text-amber-800 border-amber-200' };
     }
 
@@ -1978,7 +1904,7 @@
         { from: 120, to: 90,  color: '#FDE68A' },
         { from: 90,  to: 60,  color: '#BEF264' },
         { from: 60,  to: 30,  color: '#6EE7B7' },
-        { from: 30,  to: 0,   color: '#10B981' }
+        { from: 30,  to: 0,   color: '#2F6F4E' }
       ];
 
       const polar = (deg, r) => {
@@ -1999,15 +1925,15 @@
       return `
         <svg viewBox="0 0 260 144" class="w-full max-w-[245px] overflow-visible">
           ${arcPaths}
-          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#475569" stroke-width="7" stroke-linecap="round" />
-          <circle cx="${cx}" cy="${cy}" r="11" fill="#0F172A" />
+          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#143628" stroke-width="7" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="11" fill="#132A1E" />
         </svg>
         <div class="text-center -mt-1 flex items-center gap-1.5">
           <span class="px-2.5 py-0.5 rounded-full border text-xs font-extrabold ${qual.pill}">${qual.tag}</span>
-          <span class="text-xs font-bold text-slate-500 tabnums">${clamped}%</span>
-          <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center cursor-help">i</span>
+          <span class="text-xs font-bold text-[#4F685A] tabnums">${clamped}%</span>
+          <span class="w-4 h-4 rounded-full bg-[#D5EAD8] text-[#143628] text-[10px] font-extrabold inline-flex items-center justify-center cursor-help">i</span>
         </div>
-        <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-slate-900 text-white text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
+        <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-[#143628] text-amber-50 text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
           <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
           <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
           <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
@@ -2015,80 +1941,96 @@
       `;
     }
 
-    function getPairDynamics(tpA, tpB) {
+    function getPairDynamics(tpA, tpB, nameA = 'Peserta A', nameB = 'Peserta B') {
       const qA = tpA.q, qB = tpB.q;
       const pairKey = [qA, qB].sort().join('');
 
+      const focusByGroup = {
+        D: 'mengunci arah dan mendorong keputusan cepat',
+        I: 'menghidupkan suasana dan merangkai narasi',
+        S: 'menjaga ritme stabil dan merawat relasi',
+        C: 'memastikan akurasi data serta struktur kerja'
+      };
+
+      const needByGroup = {
+        D: 'jeda cek detail dan ruang dengar sebelum eksekusi',
+        I: 'batas scope yang jelas dan catatan tindak lanjut',
+        S: 'pemicu keputusan tegas saat deadline mepet',
+        C: 'toleransi pada draf awal dan konteks tujuan'
+      };
+
+      const descA = `${nameA} (${tpA.code}) cenderung ${focusByGroup[qA] || 'menjaga kualitas kerja'}`;
+      const descB = `${nameB} (${tpB.code}) cenderung ${focusByGroup[qB] || 'melengkapi alur tim'}`;
+      const needA = `${nameA} perlu ${needByGroup[qA] || 'penyelarasan ekspektasi'}`;
+      const needB = `${nameB} perlu ${needByGroup[qB] || 'kesepakatan ritme'}`;
+
       if (qA === qB) {
-        if (qA === 'S') {
-          return {
+        const sameMap = {
+          S: {
             animL: 'anim-hug-l', animR: 'anim-hug-r', midIcon: '🤝',
-            label: `${tpA.animal} & ${tpB.animal} saling merangkul`,
-            complimentQuote: '“Ritme tenang yang saling menguatkan.”',
-            complimentDetail: `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-            needsQuote: 'Butuh pemicu keputusan & batas waktu jelas.',
-            needsDetail: 'Keduanya sama-sama nyaman menjaga harmoni, jadi perlu sepakat soal deadline dan siapa yang mengeksekusi keputusan akhir.'
-          };
-        }
-        if (qA === 'D') {
-          return {
+            label: `${nameA} & ${nameB} saling merangkul`,
+            complimentQuote: `“${nameA} dan ${nameB} sama-sama menenangkan.”`,
+            complimentDetail: `${descA}, sedangkan ${descB}. Di Raker, keduanya bikin diskusi minim gesekan.`,
+            needsQuote: `Sepakati PIC keputusan & jam tutup.`,
+            needsDetail: `${needA}, sementara ${needB}—tetapkan siapa yang mengunci keputusan akhir.`
+          },
+          D: {
             animL: 'anim-rel-l', animR: 'anim-rel-r', midIcon: '⚡',
-            label: `${tpA.animal} & ${tpB.animal} adu estafet cepat`,
-            complimentQuote: '“Dorongan eksekusi ganda yang minim friksi.”',
-            complimentDetail: `${tpA.value} Ditambah lagi, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-            needsQuote: 'Butuh pembagian otoritas & cek detail.',
-            needsDetail: 'Karena sama-sama ingin memimpin, tetapkan scope terpisah sejak awal dan sisihkan waktu singkat untuk verifikasi risiko.'
-          };
-        }
-        if (qA === 'I') {
-          return {
+            label: `${nameA} & ${nameB} adu estafet cepat`,
+            complimentQuote: `“${nameA} dan ${nameB} gas pol bareng.”`,
+            complimentDetail: `${descA}, sedangkan ${descB}. Cocok untuk ngebut menyelesaikan target prioritas.`,
+            needsQuote: `Bagi kapling tugas sejak awal.`,
+            needsDetail: `${needA}, sementara ${needB} agar tidak saling tumpang tindih.`
+          },
+          I: {
             animL: 'anim-hug-l', animR: 'anim-hug-r', midIcon: '✨',
-            label: `${tpA.animal} & ${tpB.animal} saling menyalakan ide`,
-            complimentQuote: '“Energi sosial tinggi yang bikin kolaborasi hidup.”',
-            complimentDetail: `${tpA.value} Di sisi lain, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-            needsQuote: 'Butuh dokumentasi & penutupan tugas.',
-            needsDetail: 'Ide bisa melebar ke mana-mana; pakai satu catatan ringkas berisi PIC dan tanggal selesai agar tidak menggantung.'
-          };
-        }
-        return {
-          animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '📐',
-          label: `${tpA.animal} & ${tpB.animal} menyelaraskan presisi`,
-          complimentQuote: '“Akurasi tinggi yang saling mengunci kualitas.”',
-          complimentDetail: `${tpA.value} Selain itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-          needsQuote: 'Butuh batas "cukup baik" & ruang eksperimen.',
-          needsDetail: 'Keduanya teliti dan berhati-hati; sepakati definisi "done" sejak awal supaya tidak terjebak revisi tanpa akhir.'
+            label: `${nameA} & ${nameB} saling menyalakan ide`,
+            complimentQuote: `“${nameA} dan ${nameB} bikin ruang hidup.”`,
+            complimentDetail: `${descA}, sedangkan ${descB}. Ide-ide cepat mengalir dan mudah dikemas.`,
+            needsQuote: `Kunci satu ringkasan aksi.`,
+            needsDetail: `${needA}, sementara ${needB} supaya ide tidak berhenti di wacana.`
+          },
+          C: {
+            animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '📐',
+            label: `${nameA} & ${nameB} menyelaraskan presisi`,
+            complimentQuote: `“${nameA} dan ${nameB} mengunci standar.”`,
+            complimentDetail: `${descA}, sedangkan ${descB}. Risiko terlewat jadi jauh lebih kecil.`,
+            needsQuote: `Sepakati definisi "cukup siap".`,
+            needsDetail: `${needA}, sementara ${needB} agar waktu tidak habis di polesan akhir.`
+          }
         };
+        return sameMap[qA] || sameMap.S;
       }
 
       if (pairKey === 'DS') {
         return {
           animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '⚖️',
-          label: `${tpA.animal} & ${tpB.animal} saling mengimbangi`,
-          complimentQuote: '“Tegas melangkah, tenang menjaga fondasi.”',
-          complimentDetail: `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-          needsQuote: 'Butuh jembatan tempo & validasi perubahan.',
-          needsDetail: 'Sisi D perlu menjelaskan alasan perubahan lebih awal; sisi S perlu menyampaikan kapasitas sebelum menumpuk.'
+          label: `${nameA} & ${nameB} saling mengimbangi`,
+          complimentQuote: `“${nameA} mendorong gerak, ${nameB} menjaga pijakan.”`,
+          complimentDetail: `${descA}, sedangkan ${descB}. Hasilnya: cepat jalan tanpa mengorbankan kestabilan.`,
+          needsQuote: `Samakan alasan di balik perubahan.`,
+          needsDetail: `${needA}, sementara ${needB}—sampaikan konteks sebelum mengubah rencana.`
         };
       }
 
       if (pairKey === 'CD' || pairKey === 'CS') {
         return {
           animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '🧭',
-          label: `${tpA.animal} & ${tpB.animal} mengunci arah & rapi`,
-          complimentQuote: '“Strategi tajam ketemu eksekusi yang tertib.”',
-          complimentDetail: `${tpA.value} Di sisi lain, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-          needsQuote: 'Butuh bahasa feedback yang lebih luwes.',
-          needsDetail: 'Koreksi berbasis data bisa terasa keras; beri konteks tujuan dulu sebelum mengkritik hasil.'
+          label: `${nameA} & ${nameB} mengunci arah & rapi`,
+          complimentQuote: `“${nameA} & ${nameB} tajam sekaligus tertib.”`,
+          complimentDetail: `${descA}, sedangkan ${descB}. Kuat di eksekusi terukur dan pengecekan kualitas.`,
+          needsQuote: `Buka feedback dengan tujuan dulu.`,
+          needsDetail: `${needA}, sementara ${needB} supaya koreksi terasa membangun.`
         };
       }
 
       return {
         animL: 'anim-rel-l', animR: 'anim-rel-r', midIcon: '🔀',
-        label: `${tpA.animal} & ${tpB.animal} saling melengkapi sudut pandang`,
-        complimentQuote: '“Kontras yang sehat untuk menutup blind spot.”',
-        complimentDetail: `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
-        needsQuote: 'Butuh terjemahan gaya komunikasi.',
-        needsDetail: 'Sepakati format update singkat (poin inti + konteks) agar yang cepat tidak merasa lambat dan yang detail tidak merasa terlewat.'
+        label: `${nameA} & ${nameB} saling melengkapi sudut pandang`,
+        complimentQuote: `“${nameA} dan ${nameB} menutup blind spot.”`,
+        complimentDetail: `${descA}, sedangkan ${descB}. Perbedaan sudut pandang ini bikin solusi lebih utuh.`,
+        needsQuote: `Pakai format update yang ringkas.`,
+        needsDetail: `${needA}, sementara ${needB} agar dua ritme kerja tetap nyambung.`
       };
     }
 
@@ -2129,7 +2071,9 @@
 
       document.getElementById('stage-gauge-box').innerHTML = buildSoftRedToGreenGaugeSVG(similarity, tpA.q, tpB.q);
 
-      const dyn = getPairDynamics(tpA, tpB);
+      const nameA = firstNameOf(a);
+      const nameB = firstNameOf(b);
+      const dyn = getPairDynamics(tpA, tpB, nameA, nameB);
 
       document.getElementById('stage-dyn-box').innerHTML = `
         <div class="relative flex items-center justify-center h-20 w-full">
@@ -2137,8 +2081,8 @@
           <span class="anim-spark text-2xl mx-2 select-none">${dyn.midIcon}</span>
           <span class="${dyn.animR} text-5xl sm:text-6xl select-none">${tpB.emoji}</span>
         </div>
-        <p class="text-xs font-extrabold text-slate-800 mt-1">${dyn.label}</p>
-        <p class="text-[11px] text-slate-500">${a.full_name} (${a.division || '-'}) ↔ ${b.full_name} (${b.division || '-'})</p>
+        <p class="text-xs font-extrabold text-[#132A1E] mt-1">${dyn.label}</p>
+        <p class="text-[11px] text-[#4F685A]">${a.full_name} (${a.division || '-'}) ↔ ${b.full_name} (${b.division || '-'})</p>
       `;
 
       document.getElementById('stage-compliment-quote').textContent = dyn.complimentQuote;
@@ -2152,17 +2096,17 @@
         const leftConn = Math.min(uPos, tPos);
         const widthConn = Math.abs(uPos - tPos);
         return `
-          <div class="grid grid-cols-12 items-center gap-2 py-1 px-2 rounded-xl ${i === maxIdx ? 'bg-amber-50/80 ring-1 ring-amber-200/80' : ''}">
-            <div class="col-span-3 text-[11px] sm:text-xs text-slate-500 font-medium truncate">${ax.leftLabel}</div>
+          <div class="grid grid-cols-12 items-center gap-2 py-1 px-2 rounded-xl ${i === maxIdx ? 'bg-amber-50/90 ring-1 ring-amber-200/80' : ''}">
+            <div class="col-span-3 text-[11px] sm:text-xs text-[#4F685A] font-medium truncate">${ax.leftLabel}</div>
             <div class="col-span-6 relative h-7 flex items-center">
-              <div class="absolute inset-y-1 left-1/2 w-px bg-slate-200 pointer-events-none"></div>
-              <div class="w-full h-1 bg-slate-200/80 rounded-full relative">
+              <div class="absolute inset-y-1 left-1/2 w-px bg-[#C6DAC9] pointer-events-none"></div>
+              <div class="w-full h-1 bg-[#D4E4D6] rounded-full relative">
                 ${widthConn > 1 ? `<div class="h-full rounded-full" style="position:absolute; left:${leftConn}%; width:${widthConn}%; background:${tpB.color}; opacity:0.65;"></div>` : ''}
               </div>
               <div class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm -translate-x-1/2 z-10" style="position:absolute; left:${tPos}%; background:${tpB.color};"></div>
               <div class="w-7 h-7 rounded-full bg-white border-2 shadow-sm flex items-center justify-center text-sm -translate-x-1/2 z-20" style="position:absolute; left:${uPos}%; border-color:${tpA.color};">${tpA.emoji}</div>
             </div>
-            <div class="col-span-3 text-right text-[11px] sm:text-xs text-slate-600 font-semibold truncate">${ax.rightLabel}</div>
+            <div class="col-span-3 text-right text-[11px] sm:text-xs text-[#1F3A2B] font-semibold truncate">${ax.rightLabel}</div>
           </div>
         `;
       }).join('');
