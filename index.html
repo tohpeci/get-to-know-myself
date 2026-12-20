@@ -56,31 +56,44 @@
       display: inline-block;
       animation: friendlyHug 2.4s ease-in-out infinite;
     }
+    /* Animasi interaksi maskot */
     @keyframes hugLeft {
       0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
-      45%, 65% { transform: translateX(26px) rotate(12deg) scale(1.12); }
+      45%, 65% { transform: translateX(24px) rotate(10deg) scale(1.1); }
     }
     @keyframes hugRight {
       0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
-      45%, 65% { transform: translateX(-26px) rotate(-12deg) scale(1.12); }
+      45%, 65% { transform: translateX(-24px) rotate(-10deg) scale(1.1); }
     }
-    @keyframes heartPop {
-      0%, 35% { transform: translateY(6px) scale(0.4); opacity: 0; }
-      55% { transform: translateY(-10px) scale(1.25); opacity: 1; }
-      100% { transform: translateY(-22px) scale(0.9); opacity: 0; }
+    @keyframes balanceLeft {
+      0%, 100% { transform: translateY(4px) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
     }
-    .hug-left {
-      display: inline-block;
-      animation: hugLeft 2.2s ease-in-out infinite;
+    @keyframes balanceRight {
+      0%, 100% { transform: translateY(-6px) rotate(4deg); }
+      50% { transform: translateY(4px) rotate(-4deg); }
     }
-    .hug-right {
-      display: inline-block;
-      animation: hugRight 2.2s ease-in-out infinite;
+    @keyframes relayLeft {
+      0%, 100% { transform: translateX(0) scale(1); }
+      50% { transform: translateX(14px) scale(1.08); }
     }
-    .heart-pop {
-      display: inline-block;
-      animation: heartPop 2.2s ease-in-out infinite;
+    @keyframes relayRight {
+      0%, 100% { transform: translateX(0) scale(1); }
+      50% { transform: translateX(-14px) scale(1.08); }
     }
+    @keyframes sparkPulse {
+      0%, 35% { transform: scale(0.6) rotate(0deg); opacity: 0.35; }
+      60% { transform: scale(1.25) rotate(90deg); opacity: 1; }
+      100% { transform: scale(0.75) rotate(180deg); opacity: 0.5; }
+    }
+    .anim-hug-l { display: inline-block; animation: hugLeft 2.2s ease-in-out infinite; }
+    .anim-hug-r { display: inline-block; animation: hugRight 2.2s ease-in-out infinite; }
+    .anim-bal-l { display: inline-block; animation: balanceLeft 2.4s ease-in-out infinite; }
+    .anim-bal-r { display: inline-block; animation: balanceRight 2.4s ease-in-out infinite; }
+    .anim-rel-l { display: inline-block; animation: relayLeft 1.9s ease-in-out infinite; }
+    .anim-rel-r { display: inline-block; animation: relayRight 1.9s ease-in-out infinite; }
+    .anim-spark  { display: inline-block; animation: sparkPulse 2s ease-in-out infinite; }
+
     @keyframes drumShake {
       0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.04); }
       20% { transform: translate(-5px, 2px) rotate(-3deg) scale(1.08); }
@@ -89,12 +102,12 @@
       80% { transform: translate(4px, 2px) rotate(2deg) scale(1.12); }
     }
     .drum-roll {
-      animation: drumShake 0.16s linear infinite;
+      animation: drumShake 0.15s linear infinite;
     }
     @keyframes balloonPop {
-      0% { transform: scale(1.12); opacity: 1; }
-      60% { transform: scale(1.48); opacity: 0.7; }
-      100% { transform: scale(0.2); opacity: 0; }
+      0% { transform: scale(1.14); opacity: 1; }
+      65% { transform: scale(1.52); opacity: 0.65; }
+      100% { transform: scale(0.15); opacity: 0; }
     }
     .balloon-pop {
       animation: balloonPop 0.28s ease-out forwards;
@@ -541,7 +554,7 @@
             </span>
             <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Random Pairing Bubbles</h3>
             <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Diprioritaskan beda divisi. Klik gelembung untuk drum roll, balon pecah, dan konfeti.
+              Diprioritaskan beda divisi. Klik bubble untuk lihat nama melengkung, lalu klik ✦ untuk drum roll 3 detik &amp; pecah konfeti.
             </p>
           </div>
 
@@ -569,7 +582,7 @@
 
   </main>
 
-  <!-- MODAL STAGE: DRUM ROLL + CONFETTI + ARC GAUGE + HUGGING MASCOTS + COMPLIMENT -->
+  <!-- MODAL STAGE: CURVED NAMES -> CLICK ✦ FOR 3s DRUM ROLL & CONFETTI -> REVEAL -->
   <div id="pairing-stage-modal" onclick="handlePairingBackdrop(event)"
        class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div id="pairing-stage-card"
@@ -581,14 +594,6 @@
         ✕
       </button>
 
-      <!-- FASE DRUM ROLL / BALON PECAH -->
-      <div id="stage-drum-overlay" class="hidden py-14 flex flex-col items-center justify-center text-center relative z-20">
-        <div id="drum-balloon" class="w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll">
-          <span class="text-4xl mb-1">🥁</span>
-          <span id="drum-countdown" class="text-xs font-extrabold uppercase tracking-widest text-slate-700">ROLLING...</span>
-        </div>
-      </div>
-
       <!-- KONTEN UTAMA STAGE -->
       <div id="stage-main-content" class="relative z-20">
         <!-- SAMPING KANAN - KIRI -->
@@ -596,7 +601,7 @@
           <div id="stage-left-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
 
           <div class="flex flex-col items-center gap-2 z-10 shrink-0">
-            <button type="button" id="btn-reveal-compare" onclick="revealPairComparison()" aria-label="Buka Perbandingan DISC"
+            <button type="button" id="btn-reveal-compare" onclick="startDrumRollAndReveal()" aria-label="Drum Roll & Buka Perbandingan DISC"
               class="w-16 h-16 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-2xl font-extrabold shadow-xl ring-4 ring-white flex items-center justify-center transition active:scale-95 cursor-pointer">
               ✦
             </button>
@@ -606,26 +611,46 @@
           <div id="stage-right-wrap" class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center shrink-0"></div>
         </div>
 
-        <!-- PANEL HASIL: ARC GAUGE + HUGGING MASCOTS + COMPLIMENT + BARS -->
+        <!-- OVERLAY DRUM ROLL 3 DETIK (MUNCUL SAAT TOMBOL ✦ DIKLIK) -->
+        <div id="stage-drum-overlay" class="hidden mt-6 py-7 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center text-center shadow-inner">
+          <div id="drum-balloon" class="w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-3">
+            <span class="text-3xl">🥁</span>
+          </div>
+          <p id="drum-countdown" class="text-2xl font-extrabold tracking-wider tabnums">3</p>
+          <p class="text-xs text-slate-300 mt-0.5">Drum roll... siap-siap pecah!</p>
+        </div>
+
+        <!-- PANEL HASIL: GAUGE MERAH SOFT -> HIJAU + INTERAKSI MASKOT + 2 KARTU KOLABORASI -->
         <div id="stage-compare-panel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5 animate-pop">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <!-- GAUGE METER PERSENTASE (ARC + JARUM + HATI) -->
-            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-rose-50/50 border border-rose-100 flex flex-col items-center"></div>
+            <!-- GAUGE METER PERSENTASE (MERAH SOFT -> HIJAU, TANPA HATI) -->
+            <div id="stage-gauge-box" class="md:col-span-5 rounded-2xl p-3 bg-slate-50 border border-slate-200/80 flex flex-col items-center"></div>
 
-            <!-- ANIMASI MASKOT SALING BERPELUKAN -->
-            <div id="stage-hug-box" class="md:col-span-7 rounded-2xl p-4 bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center"></div>
+            <!-- ANIMASI INTERAKSI MASKOT KONTEKSTUAL -->
+            <div id="stage-dyn-box" class="md:col-span-7 rounded-2xl p-4 bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center"></div>
           </div>
 
-          <!-- KARTU COMPLIMENT -->
-          <div class="rounded-2xl p-4 sm:p-5 border border-indigo-200/80"
-               style="background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 55%, #FFFBEB 100%);">
-            <div class="flex items-center gap-2 mb-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                How They Compliment Each Other
-              </span>
+          <!-- 2 KARTU: COMPLIMENT & WHAT THEY NEED FROM EACH OTHER -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl p-4 sm:p-5 border border-emerald-200/80 bg-emerald-50/60">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  How They Compliment Each Other
+                </span>
+              </div>
+              <p id="stage-compliment-quote" class="text-sm font-extrabold text-slate-900 mb-1"></p>
+              <p id="stage-compliment-detail" class="text-xs text-slate-700 leading-relaxed"></p>
             </div>
-            <p id="stage-compliment-quote" class="text-sm sm:text-base font-extrabold text-slate-900 mb-1"></p>
-            <p id="stage-compliment-detail" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+
+            <div class="rounded-2xl p-4 sm:p-5 border border-amber-200/80 bg-amber-50/60">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  What They Need From Each Other
+                </span>
+              </div>
+              <p id="stage-needs-quote" class="text-sm font-extrabold text-slate-900 mb-1"></p>
+              <p id="stage-needs-detail" class="text-xs text-slate-700 leading-relaxed"></p>
+            </div>
           </div>
 
           <!-- COMPARING BAR -->
@@ -723,7 +748,7 @@
     ];
 
     // =========================================================
-    // 3. 16 TIPE KOMBINASI + MASKOT + STRENGTH/WEAKNESS + QUOTES + 7 SPEKTRUM
+    // 3. 16 TIPE KOMBINASI + MASKOT + 7 SPEKTRUM
     // =========================================================
     const WHEEL_ORDER = ['D', 'DI', 'ID', 'I', 'IS', 'SI', 'S', 'SC', 'CS', 'C', 'CD', 'DC', 'DS', 'SD', 'IC', 'CI'];
 
@@ -738,22 +763,22 @@
     ];
 
     const TYPES_16 = {
-      D:  { code: 'D', title: 'The Commander', animal: 'Singa', emoji: '🦁', color: '#EF4444', bg: '#FEE2E2', q: 'Dominance', traits: ['Tegas', 'Berorientasi Hasil', 'Cepat'], desc: 'Bergerak cepat, percaya diri, dan fokus pada pencapaian target tanpa banyak bertele-tele.', strengths: ['Berani mengambil keputusan sulit', 'Cepat mengeksekusi ide', 'Tegas saat situasi darurat'], weaknesses: ['Bisa terkesan kurang sabar', 'Kadang melewatkan detail kecil'], value: 'Menjadi motor penggerak utama agar tim cepat melangkah dan berani menembus batas target.', quote: '“Keberanianmu mengambil keputusan saat orang lain masih ragu adalah kekuatan langka.”', encouragement: 'Kamu selalu jadi yang terdepan menerobos tantangan dan bikin ide benar-benar jalan. Nggak apa-apa sesekali tarik napas dan kasih ruang buat tim mengejar ritmemu—dengan dukungan detail dari rekanmu, lajumu bakal makin tak terhentikan!', spectrum: [12, 56, 62, 90, 22, 24, 92] },
-      DI: { code: 'DI', title: 'The Trailblazer', animal: 'Rajawali', emoji: '🦅', color: '#F97316', bg: '#FFEDD5', q: 'Dominance', traits: ['Visioner', 'Persuasif', 'Enerjik'], desc: 'Memadukan ketegasan arah dengan antusiasme tinggi untuk mengajak orang lain ikut bergerak maju.', strengths: ['Mampu memicu semangat tim', 'Berani mencoba terobosan baru', 'Komunikatif saat memimpin'], weaknesses: ['Cepat bosan dengan rutinitas', 'Perlu pendamping untuk follow-up teknis'], value: 'Membuka jalan baru dan menginspirasi tim untuk berani mengejar peluang besar.', quote: '“Kamu punya kombinasi langka: visi yang berani sekaligus energi yang menular.”', encouragement: 'Semangatmu selalu berhasil bikin tim berani bermimpi lebih besar dan melangkah keluar dari zona nyaman. Wajar kalau hal-hal rutin terasa membosankan buatmu—andalkan tim untuk bantu merapikan detailnya, sementara kamu terus membuka jalan baru!', spectrum: [14, 34, 24, 88, 78, 56, 86] },
-      DS: { code: 'DS', title: 'The Anchor', animal: 'Badak', emoji: '🦏', color: '#DC2626', bg: '#FEE2E2', q: 'Dominance', traits: ['Tangguh', 'Konsisten', 'Fokus'], desc: 'Kuat menghadapi tekanan, stabil dalam ritme kerja, dan pantang mundur sampai target tuntas.', strengths: ['Daya tahan kerja tinggi', 'Dapat diandalkan di proyek berat', 'Tidak mudah goyah oleh drama'], weaknesses: ['Agak sulit mengubah cara kerja lama', 'Cenderung memendam stres sendiri'], value: 'Menjadi jangkar kekuatan yang memastikan proyek besar selesai tuntas sesuai komitmen.', quote: '“Ketangguhanmu di tengah tekanan bikin seluruh tim merasa punya sandaran yang kokoh.”', encouragement: 'Saat situasi memanas, kamu tetap berdiri tegak dan memastikan semua komitmen tuntas sampai garis finis. Ingat ya, kamu nggak harus memikul semuanya sendirian—berbagi beban dan terbuka pada cara baru justru akan bikin energimu makin awet!', spectrum: [32, 64, 72, 46, 26, 44, 78] },
-      DC: { code: 'DC', title: 'The Strategist', animal: 'Serigala', emoji: '🐺', color: '#E11D48', bg: '#FFE4E6', q: 'Dominance', traits: ['Taktis', 'Kritis', 'Standar Tinggi'], desc: 'Menggabungkan dorongan hasil yang kuat dengan perhitungan logis dan ketajaman analisis.', strengths: ['Perencanaan tajam & realistis', 'Cepat mendeteksi risiko proyek', 'Standar kualitas tinggi'], weaknesses: ['Bisa terlalu kritis pada ide spontan', 'Terkadang terasa kaku saat diskusi santai'], value: 'Menyusun strategi paling efektif agar tim bekerja cerdas, bukan sekadar bekerja keras.', quote: '“Ketajaman berpikirmu menyelamatkan tim dari banyak langkah yang sia-sia.”', encouragement: 'Standar tinggimu bikin setiap rencana tim jadi jauh lebih matang, logis, dan tepat sasaran. Sesekali, biarkan ide-ide liar di ruangan mengalir dulu sebelum dinilai—sentuhan apresiasi hangatmu bisa jadi booster besar buat kepercayaan diri tim!', spectrum: [44, 84, 78, 62, 16, 22, 82] },
-      I:  { code: 'I', title: 'The Energizer', animal: 'Lumba-lumba', emoji: '🐬', color: '#F59E0B', bg: '#FEF3C7', q: 'Influence', traits: ['Ceria', 'Ekspresif', 'Sosial'], desc: 'Membawa energi positif ke mana pun pergi, mudah mencairkan suasana, dan penuh optimisme.', strengths: ['Membangun keakraban tim dengan cepat', 'Ide kreatif mengalir lancar', 'Menjaga moral tim tetap tinggi'], weaknesses: ['Kurang menyukai administrasi detail', 'Mudah terdistraksi hal baru'], value: 'Menghidupkan atmosfer kerja sehingga kolaborasi lintas divisi terasa ringan dan menyenangkan.', quote: '“Kehadiranmu mengubah pekerjaan berat jadi terasa jauh lebih ringan dan hidup.”', encouragement: 'Optimisme dan keceriaanmu adalah perekat yang bikin tim selalu punya semangat baru setiap hari. Jangan berkecil hati kalau urusan administrasi detail bukan favoritmu—cukup kunci satu prioritas utama tiap hari, dan biarkan kreativitasmu bersinar!', spectrum: [24, 16, 14, 82, 94, 88, 56] },
-      ID: { code: 'ID', title: 'The Catalyst', animal: 'Rubah', emoji: '🦊', color: '#FBBF24', bg: '#FEF3C7', q: 'Influence', traits: ['Lincah', 'Spontan', 'Persuasif'], desc: 'Cerdik membaca momentum, cepat meyakinkan orang lain, dan gesit mengubah ide menjadi aksi.', strengths: ['Sangat adaptif di situasi dinamis', 'Jago negosiasi & pitching', 'Cepat menggerakkan orang'], weaknesses: ['Terkadang terburu-buru tanpa cek detail', 'Kurang betah di tugas repetitif'], value: 'Menjadi katalisator yang mempercepat adopsi ide baru dan membuka relasi eksternal.', quote: '“Kelincahanmu membaca peluang selalu berhasil menghidupkan momentum baru.”', encouragement: 'Kamu punya insting tajam untuk melihat celah peluang dan mengajak orang lain bergerak bersama. Sebelum melesat ke ide berikutnya, luangkan 5 menit buat cek detail krusialnya—kombinasi kecepatan dan ketepatanmu bakal luar biasa!', spectrum: [18, 28, 22, 86, 86, 72, 74] },
-      IS: { code: 'IS', title: 'The Connector', animal: 'Golden Retriever', emoji: '🐕', color: '#EAB308', bg: '#FEF9C3', q: 'Influence', traits: ['Hangat', 'Ramah', 'Empatik'], desc: 'Sangat peduli pada kenyamanan orang di sekitar, mudah didekati, dan jago menyatukan tim.', strengths: ['Menciptakan rasa aman & akrab', 'Pendengar yang hangat', 'Menjembatani perbedaan karakter'], weaknesses: ['Sulit berkata tidak pada permintaan', 'Menghindari konflik terbuka'], value: 'Perekat sosial tim yang memastikan setiap anggota merasa diterima dan dihargai.', quote: '“Kehangatanmu bikin setiap orang di tim merasa diterima, didengar, dan berarti.”', encouragement: 'Empati dan ketulusanmu membangun rasa aman yang nggak tergantikan di dalam tim. Ingat bahwa menjaga batas energimu sendiri juga penting—berani berkata “tidak” saat kapasitasmu penuh bukan berarti egois, melainkan cara merawat kebaikanmu.', spectrum: [46, 18, 20, 48, 84, 86, 36] },
-      IC: { code: 'IC', title: 'The Storyteller', animal: 'Tupai', emoji: '🐿️', color: '#D97706', bg: '#FEF3C7', q: 'Influence', traits: ['Kreatif', 'Gesit', 'Komunikatif'], desc: 'Mampu mengemas informasi atau detail yang rumit menjadi cerita yang menarik dan mudah dipahami.', strengths: ['Presentasi & komunikasi engaging', 'Peka pada tren sekaligus rapi', 'Penuh inisiatif kreatif'], weaknesses: ['Bisa overthinking saat memilih opsi', 'Sensitif terhadap kritik mendadak'], value: 'Menerjemahkan konsep kompleks menjadi komunikasi yang menarik bagi tim maupun klien.', quote: '“Kamu punya bakat alami mengubah hal rumit menjadi karya yang memikat dan bermakna.”', encouragement: 'Kreativitasmu yang dipadukan dengan kepekaan detail bikin setiap idemu punya kualitas spesial. Saat kepala mulai penuh oleh banyak opsi, percaya saja pada versi terbaik yang sudah kamu siapkan—karyamu jauh lebih kuat dari yang kamu kira!', spectrum: [42, 46, 36, 68, 82, 64, 48] },
-      S:  { code: 'S', title: 'The Peacemaker', animal: 'Kapibara', emoji: '🦫', color: '#10B981', bg: '#D1FAE5', q: 'Steadiness', traits: ['Kalem', 'Sabar', 'Harmonis'], desc: 'Tenang di tengah badai, rendah hati, dan selalu menjaga kestabilan ritme kerja bersama.', strengths: ['Sangat sabar & suportif', 'Tidak mudah panik saat tekanan tinggi', 'Loyal pada tim'], weaknesses: ['Butuh waktu lebih saat perubahan mendadak', 'Cenderung memendam pendapat'], value: 'Menjadi penyeimbang emosi tim agar suasana kerja tetap kondusif dan minim gesekan.', quote: '“Ketenanganmu adalah ruang bernapas paling nyaman bagi tim di tengah hari yang sibuk.”', encouragement: 'Kesabaran dan kesetiaanmu menjaga tim tetap utuh bahkan saat ritme sedang tinggi. Suaramu sangat berharga—jangan ragu menyuarakan ide atau kebutuhanmu lebih awal, karena tim selalu terbantu oleh sudut pandangmu yang jernih.', spectrum: [78, 24, 44, 18, 46, 82, 22] },
-      SD: { code: 'SD', title: 'The Guardian', animal: 'Beruang', emoji: '🐻', color: '#059669', bg: '#D1FAE5', q: 'Steadiness', traits: ['Protektif', 'Setia', 'Tegas'], desc: 'Hangat dan sabar dalam keseharian, namun siap berdiri paling depan saat tim butuh perlindungan.', strengths: ['Komitmen tinggi pada tim', 'Tenang namun tegas saat diperlukan', 'Konsisten menjaga jalur kerja'], weaknesses: ['Agak resisten pada perubahan tanpa alasan jelas', 'Bisa keras kepala pada prinsip'], value: 'Menjaga keberlangsungan proses sekaligus melindungi tim dari gangguan eksternal.', quote: '“Kesetiaanmu yang dipadu ketegasan menjadikanmu pelindung terbaik bagi tim.”', encouragement: 'Kamu selalu hadir menjaga ritme kerja sekaligus pasang badan saat tim butuh dukungan nyata. Saat perubahan datang tiba-tiba, beri dirimu waktu memahami tujuan besarnya—fleksibilitasmu akan membuat ketangguhanmu makin bersinar.', spectrum: [66, 44, 58, 30, 38, 68, 54] },
-      SI: { code: 'SI', title: 'The Host', animal: 'Koala', emoji: '🐨', color: '#34D399', bg: '#D1FAE5', q: 'Steadiness', traits: ['Lembut', 'Penuh Empati', 'Kooperatif'], desc: 'Ramah, tulus membantu, dan membuat siapa pun merasa nyaman untuk berdiskusi tanpa dihakimi.', strengths: ['Empati & kepedulian tinggi', 'Kolaborator yang sangat suportif', 'Meredakan ketegangan tim'], weaknesses: ['Kurang nyaman memberi kritik tegas', 'Terlalu memprioritaskan orang lain'], value: 'Menciptakan budaya kerja yang suportif, manusiawi, dan penuh kepercayaan.', quote: '“Kebaikan hatimu yang tulus bikin kolaborasi terasa begitu manusiawi dan hangat.”', encouragement: 'Kemampuanmu mendengarkan dan merangkul semua orang menciptakan kepercayaan yang kuat di tim. Percayalah, menyampaikan masukan yang jujur dengan bahasamu yang lembut justru merupakan bentuk kepedulian terbaik bagi rekanmu.', spectrum: [68, 20, 30, 28, 72, 88, 24] },
-      SC: { code: 'SC', title: 'The Stabilizer', animal: 'Alpaka', emoji: '🦙', color: '#14B8A6', bg: '#CCFBF1', q: 'Steadiness', traits: ['Tenang & Teliti', 'Stabil & Loyal', 'Terukur'], desc: 'Beroperasi dengan ketenangan, ketelitian, dan kesetiaan tinggi—memastikan semuanya rapi tanpa butuh sorotan.', strengths: ['Sangat teliti & dapat diandalkan', 'Tetap tenang menjaga kualitas kerja', 'Konsisten mengikuti alur'], weaknesses: ['Kurang nyaman dengan keputusan impulsif', 'Cenderung berhati-hati berlebihan'], value: 'Menjaga fondasi operasional tim tetap rapi, akurat, dan berjalan mulus di balik layar.', quote: '“Ketelitian dan ketenanganmu adalah fondasi diam-diam yang bikin segalanya berjalan mulus.”', encouragement: 'Kamu nggak butuh sorotan untuk membuktikan nilaimu—konsistensi dan kerapian kerjamu selalu jadi penyelamat di balik layar. Jangan ragu percaya pada intuisi dan persiapan matangmu saat harus mengambil langkah cepat!', spectrum: [86, 66, 82, 16, 36, 64, 34] },
-      C:  { code: 'C', title: 'The Analyst', animal: 'Burung Hantu', emoji: '🦉', color: '#3B82F6', bg: '#DBEAFE', q: 'Conscientiousness', traits: ['Analitis', 'Jeli', 'Logis'], desc: 'Mengutamakan fakta, data, dan ketepatan sebelum melangkah agar hasil kerja bebas dari celah.', strengths: ['Ketelitian & akurasi tinggi', 'Berpikir objektif berbasis data', 'Terstruktur dalam bekerja'], weaknesses: ['Bisa terjebak perfectionism', 'Terlalu berhati-hati saat butuh keputusan cepat'], value: 'Memastikan setiap keputusan dan output tim memiliki kualitas serta akurasi yang teruji.', quote: '“Kejelianmu melihat detail yang terlewat orang lain menjaga kualitas tim tetap unggul.”', encouragement: 'Cara berpikirmu yang logis, terstruktur, dan berbasis data memberi kepastian besar di setiap proyek. Ingat bahwa “selesai dengan baik” sering kali jauh lebih berdampak daripada menunggu 100% sempurna—hasil kerjamu sudah sangat solid!', spectrum: [84, 88, 86, 22, 14, 24, 38] },
-      CD: { code: 'CD', title: 'The Challenger', animal: 'Elang', emoji: '🦅', color: '#2563EB', bg: '#DBEAFE', q: 'Conscientiousness', traits: ['Tajam', 'Objektif', 'Standar Tinggi'], desc: 'Memadukan ketelitian tinggi dengan keberanian mempertanyakan hal yang tidak efisien.', strengths: ['Cepat melihat kelemahan sistem', 'Fokus pada efisiensi & kualitas', 'Tegas menjaga standar'], weaknesses: ['Bisa terdengar terlalu blak-blakan', 'Kurang sabar pada proses yang lambat'], value: 'Meningkatkan standar kerja tim dengan kritik konstruktif dan solusi yang presisi.', quote: '“Keberanianmu menjaga standar tinggi mendorong tim terus naik kelas.”', encouragement: 'Kamu punya mata elang untuk menemukan celah perbaikan dan keberanian untuk menyampaikannya secara objektif. Membalut ketajaman analisismu dengan sedikit ruang empati akan bikin masukanmu makin mudah diterima seluruh tim!', spectrum: [58, 86, 80, 48, 18, 28, 64] },
-      CI: { code: 'CI', title: 'The Curator', animal: 'Kucing', emoji: '🐱', color: '#6366F1', bg: '#E0E7FF', q: 'Conscientiousness', traits: ['Peka Detail', 'Estetis', 'Mandiri'], desc: 'Memiliki selera kualitas yang tinggi, cermat memperhatikan nuansa, dan kreatif dalam merapikan karya.', strengths: ['Peka pada detail visual & kualitas', 'Mandiri & bertanggung jawab', 'Ide terkurasi dengan matang'], weaknesses: ['Sensitif jika hasil kerjanya diubah terburu-buru', 'Cenderung bekerja sendiri dulu'], value: 'Menjaga kualitas estetika, kerapian, dan sentuhan detail pada setiap hasil kerja tim.', quote: '“Kepekaanmu terhadap detail dan rasa bikin setiap hasil kerja punya sentuhan berkelas.”', encouragement: 'Kamu selalu menaruh hati dan ketelitian tinggi pada setiap hal yang kamu kerjakan. Mengajak rekan diskusi lebih awal saat proses kurasi berjalan akan membuat bebanmu lebih ringan tanpa mengurangi standar kualitasmu!', spectrum: [64, 62, 56, 36, 54, 32, 42] },
-      CS: { code: 'CS', title: 'The Archivist', animal: 'Landak', emoji: '🦔', color: '#0284C7', bg: '#E0F2FE', q: 'Conscientiousness', traits: ['Teratur', 'Berhati-hati', 'Konsisten'], desc: 'Sistematis, disiplin pada prosedur, dan tekun menjaga keteraturan dokumentasi maupun alur kerja.', strengths: ['Sangat rapi & terorganisir', 'Konsisten menjaga kepatuhan alur', 'Minim kesalahan teknis'], weaknesses: ['Kurang nyaman dengan instruksi ambigu', 'Butuh kejelasan sebelum mulai'], value: 'Memastikan seluruh sistem, dokumen, dan jadwal tim tertata rapi tanpa ada yang tercecer.', quote: '“Kerapian dan kedisiplinanmu memastikan tidak ada satu pun hal penting yang tercecer.”', encouragement: 'Ketekunanmu merawat keteraturan sistem adalah alasan tim bisa melangkah dengan tenang tanpa takut ada yang terlewat. Saat menghadapi arahan yang masih abu-abu, jangan ragu bertanya langsung—kejelasan yang kamu cari justru membantu semua orang!', spectrum: [88, 76, 84, 18, 22, 46, 30] }
+      D:  { code: 'D', title: 'The Commander', animal: 'Singa', emoji: '🦁', color: '#EF4444', bg: '#FEE2E2', q: 'D', traits: ['Tegas', 'Berorientasi Hasil', 'Cepat'], desc: 'Bergerak cepat, percaya diri, dan fokus pada pencapaian target tanpa banyak bertele-tele.', strengths: ['Berani mengambil keputusan sulit', 'Cepat mengeksekusi ide', 'Tegas saat situasi darurat'], weaknesses: ['Bisa terkesan kurang sabar', 'Kadang melewatkan detail kecil'], value: 'Menjadi motor penggerak utama agar tim cepat melangkah dan berani menembus batas target.', quote: '“Keberanianmu mengambil keputusan saat orang lain masih ragu adalah kekuatan langka.”', encouragement: 'Kamu selalu jadi yang terdepan menerobos tantangan dan bikin ide benar-benar jalan.', spectrum: [12, 56, 62, 90, 22, 24, 92] },
+      DI: { code: 'DI', title: 'The Trailblazer', animal: 'Rajawali', emoji: '🦅', color: '#F97316', bg: '#FFEDD5', q: 'D', traits: ['Visioner', 'Persuasif', 'Enerjik'], desc: 'Memadukan ketegasan arah dengan antusiasme tinggi untuk mengajak orang lain ikut bergerak maju.', strengths: ['Mampu memicu semangat tim', 'Berani mencoba terobosan baru', 'Komunikatif saat memimpin'], weaknesses: ['Cepat bosan dengan rutinitas', 'Perlu pendamping untuk follow-up teknis'], value: 'Membuka jalan baru dan menginspirasi tim untuk berani mengejar peluang besar.', quote: '“Kamu punya kombinasi langka: visi yang berani sekaligus energi yang menular.”', encouragement: 'Semangatmu selalu berhasil bikin tim berani bermimpi lebih besar.', spectrum: [14, 34, 24, 88, 78, 56, 86] },
+      DS: { code: 'DS', title: 'The Anchor', animal: 'Badak', emoji: '🦏', color: '#DC2626', bg: '#FEE2E2', q: 'D', traits: ['Tangguh', 'Konsisten', 'Fokus'], desc: 'Kuat menghadapi tekanan, stabil dalam ritme kerja, dan pantang mundur sampai target tuntas.', strengths: ['Daya tahan kerja tinggi', 'Dapat diandalkan di proyek berat', 'Tidak mudah goyah oleh drama'], weaknesses: ['Agak sulit mengubah cara kerja lama', 'Cenderung memendam stres sendiri'], value: 'Menjadi jangkar kekuatan yang memastikan proyek besar selesai tuntas sesuai komitmen.', quote: '“Ketangguhanmu di tengah tekanan bikin seluruh tim merasa punya sandaran yang kokoh.”', encouragement: 'Saat situasi memanas, kamu tetap berdiri tegak.', spectrum: [32, 64, 72, 46, 26, 44, 78] },
+      DC: { code: 'DC', title: 'The Strategist', animal: 'Serigala', emoji: '🐺', color: '#E11D48', bg: '#FFE4E6', q: 'D', traits: ['Taktis', 'Kritis', 'Standar Tinggi'], desc: 'Menggabungkan dorongan hasil yang kuat dengan perhitungan logis dan ketajaman analisis.', strengths: ['Perencanaan tajam & realistis', 'Cepat mendeteksi risiko proyek', 'Standar kualitas tinggi'], weaknesses: ['Bisa terlalu kritis pada ide spontan', 'Terkadang terasa kaku saat diskusi santai'], value: 'Menyusun strategi paling efektif agar tim bekerja cerdas, bukan sekadar bekerja keras.', quote: '“Ketajaman berpikirmu menyelamatkan tim dari banyak langkah yang sia-sia.”', encouragement: 'Standar tinggimu bikin setiap rencana tim jadi jauh lebih matang.', spectrum: [44, 84, 78, 62, 16, 22, 82] },
+      I:  { code: 'I', title: 'The Energizer', animal: 'Lumba-lumba', emoji: '🐬', color: '#F59E0B', bg: '#FEF3C7', q: 'I', traits: ['Ceria', 'Ekspresif', 'Sosial'], desc: 'Membawa energi positif ke mana pun pergi, mudah mencairkan suasana, dan penuh optimisme.', strengths: ['Membangun keakraban tim dengan cepat', 'Ide kreatif mengalir lancar', 'Menjaga moral tim tetap tinggi'], weaknesses: ['Kurang menyukai administrasi detail', 'Mudah terdistraksi hal baru'], value: 'Menghidupkan atmosfer kerja sehingga kolaborasi lintas divisi terasa ringan dan menyenangkan.', quote: '“Kehadiranmu mengubah pekerjaan berat jadi terasa jauh lebih ringan dan hidup.”', encouragement: 'Optimisme dan keceriaanmu adalah perekat tim.', spectrum: [24, 16, 14, 82, 94, 88, 56] },
+      ID: { code: 'ID', title: 'The Catalyst', animal: 'Rubah', emoji: '🦊', color: '#FBBF24', bg: '#FEF3C7', q: 'I', traits: ['Lincah', 'Spontan', 'Persuasif'], desc: 'Cerdik membaca momentum, cepat meyakinkan orang lain, dan gesit mengubah ide menjadi aksi.', strengths: ['Sangat adaptif di situasi dinamis', 'Jago negosiasi & pitching', 'Cepat menggerakkan orang'], weaknesses: ['Terkadang terburu-buru tanpa cek detail', 'Kurang betah di tugas repetitif'], value: 'Menjadi katalisator yang mempercepat adopsi ide baru dan membuka relasi eksternal.', quote: '“Kelincahanmu membaca peluang selalu berhasil menghidupkan momentum baru.”', encouragement: 'Kamu punya insting tajam untuk melihat celah peluang.', spectrum: [18, 28, 22, 86, 86, 72, 74] },
+      IS: { code: 'IS', title: 'The Connector', animal: 'Golden Retriever', emoji: '🐕', color: '#EAB308', bg: '#FEF9C3', q: 'I', traits: ['Hangat', 'Ramah', 'Empatik'], desc: 'Sangat peduli pada kenyamanan orang di sekitar, mudah didekati, dan jago menyatukan tim.', strengths: ['Menciptakan rasa aman & akrab', 'Pendengar yang hangat', 'Menjembatani perbedaan karakter'], weaknesses: ['Sulit berkata tidak pada permintaan', 'Menghindari konflik terbuka'], value: 'Perekat sosial tim yang memastikan setiap anggota merasa diterima dan dihargai.', quote: '“Kehangatanmu bikin setiap orang di tim merasa diterima, didengar, dan berarti.”', encouragement: 'Empati dan ketulusanmu membangun rasa aman di tim.', spectrum: [46, 18, 20, 48, 84, 86, 36] },
+      IC: { code: 'IC', title: 'The Storyteller', animal: 'Tupai', emoji: '🐿️', color: '#D97706', bg: '#FEF3C7', q: 'I', traits: ['Kreatif', 'Gesit', 'Komunikatif'], desc: 'Mampu mengemas informasi atau detail yang rumit menjadi cerita yang menarik dan mudah dipahami.', strengths: ['Presentasi & komunikasi engaging', 'Peka pada tren sekaligus rapi', 'Penuh inisiatif kreatif'], weaknesses: ['Bisa overthinking saat memilih opsi', 'Sensitif terhadap kritik mendadak'], value: 'Menerjemahkan konsep kompleks menjadi komunikasi yang menarik bagi tim maupun klien.', quote: '“Kamu punya bakat alami mengubah hal rumit menjadi karya yang memikat dan bermakna.”', encouragement: 'Kreativitasmu yang dipadukan dengan kepekaan detail bikin setiap idemu spesial.', spectrum: [42, 46, 36, 68, 82, 64, 48] },
+      S:  { code: 'S', title: 'The Peacemaker', animal: 'Kapibara', emoji: '🦫', color: '#10B981', bg: '#D1FAE5', q: 'S', traits: ['Kalem', 'Sabar', 'Harmonis'], desc: 'Tenang di tengah badai, rendah hati, dan selalu menjaga kestabilan ritme kerja bersama.', strengths: ['Sangat sabar & suportif', 'Tidak mudah panik saat tekanan tinggi', 'Loyal pada tim'], weaknesses: ['Butuh waktu lebih saat perubahan mendadak', 'Cenderung memendam pendapat'], value: 'Menjadi penyeimbang emosi tim agar suasana kerja tetap kondusif dan minim gesekan.', quote: '“Ketenanganmu adalah ruang bernapas paling nyaman bagi tim di tengah hari yang sibuk.”', encouragement: 'Kesabaran dan kesetiaanmu menjaga tim tetap utuh.', spectrum: [78, 24, 44, 18, 46, 82, 22] },
+      SD: { code: 'SD', title: 'The Guardian', animal: 'Beruang', emoji: '🐻', color: '#059669', bg: '#D1FAE5', q: 'S', traits: ['Protektif', 'Setia', 'Tegas'], desc: 'Hangat dan sabar dalam keseharian, namun siap berdiri paling depan saat tim butuh perlindungan.', strengths: ['Komitmen tinggi pada tim', 'Tenang namun tegas saat diperlukan', 'Konsisten menjaga jalur kerja'], weaknesses: ['Agak resisten pada perubahan tanpa alasan jelas', 'Bisa keras kepala pada prinsip'], value: 'Menjaga keberlangsungan proses sekaligus melindungi tim dari gangguan eksternal.', quote: '“Kesetiaanmu yang dipadu ketegasan menjadikanmu pelindung terbaik bagi tim.”', encouragement: 'Kamu selalu hadir menjaga ritme kerja sekaligus pasang badan.', spectrum: [66, 44, 58, 30, 38, 68, 54] },
+      SI: { code: 'SI', title: 'The Host', animal: 'Koala', emoji: '🐨', color: '#34D399', bg: '#D1FAE5', q: 'S', traits: ['Lembut', 'Penuh Empati', 'Kooperatif'], desc: 'Ramah, tulus membantu, dan membuat siapa pun merasa nyaman untuk berdiskusi tanpa dihakimi.', strengths: ['Empati & kepedulian tinggi', 'Kolaborator yang sangat suportif', 'Meredakan ketegangan tim'], weaknesses: ['Kurang nyaman memberi kritik tegas', 'Terlalu memprioritaskan orang lain'], value: 'Menciptakan budaya kerja yang suportif, manusiawi, dan penuh kepercayaan.', quote: '“Kebaikan hatimu yang tulus bikin kolaborasi terasa begitu manusiawi dan hangat.”', encouragement: 'Kemampuanmu mendengarkan dan merangkul menciptakan kepercayaan.', spectrum: [68, 20, 30, 28, 72, 88, 24] },
+      SC: { code: 'SC', title: 'The Stabilizer', animal: 'Alpaka', emoji: '🦙', color: '#14B8A6', bg: '#CCFBF1', q: 'S', traits: ['Tenang & Teliti', 'Stabil & Loyal', 'Terukur'], desc: 'Beroperasi dengan ketenangan, ketelitian, dan kesetiaan tinggi—memastikan semuanya rapi tanpa butuh sorotan.', strengths: ['Sangat teliti & dapat diandalkan', 'Tetap tenang menjaga kualitas kerja', 'Konsisten mengikuti alur'], weaknesses: ['Kurang nyaman dengan keputusan impulsif', 'Cenderung berhati-hati berlebihan'], value: 'Menjaga fondasi operasional tim tetap rapi, akurat, dan berjalan mulus di balik layar.', quote: '“Ketelitian dan ketenanganmu adalah fondasi diam-diam yang bikin segalanya berjalan mulus.”', encouragement: 'Konsistensi dan kerapian kerjamu selalu jadi penyelamat di balik layar.', spectrum: [86, 66, 82, 16, 36, 64, 34] },
+      C:  { code: 'C', title: 'The Analyst', animal: 'Burung Hantu', emoji: '🦉', color: '#3B82F6', bg: '#DBEAFE', q: 'C', traits: ['Analitis', 'Jeli', 'Logis'], desc: 'Mengutamakan fakta, data, dan ketepatan sebelum melangkah agar hasil kerja bebas dari celah.', strengths: ['Ketelitian & akurasi tinggi', 'Berpikir objektif berbasis data', 'Terstruktur dalam bekerja'], weaknesses: ['Bisa terjebak perfectionism', 'Terlalu berhati-hati saat butuh keputusan cepat'], value: 'Memastikan setiap keputusan dan output tim memiliki kualitas serta akurasi yang teruji.', quote: '“Kejelianmu melihat detail yang terlewat orang lain menjaga kualitas tim tetap unggul.”', encouragement: 'Cara berpikirmu yang logis dan terstruktur memberi kepastian besar.', spectrum: [84, 88, 86, 22, 14, 24, 38] },
+      CD: { code: 'CD', title: 'The Challenger', animal: 'Elang', emoji: '🦅', color: '#2563EB', bg: '#DBEAFE', q: 'C', traits: ['Tajam', 'Objektif', 'Standar Tinggi'], desc: 'Memadukan ketelitian tinggi dengan keberanian mempertanyakan hal yang tidak efisien.', strengths: ['Cepat melihat kelemahan sistem', 'Fokus pada efisiensi & kualitas', 'Tegas menjaga standar'], weaknesses: ['Bisa terdengar terlalu blak-blakan', 'Kurang sabar pada proses yang lambat'], value: 'Meningkatkan standar kerja tim dengan kritik konstruktif dan solusi yang presisi.', quote: '“Keberanianmu menjaga standar tinggi mendorong tim terus naik kelas.”', encouragement: 'Kamu punya mata elang untuk menemukan celah perbaikan.', spectrum: [58, 86, 80, 48, 18, 28, 64] },
+      CI: { code: 'CI', title: 'The Curator', animal: 'Kucing', emoji: '🐱', color: '#6366F1', bg: '#E0E7FF', q: 'C', traits: ['Peka Detail', 'Estetis', 'Mandiri'], desc: 'Memiliki selera kualitas yang tinggi, cermat memperhatikan nuansa, dan kreatif dalam merapikan karya.', strengths: ['Peka pada detail visual & kualitas', 'Mandiri & bertanggung jawab', 'Ide terkurasi dengan matang'], weaknesses: ['Sensitif jika hasil kerjanya diubah terburu-buru', 'Cenderung bekerja sendiri dulu'], value: 'Menjaga kualitas estetika, kerapian, dan sentuhan detail pada setiap hasil kerja tim.', quote: '“Kepekaanmu terhadap detail dan rasa bikin setiap hasil kerja punya sentuhan berkelas.”', encouragement: 'Kamu selalu menaruh hati dan ketelitian tinggi pada setiap karya.', spectrum: [64, 62, 56, 36, 54, 32, 42] },
+      CS: { code: 'CS', title: 'The Archivist', animal: 'Landak', emoji: '🦔', color: '#0284C7', bg: '#E0F2FE', q: 'C', traits: ['Teratur', 'Berhati-hati', 'Konsisten'], desc: 'Sistematis, disiplin pada prosedur, dan tekun menjaga keteraturan dokumentasi maupun alur kerja.', strengths: ['Sangat rapi & terorganisir', 'Konsisten menjaga kepatuhan alur', 'Minim kesalahan teknis'], weaknesses: ['Kurang nyaman dengan instruksi ambigu', 'Butuh kejelasan sebelum mulai'], value: 'Memastikan seluruh sistem, dokumen, dan jadwal tim tertata rapi tanpa ada yang tercecer.', quote: '“Kerapian dan kedisiplinanmu memastikan tidak ada satu pun hal penting yang tercecer.”', encouragement: 'Ketekunanmu merawat keteraturan sistem bikin tim tenang.', spectrum: [88, 76, 84, 18, 22, 46, 30] }
     };
 
     // =========================================================
@@ -782,15 +807,16 @@
     let revealedPairIds = new Set();
     let activePairIndex = null;
     let stageRevealed = false;
-    let drumTimer = null;
+    let isDrumRolling = false;
+    let drumInterval = null;
 
     const BUBBLE_PALETTES = [
-      { bg: '#FFE4E6', border: '#FB7185', text: '#881337' },
-      { bg: '#FEF3C7', border: '#FBBF24', text: '#78350F' },
-      { bg: '#D1FAE5', border: '#34D399', text: '#064E3B' },
-      { bg: '#E0F2FE', border: '#38BDF8', text: '#0C4A6E' },
-      { bg: '#EDE9FE', border: '#A78BFA', text: '#4C1D95' },
-      { bg: '#FFEDD5', border: '#FB923C', text: '#7C2D12' }
+      { bg: '#D1FAE5', border: '#10B981', text: '#064E3B' },
+      { bg: '#FEF3C7', border: '#F59E0B', text: '#78350F' },
+      { bg: '#E0F2FE', border: '#0EA5E9', text: '#0C4A6E' },
+      { bg: '#EDE9FE', border: '#8B5CF6', text: '#4C1D95' },
+      { bg: '#FFE4E6', border: '#F43F5E', text: '#881337' },
+      { bg: '#FFEDD5', border: '#F97316', text: '#7C2D12' }
     ];
 
     const BUBBLE_SIZES = [
@@ -1626,7 +1652,7 @@
     }
 
     // =========================================================
-    // 11. RANDOM PAIRING: BEDA DIVISI + DRUM ROLL + CONFETTI + GAUGE + HUG
+    // 11. RANDOM PAIRING: BEDA DIVISI + CURVED NAMES + 3s DRUM ROLL
     // =========================================================
     function normalizeDiv(d) {
       return (d || '').toString().trim().toLowerCase();
@@ -1644,7 +1670,6 @@
         const a = remaining.shift();
         const divA = normalizeDiv(a.division);
 
-        // Cari kandidat dengan divisi berbeda (prioritas yang divisinya paling banyak)
         let bestIdx = -1;
         let bestScore = -1;
         for (let i = 0; i < remaining.length; i++) {
@@ -1728,17 +1753,17 @@
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 24; i++) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(110 + (i % 3) * 18, now + i * 0.08);
-          gain.gain.setValueAtTime(0.08, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.07);
+          osc.frequency.setValueAtTime(105 + (i % 3) * 16, now + i * 0.12);
+          gain.gain.setValueAtTime(0.07, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.1);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.075);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.11);
         }
       } catch (_) {}
     }
@@ -1746,79 +1771,38 @@
     function spawnConfettiBurst() {
       const layer = document.getElementById('stage-confetti-layer');
       const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
-      const pieces = Array.from({ length: 34 }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.35;
-        const dist = 90 + Math.random() * 190;
+      const pieces = Array.from({ length: 38 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 38 + (Math.random() - 0.5) * 0.35;
+        const dist = 95 + Math.random() * 200;
         const tx = Math.round(Math.cos(angle) * dist) + 'px';
-        const ty = Math.round(Math.sin(angle) * dist + 70) + 'px';
+        const ty = Math.round(Math.sin(angle) * dist + 75) + 'px';
         const rot = Math.round((Math.random() - 0.5) * 720) + 'deg';
-        const dur = (0.85 + Math.random() * 0.55).toFixed(2) + 's';
+        const dur = (0.9 + Math.random() * 0.55).toFixed(2) + 's';
         const color = colors[i % colors.length];
         const w = 8 + Math.round(Math.random() * 7);
         const h = 6 + Math.round(Math.random() * 8);
-        return `<span class="confetti-piece" style="left:50%; top:38%; width:${w}px; height:${h}px; background:${color}; --tx:${tx}; --ty:${ty}; --rot:${rot}; --dur:${dur};"></span>`;
+        return `<span class="confetti-piece" style="left:50%; top:35%; width:${w}px; height:${h}px; background:${color}; --tx:${tx}; --ty:${ty}; --rot:${rot}; --dur:${dur};"></span>`;
       });
       layer.innerHTML = pieces.join('');
-      setTimeout(() => { layer.innerHTML = ''; }, 1500);
+      setTimeout(() => { layer.innerHTML = ''; }, 1550);
     }
 
     function openPairingStage(index) {
       if (!pairingList[index]) return;
-      if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
+      if (drumInterval) { clearInterval(drumInterval); drumInterval = null; }
+      isDrumRolling = false;
       activePairIndex = index;
       const pair = pairingList[index];
-      const alreadyOpen = revealedPairIds.has(pair.id);
+      stageRevealed = revealedPairIds.has(pair.id);
 
+      document.getElementById('stage-drum-overlay').classList.add('hidden');
       document.getElementById('pairing-stage-modal').classList.remove('hidden');
-
-      if (alreadyOpen) {
-        stageRevealed = true;
-        document.getElementById('stage-drum-overlay').classList.add('hidden');
-        document.getElementById('stage-main-content').classList.remove('hidden');
-        renderPairingStage();
-        return;
-      }
-
-      // Drum roll waiting animation sebelum balon pecah + konfeti
-      stageRevealed = false;
-      const drumOverlay = document.getElementById('stage-drum-overlay');
-      const mainContent = document.getElementById('stage-main-content');
-      const balloon = document.getElementById('drum-balloon');
-      const countdown = document.getElementById('drum-countdown');
-
-      balloon.className = 'w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll';
-      balloon.style.background = pair.palette.bg;
-      balloon.style.borderColor = pair.palette.border;
-      countdown.textContent = '3';
-
-      mainContent.classList.add('hidden');
-      drumOverlay.classList.remove('hidden');
-      playDrumRollSound();
-
-      let tick = 3;
-      drumTimer = setInterval(() => {
-        tick -= 1;
-        if (tick > 0) {
-          countdown.textContent = String(tick);
-        } else {
-          clearInterval(drumTimer);
-          drumTimer = null;
-          countdown.textContent = 'POP!';
-          balloon.classList.remove('drum-roll');
-          balloon.classList.add('balloon-pop');
-          spawnConfettiBurst();
-
-          setTimeout(() => {
-            drumOverlay.classList.add('hidden');
-            mainContent.classList.remove('hidden');
-            renderPairingStage();
-          }, 260);
-        }
-      }, 320);
+      renderPairingStage();
     }
 
     function closePairingStage() {
-      if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
+      if (drumInterval) { clearInterval(drumInterval); drumInterval = null; }
+      isDrumRolling = false;
       document.getElementById('pairing-stage-modal').classList.add('hidden');
       activePairIndex = null;
     }
@@ -1828,7 +1812,7 @@
     }
 
     function stepPairingStage(delta) {
-      if (!pairingList.length || activePairIndex === null) return;
+      if (!pairingList.length || activePairIndex === null || isDrumRolling) return;
       const next = (activePairIndex + delta + pairingList.length) % pairingList.length;
       openPairingStage(next);
     }
@@ -1841,15 +1825,28 @@
     function buildCurvedCircleSVG(person, tp, palette, revealed, side) {
       const stroke = revealed ? tp.color : palette.border;
       const fill = revealed ? tp.bg : palette.bg;
-      const firstName = (person.full_name || '').split(' ')[0] || person.full_name;
-      const pathId = `arc-${side}-${activePairIndex}`;
+      const displayName = (person.full_name || '').toUpperCase();
+      const firstName = ((person.full_name || '').split(' ')[0] || '').toUpperCase();
+      const pathId = `arc-${side}-${activePairIndex}-${revealed ? 'open' : 'closed'}`;
 
       if (!revealed) {
+        // Nama melengkung mengikuti sisi atas & bawah lingkaran (seperti referensi amel / abby)
+        const topText = displayName.length > 16 ? firstName : displayName;
+        const botText = (person.division || '').toUpperCase();
+        const fontSize = topText.length > 12 ? 12 : 14;
         return `
           <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
+            <defs>
+              <path id="${pathId}-top" d="M 34,112 A 76,76 0 0,1 186,112" />
+              <path id="${pathId}-bot" d="M 38,118 A 72,72 0 0,0 182,118" />
+            </defs>
             <circle cx="110" cy="110" r="98" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-            <text x="110" y="102" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="800" fill="#0F172A">${person.full_name}</text>
-            <text x="110" y="130" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#475569">${person.division || ''}</text>
+            <text font-size="${fontSize}" font-weight="800" fill="#0F172A" letter-spacing="2.5">
+              <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${topText}</textPath>
+            </text>
+            <text font-size="11" font-weight="700" fill="#475569" letter-spacing="2">
+              <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${botText}</textPath>
+            </text>
           </svg>
         `;
       }
@@ -1857,24 +1854,24 @@
       return `
         <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
           <defs>
-            <path id="${pathId}-top" d="M 30,110 A 80,80 0 0,1 190,110" />
-            <path id="${pathId}-bot" d="M 34,116 A 76,76 0 0,0 186,116" />
+            <path id="${pathId}-top" d="M 34,112 A 76,76 0 0,1 186,112" />
+            <path id="${pathId}-bot" d="M 38,118 A 72,72 0 0,0 182,118" />
           </defs>
           <circle cx="110" cy="110" r="98" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-          <text font-size="16" font-weight="800" fill="#0F172A" letter-spacing="2">
+          <text font-size="14" font-weight="800" fill="#0F172A" letter-spacing="2.2">
             <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${firstName}</textPath>
           </text>
-          <text x="110" y="110" text-anchor="middle" dominant-baseline="central" font-size="48">${tp.emoji}</text>
-          <text font-size="12" font-weight="800" fill="${tp.color}" letter-spacing="1.5">
+          <text x="110" y="112" text-anchor="middle" dominant-baseline="central" font-size="50">${tp.emoji}</text>
+          <text font-size="11.5" font-weight="800" fill="${tp.color}" letter-spacing="1.6">
             <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${tp.code} • ${tp.animal}</textPath>
           </text>
         </svg>
       `;
     }
 
-    function buildArcGaugeSVG(pct) {
+    // Gauge merah soft -> amber -> hijau (tanpa emot love)
+    function buildSoftRedToGreenGaugeSVG(pct) {
       const clamped = Math.max(0, Math.min(100, pct));
-      // Sudut jarum dari -180 deg (kiri) ke 0 deg (kanan)
       const angleDeg = -180 + (clamped / 100) * 180;
       const rad = (angleDeg * Math.PI) / 180;
       const cx = 130, cy = 122, rNeedle = 76;
@@ -1882,14 +1879,12 @@
       const ny = cy + rNeedle * Math.sin(rad);
 
       const segments = [
-        { from: 180, to: 157.5, color: '#F5D0D5' },
-        { from: 157.5, to: 135, color: '#F4B4BD' },
-        { from: 135, to: 112.5, color: '#F194A0' },
-        { from: 112.5, to: 90, color: '#EB7181' },
-        { from: 90, to: 67.5, color: '#E35366' },
-        { from: 67.5, to: 45, color: '#D9384E' },
-        { from: 45, to: 22.5, color: '#C82339' },
-        { from: 22.5, to: 0, color: '#B3152A' }
+        { from: 180, to: 150, color: '#FECDD3' }, // merah soft
+        { from: 150, to: 120, color: '#FDA4AF' }, // rose soft
+        { from: 120, to: 90,  color: '#FDE68A' }, // kuning soft
+        { from: 90,  to: 60,  color: '#BEF264' }, // lime soft
+        { from: 60,  to: 30,  color: '#6EE7B7' }, // emerald soft
+        { from: 30,  to: 0,   color: '#10B981' }  // hijau match
       ];
 
       const polar = (deg, r) => {
@@ -1898,32 +1893,103 @@
       };
 
       const arcPaths = segments.map(s => {
-        const [x1, y1] = polar(s.from, 96);
-        const [x2, y2] = polar(s.to, 96);
-        const [x3, y3] = polar(s.to, 50);
-        const [x4, y4] = polar(s.from, 50);
-        return `<path d="M ${x1} ${y1} A 96 96 0 0 1 ${x2} ${y2} L ${x3} ${y3} A 50 50 0 0 0 ${x4} ${y4} Z" fill="${s.color}" />`;
+        const [x1, y1] = polar(s.from, 98);
+        const [x2, y2] = polar(s.to, 98);
+        const [x3, y3] = polar(s.to, 54);
+        const [x4, y4] = polar(s.from, 54);
+        return `<path d="M ${x1} ${y1} A 98 98 0 0 1 ${x2} ${y2} L ${x3} ${y3} A 54 54 0 0 0 ${x4} ${y4} Z" fill="${s.color}" />`;
       }).join('');
 
-      const hearts = segments.map((s, idx) => {
-        const mid = (s.from + s.to) / 2;
-        const [hx, hy] = polar(mid, 112);
-        const size = 9 + idx * 0.8;
-        return `<text x="${hx}" y="${hy}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${s.color}">♥</text>`;
-      }).join('');
+      const labelColor = clamped >= 65 ? '#047857' : clamped >= 40 ? '#B45309' : '#BE123C';
 
       return `
-        <svg viewBox="0 0 260 152" class="w-full max-w-[250px] overflow-visible">
+        <svg viewBox="0 0 260 144" class="w-full max-w-[245px] overflow-visible">
           ${arcPaths}
-          ${hearts}
-          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#64748B" stroke-width="7" stroke-linecap="round" />
-          <circle cx="${cx}" cy="${cy}" r="11" fill="#334155" />
+          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#475569" stroke-width="7" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="11" fill="#0F172A" />
         </svg>
         <div class="text-center -mt-1">
-          <span class="text-xl font-extrabold text-rose-700 tabnums">${clamped}%</span>
+          <span class="text-xl font-extrabold tabnums" style="color:${labelColor}">${clamped}%</span>
           <span class="text-[11px] font-bold text-slate-500 ml-1">Match</span>
         </div>
       `;
+    }
+
+    function getPairDynamics(tpA, tpB) {
+      const qA = tpA.q, qB = tpB.q;
+      const pairKey = [qA, qB].sort().join('');
+
+      if (qA === qB) {
+        if (qA === 'S') {
+          return {
+            animL: 'anim-hug-l', animR: 'anim-hug-r', midIcon: '🤝',
+            label: `${tpA.animal} & ${tpB.animal} saling merangkul`,
+            complimentQuote: '“Ritme tenang yang saling menguatkan.”',
+            complimentDetail: `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+            needsQuote: 'Butuh pemicu keputusan & batas waktu jelas.',
+            needsDetail: 'Keduanya sama-sama nyaman menjaga harmoni, jadi perlu sepakat soal deadline dan siapa yang mengeksekusi keputusan akhir.'
+          };
+        }
+        if (qA === 'D') {
+          return {
+            animL: 'anim-rel-l', animR: 'anim-rel-r', midIcon: '⚡',
+            label: `${tpA.animal} & ${tpB.animal} adu estafet cepat`,
+            complimentQuote: '“Dorongan eksekusi ganda yang minim friksi.”',
+            complimentDetail: `${tpA.value} Ditambah lagi, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+            needsQuote: 'Butuh pembagian otoritas & cek detail.',
+            needsDetail: 'Karena sama-sama ingin memimpin, tetapkan scope terpisah sejak awal dan sisihkan waktu singkat untuk verifikasi risiko.'
+          };
+        }
+        if (qA === 'I') {
+          return {
+            animL: 'anim-hug-l', animR: 'anim-hug-r', midIcon: '✨',
+            label: `${tpA.animal} & ${tpB.animal} saling menyalakan ide`,
+            complimentQuote: '“Energi sosial tinggi yang bikin kolaborasi hidup.”',
+            complimentDetail: `${tpA.value} Di sisi lain, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+            needsQuote: 'Butuh dokumentasi & penutupan tugas.',
+            needsDetail: 'Ide bisa melebar ke mana-mana; pakai satu catatan ringkas berisi PIC dan tanggal selesai agar tidak menggantung.'
+          };
+        }
+        return {
+          animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '📐',
+          label: `${tpA.animal} & ${tpB.animal} menyelaraskan presisi`,
+          complimentQuote: '“Akurasi tinggi yang saling mengunci kualitas.”',
+          complimentDetail: `${tpA.value} Selain itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+          needsQuote: 'Butuh batas "cukup baik" & ruang eksperimen.',
+          needsDetail: 'Keduanya teliti dan berhati-hati; sepakati definisi "done" sejak awal supaya tidak terjebak revisi tanpa akhir.'
+        };
+      }
+
+      if (pairKey === 'DS') {
+        return {
+          animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '⚖️',
+          label: `${tpA.animal} & ${tpB.animal} saling mengimbangi`,
+          complimentQuote: '“Tegas melangkah, tenang menjaga fondasi.”',
+          complimentDetail: `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+          needsQuote: 'Butuh jembatan tempo & validasi perubahan.',
+          needsDetail: 'Sisi D perlu menjelaskan alasan perubahan lebih awal; sisi S perlu menyampaikan kapasitas sebelum menumpuk.'
+        };
+      }
+
+      if (pairKey === 'CD' || pairKey === 'CS') {
+        return {
+          animL: 'anim-bal-l', animR: 'anim-bal-r', midIcon: '🧭',
+          label: `${tpA.animal} & ${tpB.animal} mengunci arah & rapi`,
+          complimentQuote: '“Strategi tajam ketemu eksekusi yang tertib.”',
+          complimentDetail: `${tpA.value} Di sisi lain, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+          needsQuote: 'Butuh bahasa feedback yang lebih luwes.',
+          needsDetail: 'Koreksi berbasis data bisa terasa keras; beri konteks tujuan dulu sebelum mengkritik hasil.'
+        };
+      }
+
+      return {
+        animL: 'anim-rel-l', animR: 'anim-rel-r', midIcon: '🔀',
+        label: `${tpA.animal} & ${tpB.animal} saling melengkapi sudut pandang`,
+        complimentQuote: '“Kontras yang sehat untuk menutup blind spot.”',
+        complimentDetail: `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}`,
+        needsQuote: 'Butuh terjemahan gaya komunikasi.',
+        needsDetail: 'Sepakati format update singkat (poin inti + konteks) agar yang cepat tidak merasa lambat dan yang detail tidak merasa terlewat.'
+      };
     }
 
     function renderPairingStage() {
@@ -1945,10 +2011,12 @@
       if (!stageRevealed) {
         divBadge.classList.add('hidden');
         comparePanel.classList.add('hidden');
-        revealBtn.textContent = '✦';
+        revealBtn.disabled = isDrumRolling;
+        revealBtn.textContent = isDrumRolling ? '🥁' : '✦';
         return;
       }
 
+      revealBtn.disabled = false;
       revealBtn.textContent = '✓';
       divBadge.textContent = pair.diffDiv ? 'Beda Divisi ✓' : 'Sama Divisi';
       divBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
@@ -1958,40 +2026,33 @@
 
       const specA = computeUserSpectrum(a, tpA);
       const specB = computeUserSpectrum(b, tpB);
-      let maxDiff = -1, maxIdx = 0, minDiff = 999, minIdx = 0, totalDiff = 0;
+      let maxDiff = -1, maxIdx = 0, totalDiff = 0;
       SPECTRUM_AXES.forEach((ax, i) => {
         const diff = Math.abs(specA[i] - specB[i]);
         totalDiff += diff;
         if (diff > maxDiff) { maxDiff = diff; maxIdx = i; }
-        if (diff < minDiff) { minDiff = diff; minIdx = i; }
       });
-      const similarity = Math.max(15, Math.min(98, Math.round(100 - totalDiff / 7)));
+      const similarity = Math.max(18, Math.min(96, Math.round(100 - totalDiff / 7)));
 
-      document.getElementById('stage-gauge-box').innerHTML = buildArcGaugeSVG(similarity);
+      document.getElementById('stage-gauge-box').innerHTML = buildSoftRedToGreenGaugeSVG(similarity);
 
-      // Animasi maskot saling berpelukan (misal Alpaka & Singa)
-      document.getElementById('stage-hug-box').innerHTML = `
-        <div class="relative flex items-center justify-center h-20 w-full">
-          <span class="hug-left text-5xl sm:text-6xl select-none">${tpA.emoji}</span>
-          <span class="heart-pop text-xl -mx-1 z-10 select-none">💗</span>
-          <span class="hug-right text-5xl sm:text-6xl select-none">${tpB.emoji}</span>
-        </div>
-        <p class="text-xs font-extrabold text-slate-800 mt-1">
-          ${tpA.animal} × ${tpB.animal} saling merangkul
-        </p>
-        <p class="text-[11px] text-slate-500">
-          ${a.full_name} (${a.division || '-'}) ↔ ${b.full_name} (${b.division || '-'})
-        </p>
-      `;
-
-      const sameAxis = SPECTRUM_AXES[minIdx];
-      const gapAxis = SPECTRUM_AXES[maxIdx];
+      const dyn = getPairDynamics(tpA, tpB);
       const soloNote = pair.solo ? ` (Wildcard terpisah: ${pair.solo.full_name}.)` : '';
 
-      document.getElementById('stage-compliment-quote').textContent =
-        `“Saling menguatkan di ${sameAxis.leftLabel} vs. ${sameAxis.rightLabel}, sambil saling menjaga di ${gapAxis.leftLabel} vs. ${gapAxis.rightLabel}.”`;
-      document.getElementById('stage-compliment-detail').textContent =
-        `${tpA.value} Sementara itu, ${tpB.value.charAt(0).toLowerCase() + tpB.value.slice(1)}${soloNote}`;
+      document.getElementById('stage-dyn-box').innerHTML = `
+        <div class="relative flex items-center justify-center h-20 w-full">
+          <span class="${dyn.animL} text-5xl sm:text-6xl select-none">${tpA.emoji}</span>
+          <span class="anim-spark text-2xl mx-2 select-none">${dyn.midIcon}</span>
+          <span class="${dyn.animR} text-5xl sm:text-6xl select-none">${tpB.emoji}</span>
+        </div>
+        <p class="text-xs font-extrabold text-slate-800 mt-1">${dyn.label}</p>
+        <p class="text-[11px] text-slate-500">${a.full_name} (${a.division || '-'}) ↔ ${b.full_name} (${b.division || '-'})</p>
+      `;
+
+      document.getElementById('stage-compliment-quote').textContent = dyn.complimentQuote;
+      document.getElementById('stage-compliment-detail').textContent = dyn.complimentDetail + soloNote;
+      document.getElementById('stage-needs-quote').textContent = dyn.needsQuote;
+      document.getElementById('stage-needs-detail').textContent = dyn.needsDetail;
 
       document.getElementById('stage-compare-bars').innerHTML = SPECTRUM_AXES.map((ax, i) => {
         const uPos = specA[i];
@@ -2015,6 +2076,57 @@
       }).join('');
 
       comparePanel.classList.remove('hidden');
+    }
+
+    // Drum roll 3 detik baru jalan saat tombol ✦ diklik
+    function startDrumRollAndReveal() {
+      if (activePairIndex === null || isDrumRolling) return;
+      const pair = pairingList[activePairIndex];
+
+      if (stageRevealed) {
+        revealPairComparison();
+        return;
+      }
+
+      isDrumRolling = true;
+      const revealBtn = document.getElementById('btn-reveal-compare');
+      revealBtn.disabled = true;
+      revealBtn.textContent = '🥁';
+
+      const overlay = document.getElementById('stage-drum-overlay');
+      const balloon = document.getElementById('drum-balloon');
+      const countdown = document.getElementById('drum-countdown');
+
+      balloon.className = 'w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center shadow-xl drum-roll mb-3';
+      balloon.style.background = pair.palette.bg;
+      balloon.style.borderColor = pair.palette.border;
+      countdown.textContent = '3';
+      overlay.classList.remove('hidden');
+      playDrumRollSound();
+
+      let remaining = 3;
+      drumInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          countdown.textContent = String(remaining);
+        } else {
+          clearInterval(drumInterval);
+          drumInterval = null;
+          countdown.textContent = 'POP!';
+          balloon.classList.remove('drum-roll');
+          balloon.classList.add('balloon-pop');
+          spawnConfettiBurst();
+
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            isDrumRolling = false;
+            stageRevealed = true;
+            revealedPairIds.add(pair.id);
+            renderPairingBubbles();
+            renderPairingStage();
+          }, 280);
+        }
+      }, 1000);
     }
 
     function revealPairComparison() {
