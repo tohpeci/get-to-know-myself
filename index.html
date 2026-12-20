@@ -395,7 +395,7 @@
                 <div class="flex items-center gap-2 mb-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Closest to You</span>
                 </div>
-                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi &amp; cara kerja paling mirip:</p>
+                <p class="text-xs text-[#4F685A] mb-3">Satu frekuensi & cara kerja paling mirip:</p>
                 <div id="list-closest" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
               </div>
 
@@ -534,7 +534,7 @@
         <div class="inline-flex rounded-2xl bg-[#FCFDF9] p-1.5 border border-[#C6DAC9] shadow-2xs">
           <button type="button" id="admin-tab-rekap" onclick="switchAdminTab('rekap')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#143628] text-amber-50 transition cursor-pointer">
-            📋 Rekap &amp; Grouping
+            📋 Rekap & Grouping
           </button>
           <button type="button" id="admin-tab-pairing" onclick="switchAdminTab('pairing')"
             class="px-4 py-2 rounded-xl text-xs font-extrabold text-[#4F685A] hover:bg-[#EDF4EA] transition cursor-pointer">
@@ -609,7 +609,7 @@
                   <th class="py-3 px-2">Divisi</th>
                   <th class="py-3 px-2">Email</th>
                   <th class="py-3 px-2">Huruf</th>
-                  <th class="py-3 px-2">Tipe &amp; Maskot</th>
+                  <th class="py-3 px-2">Tipe & Maskot</th>
                   <th class="py-3 px-2">Skor (%)</th>
                   <th class="py-3 px-2 text-right">Link Hasil Peserta</th>
                 </tr>
@@ -1172,14 +1172,19 @@
 
       if (sb) {
         const { data, error } = await sb.from('disc_results').insert([payload]).select().single();
-        if (!error && data) savedId = data.id;
-        else if (error) lastDbError = error.message || 'Gagal simpan ke Supabase';
+        if (!error && data) {
+          savedId = data.id;
+          // Jika kolom result_url berupa kolom biasa (bukan GENERATED ALWAYS), update otomatis
+          await sb.from('disc_results').update({ result_url: buildResultLink(data.id) }).eq('id', data.id).catch(() => {});
+        } else if (error) {
+          lastDbError = error.message || 'Gagal simpan ke Supabase';
+        }
       } else {
         lastDbError = 'SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi di kode.';
       }
 
       latestSavedId = savedId;
-      const savedRecord = { id: savedId, created_at: new Date().toISOString(), ...payload };
+      const savedRecord = { id: savedId, created_at: new Date().toISOString(), result_url: buildResultLink(savedId), ...payload };
 
       const localList = JSON.parse(localStorage.getItem('gos_disc_backup') || '[]');
       localList.push(savedRecord);
@@ -1407,9 +1412,9 @@
           <div class="col-span-3"></div>
           <div class="col-span-6 grid grid-cols-5 text-center">
             <span>« Strongly</span>
-            <span>&lt; Leaning</span>
+            <span>< Leaning</span>
             <span class="bg-[#E5F1E5] text-[#1F5137] rounded-t-lg py-1">Balanced</span>
-            <span>Leaning &gt;</span>
+            <span>Leaning ></span>
             <span>Strongly »</span>
           </div>
           <div class="col-span-3"></div>
@@ -1704,7 +1709,7 @@
       tbody.innerHTML = filtered.map(r => {
         const grp = resolvePrimaryGroup(r);
         const tp = TYPES_16[r.full_type] || TYPES_16[grp] || TYPES_16.SC;
-        const resultUrl = buildResultLink(r.id);
+        const resultUrl = r.result_url || buildResultLink(r.id);
         return `
           <tr class="hover:bg-[#F3F8F2]">
             <td class="py-3 px-2 font-bold text-[#132A1E]">${r.full_name}</td>
@@ -1889,8 +1894,8 @@
       const nameA = firstNameOf(a).toUpperCase();
       const nameB = firstNameOf(b).toUpperCase();
       const stroke = revealed ? '#143628' : palette.border;
-      const fill = palette.bg;
       const pathId = `single-arc-${activePairIndex}-${revealed ? 'open' : 'closed'}`;
+      const clipId = `clip-circle-${activePairIndex}-${revealed ? 'open' : 'closed'}`;
 
       if (!revealed) {
         return `
@@ -1899,7 +1904,7 @@
               <path id="${pathId}-top" d="M 36,130 A 94,94 0 0,1 224,130" />
               <path id="${pathId}-bot" d="M 40,136 A 90,90 0 0,0 220,136" />
             </defs>
-            <circle cx="130" cy="130" r="118" fill="${fill}" stroke="${stroke}" stroke-width="6" />
+            <circle cx="130" cy="130" r="118" fill="${palette.bg}" stroke="${stroke}" stroke-width="6" />
             <text font-size="18" font-weight="800" fill="#132A1E" letter-spacing="4">
               <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA}</textPath>
             </text>
@@ -1913,16 +1918,31 @@
       return `
         <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-md">
           <defs>
+            <clipPath id="${clipId}">
+              <circle cx="130" cy="130" r="115" />
+            </clipPath>
             <path id="${pathId}-top" d="M 36,130 A 94,94 0 0,1 224,130" />
             <path id="${pathId}-bot" d="M 40,136 A 90,90 0 0,0 220,136" />
           </defs>
-          <circle cx="130" cy="130" r="118" fill="${fill}" stroke="${stroke}" stroke-width="6" />
-          <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5">
+
+          <g clip-path="url(#${clipId})">
+            <rect x="0" y="0" width="260" height="130" fill="${tpA.bg}" />
+            <rect x="0" y="130" width="260" height="130" fill="${tpB.bg}" />
+            <line x1="0" y1="130" x2="260" y2="130" stroke="#143628" stroke-opacity="0.16" stroke-width="2" />
+          </g>
+
+          <circle cx="130" cy="130" r="118" fill="none" stroke="${stroke}" stroke-width="6" />
+
+          <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5"
+                paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
             <textPath href="#${pathId}-top" startOffset="50%" text-anchor="middle">${nameA} • ${tpA.code}</textPath>
           </text>
+
           <text x="86" y="132" text-anchor="middle" dominant-baseline="central" font-size="44">${tpA.emoji}</text>
           <text x="174" y="132" text-anchor="middle" dominant-baseline="central" font-size="44">${tpB.emoji}</text>
-          <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5">
+
+          <text font-size="15" font-weight="800" fill="#132A1E" letter-spacing="2.5"
+                paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
             <textPath href="#${pathId}-bot" startOffset="50%" text-anchor="middle">${nameB} • ${tpB.code}</textPath>
           </text>
         </svg>
@@ -1981,7 +2001,7 @@
         <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-[#143628] text-amber-50 text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
           <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
           <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
-          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
+          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme & cara kerja paling mirip.</div>
         </div>
       `;
     }
@@ -2250,7 +2270,7 @@
           'I (%)': Number(r.pct_i) || 0,
           'S (%)': Number(r.pct_s) || 0,
           'C (%)': Number(r.pct_c) || 0,
-          'Link Result': buildResultLink(r.id)
+          'Link Result': r.result_url || buildResultLink(r.id)
         };
       });
       const worksheet = XLSX.utils.json_to_sheet(rows);
