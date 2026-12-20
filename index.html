@@ -856,37 +856,59 @@
         const btn = document.getElementById('btn-toggle-bgm');
         if (btn) btn.textContent = '🎵 BGM: On';
 
-        // Chord progression ambient lembut (C maj7 -> A min7 -> F maj7 -> G6)
-        const chords = [
-          [261.63, 329.63, 392.00, 493.88],
-          [220.00, 261.63, 329.63, 392.00],
-          [174.61, 220.00, 261.63, 349.23],
-          [196.00, 246.94, 293.66, 329.63]
+        // Groove upbeat 124 BPM (C - Am - F - G)
+        const stepMs = Math.round((60 / 124 / 2) * 1000);
+        const melody = [
+          523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+          440.00, 523.25, 659.25, 523.25, 783.99, 659.25, 587.33, 523.25,
+          349.23, 440.00, 523.25, 659.25, 698.46, 659.25, 523.25, 440.00,
+          392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 392.00
+        ];
+        const bass = [
+          130.81, 130.81, 196.00, 130.81,
+          110.00, 110.00, 164.81, 110.00,
+          87.31,  87.31,  130.81, 87.31,
+          98.00,  98.00,  146.83, 98.00
         ];
         let step = 0;
 
-        const playChord = () => {
+        const tick = () => {
           if (!bgmEnabled || !bgmCtx) return;
           const now = bgmCtx.currentTime;
-          const chord = chords[step % chords.length];
-          chord.forEach((freq, idx) => {
-            const osc = bgmCtx.createOscillator();
-            const gain = bgmCtx.createGain();
-            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.016, now + 0.45);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
-            osc.connect(gain);
-            gain.connect(bgmCtx.destination);
-            osc.start(now);
-            osc.stop(now + 3.2);
-          });
+
+          const note = melody[step % melody.length];
+          const osc = bgmCtx.createOscillator();
+          const gain = bgmCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.032, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(bgmCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+
+          if (step % 2 === 0) {
+            const bFreq = bass[(step / 2) % bass.length];
+            const bOsc = bgmCtx.createOscillator();
+            const bGain = bgmCtx.createGain();
+            bOsc.type = 'sine';
+            bOsc.frequency.setValueAtTime(bFreq, now);
+            bGain.gain.setValueAtTime(0.0001, now);
+            bGain.gain.linearRampToValueAtTime(0.045, now + 0.012);
+            bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+            bOsc.connect(bGain);
+            bGain.connect(bgmCtx.destination);
+            bOsc.start(now);
+            bOsc.stop(now + 0.36);
+          }
+
           step++;
         };
 
-        playChord();
-        bgmTimer = setInterval(playChord, 3000);
+        tick();
+        bgmTimer = setInterval(tick, stepMs);
       } catch (_) {
         stopAdminBGM();
       }
@@ -1862,7 +1884,6 @@
       document.getElementById('stage-drum-overlay').classList.add('hidden');
       document.getElementById('pairing-stage-modal').classList.remove('hidden');
 
-      // Transisi morph saat balon diklik (tidak langsung snap)
       const wrap = document.getElementById('stage-single-circle-wrap');
       wrap.classList.remove('bubble-morph-in');
       void wrap.offsetWidth;
@@ -1893,7 +1914,6 @@
       return TYPES_16[user.full_type] || TYPES_16[grp] || TYPES_16.SC;
     }
 
-    // 1 lingkaran saja: nama di atas melengkung, nama di bawah melengkung, tombol ✦ di tengah
     function buildSinglePairCircleSVG(a, b, tpA, tpB, palette, revealed) {
       const nameA = ((a.full_name || '').split(' ')[0] || a.full_name || '').toUpperCase();
       const nameB = ((b.full_name || '').split(' ')[0] || b.full_name || '').toUpperCase();
@@ -1938,7 +1958,12 @@
       `;
     }
 
-    // Gauge merah soft -> hijau + hover info singkat
+    function getQualitativeMatchLabel(pct, qA, qB) {
+      if (pct >= 65) return { tag: 'Same-Wave', pill: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+      if (qA !== qB && pct < 55) return { tag: 'Complementary', pill: 'bg-sky-100 text-sky-800 border-sky-200' };
+      return { tag: 'Balanced Blend', pill: 'bg-amber-100 text-amber-800 border-amber-200' };
+    }
+
     function buildSoftRedToGreenGaugeSVG(pct, qA, qB) {
       const clamped = Math.max(0, Math.min(100, pct));
       const angleDeg = -180 + (clamped / 100) * 180;
@@ -1969,10 +1994,7 @@
         return `<path d="M ${x1} ${y1} A 98 98 0 0 1 ${x2} ${y2} L ${x3} ${y3} A 54 54 0 0 0 ${x4} ${y4} Z" fill="${s.color}" />`;
       }).join('');
 
-      const labelColor = clamped >= 65 ? '#047857' : clamped >= 40 ? '#B45309' : '#BE123C';
-      const note = qA === qB
-        ? 'Skor tinggi = gaya kerja mirip (cepat nyambung).'
-        : 'Skor lebih rendah = gaya kontras (sering saling melengkapi, mis. C & D).';
+      const qual = getQualitativeMatchLabel(clamped, qA, qB);
 
       return `
         <svg viewBox="0 0 260 144" class="w-full max-w-[245px] overflow-visible">
@@ -1981,12 +2003,14 @@
           <circle cx="${cx}" cy="${cy}" r="11" fill="#0F172A" />
         </svg>
         <div class="text-center -mt-1 flex items-center gap-1.5">
-          <span class="text-xl font-extrabold tabnums" style="color:${labelColor}">${clamped}%</span>
-          <span class="text-[11px] font-bold text-slate-500">Match</span>
+          <span class="px-2.5 py-0.5 rounded-full border text-xs font-extrabold ${qual.pill}">${qual.tag}</span>
+          <span class="text-xs font-bold text-slate-500 tabnums">${clamped}%</span>
           <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center cursor-help">i</span>
         </div>
-        <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-64 p-2.5 rounded-xl bg-slate-900 text-white text-[11px] leading-snug shadow-xl z-40 pointer-events-none">
-          ${note}
+        <div class="hidden group-hover:block absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full w-72 p-3 rounded-xl bg-slate-900 text-white text-[11px] leading-relaxed shadow-xl z-40 pointer-events-none space-y-1">
+          <div><strong class="text-rose-300">Merah:</strong> Kontras tinggi — sudut pandang berbeda (sering saling melengkapi).</div>
+          <div><strong class="text-amber-200">Kuning:</strong> Campuran — ada irisan gaya dan ruang adaptasi.</div>
+          <div><strong class="text-emerald-300">Hijau:</strong> Selaras tinggi — ritme &amp; cara kerja paling mirip.</div>
         </div>
       `;
     }
